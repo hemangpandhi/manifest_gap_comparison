@@ -1,0 +1,13 @@
+{
+  "allow_unknown_hosts": true,
+  "hosts": [
+    {
+      "name": "corp",
+      "gitiles": "https://gerrit.example.corp/plugins/gitiles",
+      "match": ["https://gerrit.example.corp", "ssh://gerrit.example.corp:29418"],
+      "user": "gap-bot",
+      "password_env": "CORP_GERRIT_PASSWORD",
+      "rate": 20
+    }
+  ]
+}

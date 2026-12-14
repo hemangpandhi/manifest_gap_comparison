@@ -1,18 +1,19 @@
 # manifest_gap_comparison
 
-Compare two AOSP `repo` manifests and find the gap between releases: which projects were
-added, removed, moved or re-grouped, how many commits each common project gained, and
-which commits on the **old** side never made it into the **new** side.
+Compare any two Android `repo` manifests and find the gap between them:
 
-The comparison needs no local AOSP checkout. Manifests come from `platform/manifest` on
-[android.googlesource.com](https://android.googlesource.com/platform/manifest), and commit
-deltas come from the Gitiles log API. The tool uses only the Python 3.8+ standard library.
+* which projects were added, removed, moved, replaced or re-grouped;
+* how many commits each common project gained;
+* which commits on the **old** side never reached the **new** side. These are the *gap
+  commits*: the fixes you lose by moving, for example, from Android 14 Automotive LTS 7
+  to Android 17.
 
-It complements the `manifest-snapshots/` tooling in
-[aosp-internal-book](https://github.com/aospbooks/aosp-internal-book). That tooling diffs
-`repo manifest -r` snapshots of branch heads (`android17-release` → `android17-qpr2-release`)
-and needs a synced tree. This tool diffs exact release tags straight from the server, so it
-also works across branches that you don't have synced, such as the Automotive LTS line.
+It runs as a **web service** (UI and JSON API, planned for `gap.aospstack.com` /
+`compare.aospstack.com`, see [DEPLOY.md](DEPLOY.md)) and as a **command-line tool**. Neither
+needs a local AOSP checkout. Manifests come from Gitiles, from a URL or from an upload, and
+commit data comes from each project's Gitiles host. That can be AOSP's
+`android.googlesource.com` or your own private Gerrit/Gitiles. The tool uses only the
+Python 3.8+ standard library.
 
 ## Included reports
 
@@ -27,75 +28,117 @@ Each report directory contains:
 |---|---|
 | `report.md` | Summary, added/removed projects by area, moved/replaced projects, attribute changes, top projects by new commits, gap commits by project |
 | `projects.csv` | One row per project: status, paths, area, new / old-only / gap commit counts |
-| `gaps.csv` | Every gap commit (project, SHA, Change-Id, author, time, subject) |
+| `gaps.csv` | Every gap commit (project, SHA, Change-Id, author, time, automation flag, subject) |
 | `diff.json` / `commits.json` | Machine-readable output |
 
 The exact manifests used are saved in `manifests/`.
 
-## Usage
+## Web service
 
 ```bash
-# Project-level diff only (a few seconds)
+python3 server.py                       # http://localhost:8000
+# or
+docker compose up -d --build            # http://<server>/
+```
+
+On the page you pick an old and a new manifest. Each can be:
+
+* a **tag or branch** of a manifest repository, with autocomplete. The default is AOSP's
+  `platform/manifest`; any configured host, project and manifest file also works;
+* a **URL**: a Gitiles file URL or any raw XML URL;
+* an **uploaded or pasted XML** file, such as your vendor/BSP manifest. Use a flattened
+  manifest, for example from `repo manifest -r`.
+
+Comparisons run in a background queue with a live progress bar. Each result has a stable
+link at `/r/<id>`, with sortable and filterable tables and CSV/JSON downloads. Identical
+requests on the same day reuse the earlier result.
+
+The API is documented at `/api`. A minimal request:
+
+```bash
+curl -s -X POST http://gap.aospstack.com/api/compare -H 'Content-Type: application/json' -d '{
+  "old": {"type": "ref", "ref": "android-automotiveos-14.0.0_lts7"},
+  "new": {"type": "ref", "ref": "android-17.0.0_r1"},
+  "commits": true
+}'
+```
+
+Deployment, DNS, HTTPS and private Gerrit credentials are covered in [DEPLOY.md](DEPLOY.md).
+
+## Command line
+
+```bash
+# Project-level diff only (seconds)
 python3 manifest_gap.py diff android-17.0.0_r1 android-17.0.0_r2
 
-# Add per-project commit deltas and the gap analysis (minutes; results cached in .cache/)
+# Add commit deltas and gap analysis (minutes; cached in .cache/)
 python3 manifest_gap.py diff android-automotiveos-14.0.0_lts7 android-17.0.0_r1 --commits
 
 # Only some paths
 python3 manifest_gap.py diff android-automotiveos-14.0.0_lts7 android-17.0.0_r1 --commits \
     --only 'packages/services/Car*' --only 'hardware/interfaces'
 
-# Compare local manifest files (e.g. your vendor manifest), with <include> support
-python3 manifest_gap.py diff old/default.xml new/default.xml
+# Gitiles file URL, raw URL or local file on either side
+python3 manifest_gap.py diff vendor/default.xml \
+    https://android.googlesource.com/platform/manifest/+/refs/tags/android-17.0.0_r2/default.xml
 
-# Just download a manifest
-python3 manifest_gap.py fetch android-automotiveos-14.0.0_lts7
+# A manifest repository on a private host configured in hosts.json
+python3 manifest_gap.py --config hosts.json --host corp --manifest-project vendor/manifest \
+    --manifest-file aaos.xml diff release-1.0 release-2.0 --commits
 ```
-
-`old` / `new` accept a `platform/manifest` tag (`android-17.0.0_r1`), a branch
-(`android-automotiveos-14.0.0_lts7`, which exists only as a branch upstream), a full
-`refs/...` name, or a path to a local `.xml` file.
 
 | Option | Default | Meaning |
 |---|---|---|
+| `--config FILE` | `hosts.json` | Private Gerrit/Gitiles hosts (see `hosts.example.json` and [DEPLOY.md](DEPLOY.md#4-private-gerrit--gitiles)) |
+| `--host NAME` / `--manifest-project` / `--manifest-file` | `aosp` / `platform/manifest` / `default.xml` | Where tag and branch specs are looked up |
+| `--remote-base URL` | — | URL that relative `<remote fetch="..">` values resolve against, for raw or local XML. Defaults to AOSP's manifest URL. |
 | `--commits` | off | Compute commit deltas and gaps |
-| `--jobs N` | 8 | Concurrent Gitiles requests |
-| `--cap N` | 20000 | Maximum commits fetched per project per direction (`0` = unlimited); a `+` in the report marks a capped count |
+| `--jobs N` | 8 | Concurrent projects |
+| `--cap N` | 20000 | Maximum commits counted per project per direction (`0` = unlimited); a `+` in the report marks a capped count |
 | `--match-cap N` | 60000 | Maximum new-side commits fetched when matching gap Change-Ids |
 | `--ignore-glob G` | `prebuilts/*`, `*/prebuilts/*`, `toolchain/*` | Paths skipped in the commit delta |
 | `--only G` | — | Restrict the commit delta to these path globs |
-| `--gitiles URL` | `https://android.googlesource.com` | Use a different Gitiles host, such as an internal mirror |
 
 ## How the diff works
 
-**Project level.** Projects are keyed by checkout path.
+**Project level.** Projects are keyed by checkout path, after `include`, `remove-project`
+and `extend-project` have been applied.
 
-* **Added** / **removed**: the path exists on only one side, and no project with the same name exists elsewhere.
+* **Added** / **removed**: the path exists on only one side.
 * **Moved**: the project name is the same but the path changed.
 * **Replaced**: the path is the same but the project name changed.
 * **Attribute changes**: differences in `groups`, `clone-depth`, `remote`, `upstream`, `linkfile` or `copyfile`.
-* `remove-project`, `extend-project` and `include` are applied before the diff.
 
-**Commit level.** For each common project, the tool reads two ranges:
+**Commit level.** Each project's clone URL is resolved from its `<remote fetch>` and mapped
+to a Gitiles host. The tool then reads two ranges:
 
 * `old..new`: **new commits**, the commits that are in the new release and not in the old one.
 * `new..old`: **old-only commits**, the commits that are reachable from the old release but not from the new one.
 
-Across branches, most old-only commits are cherry-picks: the same change landed on both
-branches with different SHAs. An old-only commit counts as a **gap commit** only when no
-new-side commit has the same `Change-Id` or subject. Gap commits are the candidates to port
-forward, or to confirm as intentionally dropped.
+Most old-only commits are cherry-picks: the same change landed on both lines with
+different SHAs. An old-only commit counts as a **gap commit** only when no new-side commit
+has the same `Change-Id` or subject.
+
+Gap commits are then split into **release automation** and **actionable**. Release
+automation means version bumps, `[coastguard skipped]` and `Merge …` bookkeeping, and
+commits authored by Google's build bots. Everything else is actionable. Reports and the UI
+lead with actionable gaps; `gaps.csv` lists all of them with an `automation` column.
 
 ### Caveats
 
 * Matching by Change-Id or subject is a heuristic. A change that was squashed, reworded, or
   reimplemented upstream still shows up as a gap. A **Match pool truncated** mark means the
   project had more new commits than `--match-cap`, so some reported gaps may be false positives.
-* Gitiles may rate-limit large runs. Failures are retried with backoff, and any project
-  that still fails is listed under **Projects with errors**. Re-running reuses `.cache/`.
-* Removed projects in a cross-version comparison are often moved into a different
-  repository or delivered as prebuilts rather than deleted outright. Check before
-  treating one as a gap.
+* googlesource rate-limits large runs. The client caps its request rate, honours
+  `Retry-After` on HTTP 429, and retries with backoff. Any project that still fails is
+  listed under **Projects with errors**, and re-running fills the gaps from cache.
+* Removed projects in a cross-version comparison are often merged into another repository
+  or delivered as prebuilts rather than deleted outright. Check before treating one as a gap.
+* The `manifest-snapshots/` tooling in
+  [aosp-internal-book](https://github.com/aospbooks/aosp-internal-book) diffs
+  `repo manifest -r` branch-head snapshots (`android17-release` → `android17-qpr2-release`)
+  from a synced tree. This tool diffs exact release tags directly from the server, which is
+  why the project counts match while commit counts differ slightly.
 
 ## Tests
 

@@ -1,0 +1,7 @@
+# Optional HTTPS front end. Use instead of publishing port 80 from the gap container.
+# For a LAN-only host, Let's Encrypt can't reach it over HTTP; use the DNS challenge
+# (needs a Caddy build with your DNS provider plugin) or `tls internal` (self-signed).
+gap.aospstack.com, compare.aospstack.com {
+	reverse_proxy gap:8000
+	# tls internal
+}

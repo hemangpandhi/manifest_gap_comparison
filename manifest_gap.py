@@ -1,18 +1,28 @@
 #!/usr/bin/env python3
-"""Compare two AOSP repo manifests (e.g. android-17.0.0_r1 -> android-17.0.0_r2,
-or android-automotiveos-14.0.0_lts7 -> android-17.0.0_r1).
+"""Compare two repo manifests and find the gap between them.
 
-No local AOSP checkout is needed: manifests are fetched from the platform/manifest
-repo on Gitiles, and (optionally) per-project commit deltas come from the Gitiles
-log API.
+Examples: android-17.0.0_r1 -> android-17.0.0_r2, or
+android-automotiveos-14.0.0_lts7 -> android-17.0.0_r1, or your vendor manifest
+against AOSP.
+
+No local checkout is needed. Manifests come from a Gitiles host (AOSP by default),
+any URL, or a local file; per-project commit deltas come from the Gitiles log API
+of whichever host each project lives on (public or authenticated Gerrit/Gitiles).
 
 Subcommands:
-    fetch     Download a manifest at a tag/branch and save it.
-    diff      Project-level diff (added/removed/moved/replaced/groups/...),
+    fetch     Download a manifest and save it.
+    diff      Project-level diff (added/removed/moved/replaced/attributes),
               written to reports/<old>-to-<new>/.
               With --commits: per-project commit delta between the two
               revisions, plus a "gap" list: commits on the OLD side that the
               NEW side lacks (not ancestors and no matching Change-Id/subject).
+
+Manifest specs (OLD / NEW):
+    android-17.0.0_r1                    tag or branch of --manifest-project
+                                         on --gitiles (default AOSP platform/manifest)
+    https://host/proj/+/refs/tags/x/default.xml   Gitiles file URL
+    https://example.com/manifest.xml     any raw XML URL
+    path/to/manifest.xml                 local file (<include> resolved next to it)
 
 Stdlib only. Python 3.8+.
 """
@@ -28,19 +38,38 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable, Dict, List, Optional, Tuple
 
-DEFAULT_GITILES = "https://android.googlesource.com"
-MANIFEST_PROJECT = "platform/manifest"
-USER_AGENT = "manifest-gap-comparison/1.0"
+AOSP_GITILES = "https://android.googlesource.com"
+AOSP_MANIFEST_PROJECT = "platform/manifest"
+USER_AGENT = "manifest-gap-comparison/2.0"
 CHANGE_ID_RE = re.compile(r"^Change-Id:\s*(I[0-9a-f]{40})\s*$", re.M)
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DEFAULT_IGNORE = ["prebuilts/*", "*/prebuilts/*", "toolchain/*"]
+# Release-automation commits (version bumps, merge bookkeeping): reported, but not
+# counted as actionable gaps.
+NOISE_AUTHORS = ("android-build-coastguard-worker@", "android-build-merge-worker",
+                 "android-build-prod", "android-build-team-robot@", "treehugger-gerrit@")
+NOISE_SUBJECT_RE = re.compile(
+    r"^(Version bump to |\[coastguard skipped\]|Merge |Snap for |Automerger merge|"
+    r"Revert \"Merge |Merge cherrypicks|Merge sparse cherrypicks|"
+    r"(Update|Bump) (build|platform) (id|version))", re.I)
+
+
+def is_noise(c: dict) -> bool:
+    return c["author"].startswith(NOISE_AUTHORS) or bool(NOISE_SUBJECT_RE.match(c["subject"]))
+
+
+class GapError(Exception):
+    """User-facing error (bad ref, unreachable host, bad XML...)."""
 
 
 # --------------------------------------------------------------------------- #
@@ -53,10 +82,10 @@ class Project:
     remote: str
     revision: str
     upstream: str = ""
-    groups: list[str] = field(default_factory=list)
+    groups: List[str] = field(default_factory=list)
     clone_depth: str = ""
-    linkfiles: list[str] = field(default_factory=list)
-    copyfiles: list[str] = field(default_factory=list)
+    linkfiles: List[str] = field(default_factory=list)
+    copyfiles: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -64,196 +93,388 @@ class Manifest:
     label: str
     default_revision: str
     default_remote: str
-    remotes: dict[str, str]
-    projects: dict[str, Project]  # keyed by project path (unique in a checkout)
+    remotes: Dict[str, Dict[str, str]]  # name -> {fetch, revision}
+    projects: Dict[str, Project]        # keyed by checkout path
+    source_url: str = ""                # URL the manifest came from (for relative fetch)
+
+    def project_url(self, p: Project) -> str:
+        """Clone URL base for a project, as repo would compute it."""
+        fetch = self.remotes.get(p.remote, {}).get("fetch", "")
+        base = urllib.parse.urljoin(self.source_url, fetch) if self.source_url else fetch
+        return base.rstrip("/") + "/" + p.name
 
 
-def parse_manifest(xml_text: str, label: str = "",
-                   include_loader=None) -> Manifest:
+def _split_groups(s: str) -> List[str]:
+    return sorted(filter(None, re.split(r"[,\s]+", s or "")))
+
+
+def parse_manifest(xml_text: str, label: str = "", include_loader=None,
+                   source_url: str = "") -> Manifest:
     """Parse repo manifest XML. Supports <remote>, <default>, <project>,
     <remove-project>, <extend-project>, and <include> (via include_loader)."""
-    root = ET.fromstring(xml_text)
-    remotes: dict[str, str] = {}
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as e:
+        raise GapError(f"{label or 'manifest'}: invalid XML: {e}") from e
+    if root.tag != "manifest":
+        raise GapError(f"{label or 'manifest'}: root element is <{root.tag}>, not <manifest>")
+    remotes: Dict[str, Dict[str, str]] = {}
     default_rev = ""
     default_remote = ""
-    by_path: dict[str, Project] = {}
+    by_path: Dict[str, Project] = {}
 
-    def walk(el: ET.Element) -> None:
+    def walk(el: ET.Element, depth: int = 0) -> None:
         nonlocal default_rev, default_remote
+        if depth > 10:
+            raise GapError("manifest <include> nesting too deep")
         for child in el:
             tag = child.tag
             if tag == "include":
                 if include_loader is None:
-                    raise ValueError(f"manifest includes {child.get('name')!r} "
-                                     "but no include loader was given")
-                walk(ET.fromstring(include_loader(child.get("name"))))
+                    raise GapError(f"manifest includes {child.get('name')!r}; "
+                                   "it can't be resolved for this source")
+                try:
+                    walk(ET.fromstring(include_loader(child.get("name"))), depth + 1)
+                except ET.ParseError as e:
+                    raise GapError(f"include {child.get('name')}: invalid XML: {e}") from e
             elif tag == "remote":
-                remotes[child.get("name")] = child.get("fetch", "")
+                remotes[child.get("name")] = {"fetch": child.get("fetch", ""),
+                                              "revision": child.get("revision", "")}
             elif tag == "default":
                 default_rev = child.get("revision", default_rev)
                 default_remote = child.get("remote", default_remote)
             elif tag == "project":
                 name = child.get("name")
                 path = child.get("path") or name
-                p = Project(
-                    name=name,
-                    path=path,
-                    remote=child.get("remote") or default_remote,
-                    revision=child.get("revision") or default_rev,
+                remote = child.get("remote") or default_remote
+                rev = (child.get("revision") or remotes.get(remote, {}).get("revision")
+                       or default_rev)
+                by_path[path] = Project(
+                    name=name, path=path, remote=remote, revision=rev,
                     upstream=child.get("upstream", ""),
-                    groups=sorted(filter(None, re.split(r"[,\s]+", child.get("groups", "")))),
+                    groups=_split_groups(child.get("groups", "")),
                     clone_depth=child.get("clone-depth", ""),
                     linkfiles=sorted(f"{c.get('src')} -> {c.get('dest')}" for c in child.iter("linkfile")),
                     copyfiles=sorted(f"{c.get('src')} -> {c.get('dest')}" for c in child.iter("copyfile")),
                 )
-                by_path[path] = p
             elif tag == "remove-project":
-                name = child.get("name")
-                path = child.get("path")
+                name, path = child.get("name"), child.get("path")
                 for k in [k for k, v in by_path.items()
-                          if v.name == name and (path is None or v.path == path)]:
+                          if (name is None or v.name == name) and (path is None or v.path == path)]:
                     del by_path[k]
             elif tag == "extend-project":
-                name = child.get("name")
                 for v in by_path.values():
-                    if v.name != name:
+                    if v.name != child.get("name"):
                         continue
                     if child.get("path") and v.path != child.get("path"):
                         continue
                     if child.get("groups"):
-                        v.groups = sorted(set(v.groups) | set(
-                            filter(None, re.split(r"[,\s]+", child.get("groups")))))
+                        v.groups = sorted(set(v.groups) | set(_split_groups(child.get("groups"))))
                     if child.get("revision"):
                         v.revision = child.get("revision")
                     if child.get("remote"):
                         v.remote = child.get("remote")
 
     walk(root)
-    if not default_rev:
-        raise ValueError("manifest has no <default revision=...>")
-    return Manifest(label, default_rev, default_remote, remotes, by_path)
+    if not default_rev and any(not p.revision for p in by_path.values()):
+        raise GapError(f"{label or 'manifest'}: no <default revision=...> and some projects "
+                       "have no revision")
+    return Manifest(label, default_rev, default_remote, remotes, by_path, source_url)
 
 
 # --------------------------------------------------------------------------- #
-# Gitiles access
+# HTTP / Gitiles
 # --------------------------------------------------------------------------- #
+class RateLimiter:
+    """Simple shared limiter: at most `rate` requests/second across threads,
+    with a global pause when the server says 429."""
+
+    def __init__(self, rate: float):
+        self.interval = 1.0 / rate if rate > 0 else 0.0
+        self.lock = threading.Lock()
+        self.next_at = 0.0
+
+    def wait(self) -> None:
+        if not self.interval:
+            return
+        with self.lock:
+            now = time.monotonic()
+            at = max(now, self.next_at)
+            self.next_at = at + self.interval
+        if at > now:
+            time.sleep(at - now)
+
+    def pause(self, seconds: float) -> None:
+        with self.lock:
+            self.next_at = max(self.next_at, time.monotonic() + seconds)
+
+
 class Gitiles:
-    def __init__(self, base: str = DEFAULT_GITILES, cache_dir: Path | None = None,
-                 retries: int = 4):
-        self.base = base.rstrip("/")
-        self.cache_dir = cache_dir
-        self.retries = retries
-        if cache_dir:
-            cache_dir.mkdir(parents=True, exist_ok=True)
+    """Client for one Gitiles host. If user/password are set, requests go to
+    the authenticated '/a/' namespace with HTTP Basic auth (Gerrit style)."""
 
-    def _get(self, url: str, cacheable: bool = True) -> bytes:
-        cpath = None
-        if self.cache_dir and cacheable:
-            cpath = self.cache_dir / hashlib.sha256(url.encode()).hexdigest()
-            if cpath.exists():
-                return cpath.read_bytes()
+    def __init__(self, base: str, user: str = "", password: str = "",
+                 rate: float = 8.0, retries: int = 8, cache_dir: Optional[Path] = None):
+        self.base = base.rstrip("/")
+        self.auth = None
+        if user:
+            self.auth = "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode()
+        self.limiter = RateLimiter(rate)
+        self.retries = retries
+        self.cache_dir = cache_dir
+
+    def url(self, project: str, rest: str) -> str:
+        prefix = "/a" if self.auth else ""
+        return f"{self.base}{prefix}/{project.strip('/')}/{rest}"
+
+    def get(self, url: str) -> bytes:
         delay = 2.0
         for attempt in range(self.retries + 1):
+            self.limiter.wait()
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-                with urllib.request.urlopen(req, timeout=120) as r:
-                    data = r.read()
-                break
+                headers = {"User-Agent": USER_AGENT}
+                if self.auth:
+                    headers["Authorization"] = self.auth
+                req = urllib.request.Request(url, headers=headers)
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    return r.read()
             except urllib.error.HTTPError as e:
-                if e.code in (404, 400):
+                if e.code in (400, 401, 403, 404) or attempt == self.retries:
                     raise
-                if attempt == self.retries:
-                    raise
-            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                if e.code == 429:
+                    ra = e.headers.get("Retry-After", "")
+                    wait = float(ra) if ra.isdigit() else max(delay, 30.0)
+                    self.limiter.pause(wait)
+                    time.sleep(wait)
+                    delay = min(delay * 2, 120)
+                    continue
+            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
                 if attempt == self.retries:
                     raise
             time.sleep(delay)
-            delay *= 2
-        if cpath:
-            tmp = cpath.with_suffix(".tmp")
-            tmp.write_bytes(data)
-            tmp.replace(cpath)
-        return data
+            delay = min(delay * 2, 120)
+        raise RuntimeError("unreachable")
 
     def file_text(self, project: str, ref: str, path: str) -> str:
-        url = f"{self.base}/{project}/+/{urllib.parse.quote(ref, safe='/')}/{path}?format=TEXT"
-        return base64.b64decode(self._get(url, cacheable=not ref.startswith("refs/heads/"))).decode()
+        url = self.url(project, f"+/{urllib.parse.quote(ref, safe='/')}/{path}?format=TEXT")
+        immutable = ref.startswith("refs/tags/") or bool(SHA_RE.match(ref))
+        cpath = None
+        if self.cache_dir and immutable:
+            cpath = self.cache_dir / "files" / hashlib.sha256(url.encode()).hexdigest()
+            if cpath.exists():
+                return cpath.read_text()
+        text = base64.b64decode(self.get(url)).decode()
+        if cpath:
+            _atomic_write(cpath, text)
+        return text
 
-    def json(self, url: str, cacheable: bool = True):
-        raw = self._get(url, cacheable).decode()
+    def json(self, url: str):
+        raw = self.get(url).decode()
         if raw.startswith(")]}'"):
             raw = raw[4:]
         return json.loads(raw)
 
-    def log(self, project: str, rng: str, page: int = 10000, cap: int = 0):
-        """Yield commits in `rng` (e.g. 'A..B'). Stops after `cap` (0 = no cap).
-        Returns (commits, truncated)."""
-        out: list[dict] = []
+    def refs(self, project: str, prefix: str = "refs/") -> List[str]:
+        d = self.json(self.url(project, f"+refs/{prefix[5:]}?format=JSON"))
+        return sorted(prefix + k if not k.startswith("refs/") else k for k in d)
+
+    def log(self, project: str, rng: str, page: int = 10000, cap: int = 0
+            ) -> Tuple[List[dict], bool]:
+        """Commits in `rng` ('A..B'), newest first. Returns (commits, truncated)."""
+        out: List[dict] = []
         start = None
         while True:
-            q = {"format": "JSON", "n": str(page)}
+            q = {"format": "JSON", "n": str(page if not cap else min(page, cap - len(out)))}
             if start:
                 q["s"] = start
-            url = (f"{self.base}/{project}/+log/{urllib.parse.quote(rng, safe='/.')}"
-                   f"?{urllib.parse.urlencode(q)}")
-            d = self.json(url)
+            d = self.json(self.url(project, f"+log/{urllib.parse.quote(rng, safe='/.')}?"
+                                   f"{urllib.parse.urlencode(q)}"))
             for c in d.get("log", []):
+                msg = c.get("message", "")
                 out.append({
                     "commit": c["commit"],
-                    "subject": c.get("message", "").split("\n", 1)[0],
-                    "change_id": (CHANGE_ID_RE.findall(c.get("message", "")) or [""])[-1],
+                    "subject": msg.split("\n", 1)[0],
+                    "change_id": (CHANGE_ID_RE.findall(msg) or [""])[-1],
                     "author": c.get("author", {}).get("email", ""),
                     "time": c.get("committer", {}).get("time", ""),
                 })
-                if cap and len(out) >= cap:
-                    return out, True
             start = d.get("next")
+            if cap and len(out) >= cap:
+                return out[:cap], bool(start) or len(out) > cap
             if not start:
                 return out, False
 
 
-def resolve_manifest_ref(g: Gitiles, ref: str) -> str:
-    """Accept 'android-17.0.0_r1', 'refs/tags/...', 'refs/heads/...'."""
-    if ref.startswith("refs/"):
+def _atomic_write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + f".{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(text)
+    tmp.replace(path)
+
+
+@dataclass
+class HostConfig:
+    name: str
+    gitiles: str                       # Gitiles base URL, e.g. https://gerrit.corp/plugins/gitiles
+    match: List[str] = field(default_factory=list)  # project URL prefixes served by this host
+    user: str = ""
+    password: str = ""
+    rate: float = 8.0
+
+
+class Hosts:
+    """Maps project clone URLs to Gitiles clients. Configured hosts first;
+    unknown https hosts are tried anonymously as Gitiles (like googlesource)."""
+
+    def __init__(self, configs: List[HostConfig], cache_dir: Optional[Path] = None,
+                 allow_unknown: bool = True):
+        self.configs = configs
+        self.cache_dir = cache_dir
+        self.allow_unknown = allow_unknown
+        self._clients: Dict[str, Gitiles] = {}
+        self._lock = threading.Lock()
+
+    @classmethod
+    def from_file(cls, path: Optional[Path], cache_dir: Optional[Path] = None) -> "Hosts":
+        configs = [HostConfig("aosp", AOSP_GITILES, [AOSP_GITILES, "https://android.googlesource.com"])]
+        allow_unknown = True
+        if path and path.is_file():
+            data = json.loads(path.read_text())
+            allow_unknown = data.get("allow_unknown_hosts", True)
+            for h in data.get("hosts", []):
+                pw = h.get("password", "")
+                if h.get("password_env"):
+                    pw = os.environ.get(h["password_env"], "")
+                configs.insert(0, HostConfig(h["name"], h["gitiles"], h.get("match", [h["gitiles"]]),
+                                             h.get("user", ""), pw, float(h.get("rate", 8.0))))
+        return cls(configs, cache_dir, allow_unknown)
+
+    def _client(self, cfg: HostConfig) -> Gitiles:
+        with self._lock:
+            if cfg.name not in self._clients:
+                self._clients[cfg.name] = Gitiles(cfg.gitiles, cfg.user, cfg.password, cfg.rate,
+                                                  cache_dir=self.cache_dir)
+            return self._clients[cfg.name]
+
+    def by_name(self, name: str) -> Gitiles:
+        for c in self.configs:
+            if c.name == name:
+                return self._client(c)
+        raise GapError(f"unknown host {name!r}; configured: {[c.name for c in self.configs]}")
+
+    def names(self) -> List[str]:
+        return [c.name for c in self.configs]
+
+    def for_url(self, project_url: str) -> Tuple[Optional[Gitiles], str]:
+        """Return (client, project_name_on_that_host) for a clone URL."""
+        u = project_url.rstrip("/")
+        if u.endswith(".git"):
+            u = u[:-4]
+        for cfg in self.configs:
+            for pre in cfg.match:
+                pre = pre.rstrip("/")
+                if u.startswith(pre + "/"):
+                    return self._client(cfg), u[len(pre) + 1:]
+        parsed = urllib.parse.urlparse(u)
+        if self.allow_unknown and parsed.scheme == "https":
+            base = f"https://{parsed.netloc}"
+            cfg = HostConfig(parsed.netloc, base, [base])
+            with self._lock:
+                self.configs.append(cfg)
+            return self._client(cfg), parsed.path.strip("/")
+        return None, ""
+
+
+# --------------------------------------------------------------------------- #
+# Manifest sources
+# --------------------------------------------------------------------------- #
+GITILES_FILE_RE = re.compile(r"^(https?://[^/]+(?:/plugins/gitiles)?)/(?:a/)?(.+?)/\+/(.+)$")
+
+
+def resolve_manifest_ref(g: Gitiles, project: str, ref: str, manifest_file: str) -> str:
+    if ref.startswith("refs/") or SHA_RE.match(ref):
         return ref
     for cand in (f"refs/tags/{ref}", f"refs/heads/{ref}"):
         try:
-            g.file_text(MANIFEST_PROJECT, cand, "default.xml")
+            g.file_text(project, cand, manifest_file)
             return cand
         except urllib.error.HTTPError as e:
             if e.code != 404:
-                raise
-    raise SystemExit(f"error: {ref!r} is neither a tag nor a branch of {MANIFEST_PROJECT}")
+                raise GapError(f"{g.base}/{project}: HTTP {e.code}") from e
+    raise GapError(f"{ref!r} is neither a tag nor a branch of {project} on {g.base} "
+                   f"(or it has no {manifest_file})")
 
 
-def fetch_manifest(g: Gitiles, ref: str, manifest_file: str = "default.xml") -> tuple[str, Manifest]:
-    full = resolve_manifest_ref(g, ref)
-    text = g.file_text(MANIFEST_PROJECT, full, manifest_file)
-    loader = lambda name: g.file_text(MANIFEST_PROJECT, full, name)  # noqa: E731
-    return text, parse_manifest(text, label=ref, include_loader=loader)
+def load_manifest(spec: str, hosts: Hosts, host: str = "aosp",
+                  manifest_project: str = AOSP_MANIFEST_PROJECT,
+                  manifest_file: str = "default.xml", xml_text: Optional[str] = None,
+                  remote_base: str = "", label: str = "") -> Tuple[str, Manifest]:
+    """Load a manifest from a spec (see module docstring) or from xml_text.
+    Returns (raw xml, Manifest)."""
+    def fetch_url(url: str) -> str:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode()
+        except Exception as e:  # noqa: BLE001
+            raise GapError(f"can't fetch {url}: {e}") from e
 
+    default_base = f"{AOSP_GITILES}/{AOSP_MANIFEST_PROJECT}"
+    if xml_text is not None:
+        return xml_text, parse_manifest(xml_text, label or "uploaded", None,
+                                        remote_base or default_base)
 
-def load_manifest_file(path: Path, label: str | None = None) -> Manifest:
-    base = path.parent
-    return parse_manifest(path.read_text(), label=label or path.stem,
-                          include_loader=lambda n: (base / n).read_text())
+    p = Path(spec)
+    if spec.endswith(".xml") and p.exists():
+        base = p.parent
+        text = p.read_text()
+        return text, parse_manifest(text, label or p.stem,
+                                    lambda n: (base / n).read_text(), remote_base or default_base)
+
+    m = GITILES_FILE_RE.match(spec) if spec.startswith("http") else None
+    if m:
+        base, project, rest = m.groups()
+        ref, _, fpath = rest.partition("/")
+        if ref == "refs":  # refs/tags/x/file or refs/heads/x/file
+            kind, name_file = fpath.split("/", 1)
+            name, _, fpath = name_file.partition("/")
+            ref = f"refs/{kind}/{name}"
+        g, _ = hosts.for_url(f"{base}/{project}")
+        if g is None:
+            raise GapError(f"no configured Gitiles host for {spec}")
+        try:
+            text = g.file_text(project, ref, fpath)
+        except urllib.error.HTTPError as e:
+            raise GapError(f"{spec}: HTTP {e.code}") from e
+        d = fpath.rsplit("/", 1)[0] if "/" in fpath else ""
+        loader = lambda n: g.file_text(project, ref, f"{d}/{n}" if d else n)  # noqa: E731
+        return text, parse_manifest(text, label or ref.split("/")[-1], loader,
+                                    remote_base or f"{base}/{project}")
+
+    if spec.startswith(("http://", "https://")):
+        text = fetch_url(spec)
+        loader = lambda n: fetch_url(urllib.parse.urljoin(spec, n))  # noqa: E731
+        return text, parse_manifest(text, label or Path(urllib.parse.urlparse(spec).path).stem,
+                                    loader, remote_base or default_base)
+
+    g = hosts.by_name(host)
+    full = resolve_manifest_ref(g, manifest_project, spec, manifest_file)
+    try:
+        text = g.file_text(manifest_project, full, manifest_file)
+    except urllib.error.HTTPError as e:
+        raise GapError(f"{manifest_project}@{full}: HTTP {e.code}") from e
+    loader = lambda n: g.file_text(manifest_project, full, n)  # noqa: E731
+    return text, parse_manifest(text, label or spec, loader,
+                                remote_base or f"{g.base}/{manifest_project}")
 
 
 # --------------------------------------------------------------------------- #
 # Project-level diff
 # --------------------------------------------------------------------------- #
 def diff_manifests(a: Manifest, b: Manifest) -> dict:
-    a_by_name = {}
-    b_by_name = {}
-    for p in a.projects.values():
-        a_by_name.setdefault(p.name, []).append(p)
-    for p in b.projects.values():
-        b_by_name.setdefault(p.name, []).append(p)
-
     added, removed, moved, replaced, changed, common = [], [], [], [], [], []
     a_paths, b_paths = set(a.projects), set(b.projects)
 
-    # Same path, possibly different name.
     for path in sorted(a_paths & b_paths):
         pa, pb = a.projects[path], b.projects[path]
         if pa.name != pb.name:
@@ -272,7 +493,6 @@ def diff_manifests(a: Manifest, b: Manifest) -> dict:
         if deltas:
             changed.append({"path": path, "name": pa.name, "changes": deltas})
 
-    # Paths only on one side: detect moves (same name, different path).
     only_a = {p: a.projects[p] for p in a_paths - b_paths}
     only_b = {p: b.projects[p] for p in b_paths - a_paths}
     for path, pa in sorted(only_a.items()):
@@ -311,73 +531,87 @@ def area_of(path: str) -> str:
 # --------------------------------------------------------------------------- #
 # Commit-level delta
 # --------------------------------------------------------------------------- #
-def project_rev(m: Manifest, path: str) -> str:
-    return m.projects[path].revision
+def _immutable(rev: str) -> bool:
+    return rev.startswith("refs/tags/") or bool(SHA_RE.match(rev))
 
 
-def _commit_job(g: Gitiles, name: str, old_rev: str, new_rev: str, cap: int,
-                match_cap: int) -> dict:
-    res = {"name": name, "old_rev": old_rev, "new_rev": new_rev}
+def commit_job(g: Gitiles, name: str, old_rev: str, new_rev: str, cap: int,
+               match_cap: int) -> dict:
+    """Commit delta for one project. Never raises; errors go in res['error']."""
+    res = {"name": name, "host": g.base, "old_rev": old_rev, "new_rev": new_rev}
+    cpath = None
+    if g.cache_dir and _immutable(old_rev) and _immutable(new_rev):
+        key = json.dumps([g.base, name, old_rev, new_rev, cap, match_cap, 3])
+        cpath = g.cache_dir / "commits" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        if cpath.exists():
+            return json.loads(cpath.read_text())
     try:
-        new_only, new_trunc = g.log(name, f"{old_rev}..{new_rev}", cap=cap)
+        # Old-only side first: usually small, and decides how much of the new side
+        # we need (enough to match gap Change-Ids).
         old_only, old_trunc = g.log(name, f"{new_rev}..{old_rev}", cap=cap)
+        want = max(cap, match_cap) if old_only and cap else (0 if old_only else cap)
+        pool, pool_trunc = g.log(name, f"{old_rev}..{new_rev}", cap=want)
     except urllib.error.HTTPError as e:
-        res["error"] = f"HTTP {e.code}"
+        res["error"] = f"HTTP {e.code}" + (" (no access?)" if e.code in (401, 403) else "")
         return res
-    except Exception as e:  # network etc.
+    except Exception as e:  # noqa: BLE001  network etc.
         res["error"] = f"{type(e).__name__}: {e}"
         return res
+    new_only = pool[:cap] if cap else pool
     res["new_commits"] = len(new_only)
-    res["new_truncated"] = new_trunc
+    res["new_truncated"] = pool_trunc or (bool(cap) and len(pool) > cap)
     res["old_only_commits"] = len(old_only)
     res["old_only_truncated"] = old_trunc
-    # Gap analysis: old-only commits whose Change-Id / subject is not present in
-    # the new side's new commits are real gaps. Cherry-picks carry the same
-    # Change-Id, so they match.
-    if old_only:
-        pool = new_only
-        if new_trunc and match_cap > len(new_only):
-            pool, _ = g.log(name, f"{old_rev}..{new_rev}", cap=match_cap)
-        ids = {c["change_id"] for c in pool if c["change_id"]}
-        subjects = {c["subject"] for c in pool}
-        gaps = [c for c in old_only
-                if not (c["change_id"] and c["change_id"] in ids) and c["subject"] not in subjects]
-        res["gap_commits"] = gaps
-        res["gap_match_pool_truncated"] = new_trunc and len(pool) >= match_cap
-    else:
-        res["gap_commits"] = []
-        res["gap_match_pool_truncated"] = False
-    res["new_commit_sample"] = [{"commit": c["commit"], "subject": c["subject"]} for c in new_only[:20]]
+    ids = {c["change_id"] for c in pool if c["change_id"]}
+    subjects = {c["subject"] for c in pool}
+    res["gap_commits"] = [c for c in old_only
+                          if not (c["change_id"] and c["change_id"] in ids)
+                          and c["subject"] not in subjects]
+    for c in res["gap_commits"]:
+        c["noise"] = is_noise(c)
+    res["actionable_gaps"] = sum(1 for c in res["gap_commits"] if not c["noise"])
+    res["gap_match_pool_truncated"] = bool(old_only) and pool_trunc
+    res["new_commit_sample"] = [{"commit": c["commit"], "subject": c["subject"]}
+                                for c in new_only[:20]]
+    if cpath:
+        _atomic_write(cpath, json.dumps(res))
     return res
 
 
-def commit_delta(g: Gitiles, a: Manifest, b: Manifest, diff: dict, jobs: int,
-                 cap: int, match_cap: int, ignore: list[str],
-                 only: list[str] | None = None) -> dict:
-    pairs = []  # (name, old_path, new_path)
+def commit_delta(hosts: Hosts, a: Manifest, b: Manifest, diff: dict, jobs: int = 8,
+                 cap: int = 20000, match_cap: int = 60000,
+                 ignore: Optional[List[str]] = None, only: Optional[List[str]] = None,
+                 progress: Optional[Callable[[int, int], None]] = None) -> dict:
+    ignore = DEFAULT_IGNORE if ignore is None else ignore
     moved = {m["new_path"]: m["old_path"] for m in diff["moved"]}
-    skipped = []
+    tasks, skipped, results = [], [], {}
     for new_path in diff["common_paths"]:
         old_path = moved.get(new_path, new_path)
-        name = b.projects[new_path].name
         if only and not any(fnmatch.fnmatch(new_path, pat) for pat in only):
             continue
         if any(fnmatch.fnmatch(new_path, pat) for pat in ignore):
             skipped.append({"path": new_path, "reason": "ignored"})
             continue
-        pairs.append((name, old_path, new_path))
+        pa, pb = a.projects[old_path], b.projects[new_path]
+        ga, na = hosts.for_url(a.project_url(pa))
+        gb, nb = hosts.for_url(b.project_url(pb))
+        if gb is None:
+            results[new_path] = {"name": pb.name, "error": f"no Gitiles host for {b.project_url(pb)}"}
+        elif ga is not gb or na != nb:
+            results[new_path] = {"name": pb.name, "error": "old and new are on different hosts/repos"}
+        else:
+            tasks.append((new_path, gb, nb, pa.revision, pb.revision))
 
-    results = {}
-    t0 = time.time()
-    with cf.ThreadPoolExecutor(max_workers=jobs) as ex:
-        futs = {ex.submit(_commit_job, g, name, project_rev(a, op), project_rev(b, np),
-                          cap, match_cap): np for name, op, np in pairs}
+    total = len(tasks)
+    if progress:
+        progress(0, total)
+    with cf.ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
+        futs = {ex.submit(commit_job, g, n, ro, rn, cap, match_cap): p
+                for p, g, n, ro, rn in tasks}
         for i, fut in enumerate(cf.as_completed(futs), 1):
-            np = futs[fut]
-            results[np] = fut.result()
-            if i % 50 == 0 or i == len(futs):
-                print(f"  commits: {i}/{len(futs)} projects ({time.time() - t0:.0f}s)",
-                      file=sys.stderr)
+            results[futs[fut]] = fut.result()
+            if progress:
+                progress(i, total)
     return {"cap_per_direction": cap, "match_cap": match_cap,
             "projects": dict(sorted(results.items())), "skipped": skipped}
 
@@ -389,11 +623,54 @@ def md_escape(s: str) -> str:
     return s.replace("|", "\\|").replace("\n", " ")
 
 
-def write_reports(out: Path, diff: dict, commits: dict | None) -> None:
+def _fmt_changes(ch: dict) -> str:
+    parts = []
+    for k, v in ch.items():
+        if "old" in v:
+            parts.append(f"{k}: {v['old'] or '∅'} → {v['new'] or '∅'}")
+        else:
+            bits = [f"+{x}" for x in v["added"]] + [f"-{x}" for x in v["removed"]]
+            parts.append(f"{k}: " + ", ".join(bits))
+    return "; ".join(parts)
+
+
+def _actionable(c: dict) -> int:
+    return c.get("actionable_gaps", len(c.get("gap_commits", [])))
+
+
+def summarize(diff: dict, commits: Optional[dict]) -> List[Tuple[str, str]]:
+    s = diff["summary"]
+    rows = [("Added projects", f"{s['added']:,}"), ("Removed projects", f"{s['removed']:,}"),
+            ("Moved (same name, new path)", f"{s['moved']:,}"),
+            ("Replaced (same path, new name)", f"{s['replaced']:,}"),
+            ("Attribute changes (groups, clone-depth, linkfile, ...)", f"{s['attribute_changes']:,}"),
+            ("Common projects", f"{s['common']:,}")]
+    if commits:
+        projs = list(commits["projects"].values())
+        ok = [c for c in projs if "error" not in c]
+        rows += [
+            ("Common projects with new commits", f"{sum(1 for c in ok if c['new_commits']):,}"),
+            (f"New commits (sum, capped at {commits['cap_per_direction']:,}/project)",
+             f"{sum(c['new_commits'] for c in ok):,}"),
+            ("Old-only commits (not ancestors of new)", f"{sum(c['old_only_commits'] for c in ok):,}"),
+            ("Gap commits (old-only, no matching Change-Id/subject in new)",
+             f"{sum(len(c['gap_commits']) for c in ok):,} in "
+             f"{sum(1 for c in ok if c['gap_commits']):,} projects"),
+            ("Actionable gap commits (excluding release automation)",
+             f"{sum(_actionable(c) for c in ok):,} in "
+             f"{sum(1 for c in ok if _actionable(c)):,} projects"),
+            ("Projects with errors", f"{len(projs) - len(ok):,}"),
+            ("Skipped (ignore globs)", f"{len(commits['skipped']):,}"),
+        ]
+    return rows
+
+
+def write_reports(out: Path, diff: dict, commits: Optional[dict]) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "diff.json").write_text(json.dumps(diff, indent=1) + "\n")
     if commits:
         (out / "commits.json").write_text(json.dumps(commits, indent=1) + "\n")
+    cp = (commits or {}).get("projects", {})
 
     with open(out / "projects.csv", "w", newline="") as f:
         w = csv.writer(f)
@@ -404,62 +681,51 @@ def write_reports(out: Path, diff: dict, commits: dict | None) -> None:
         for x in diff["removed"]:
             w.writerow(["removed", x["name"], x["path"], "", area_of(x["path"]), " ".join(x["groups"]), "", "", "", ""])
         for x in diff["replaced"]:
-            w.writerow(["replaced", f'{x["old_name"]} -> {x["new_name"]}', x["path"], x["path"], area_of(x["path"]), "", "", "", "", ""])
+            w.writerow(["replaced", f'{x["old_name"]} -> {x["new_name"]}', x["path"], x["path"],
+                        area_of(x["path"]), "", "", "", "", ""])
         moved = {m["new_path"]: m for m in diff["moved"]}
         for p in diff["common_paths"]:
-            c = (commits or {}).get("projects", {}).get(p, {})
+            c = cp.get(p, {})
             m = moved.get(p)
-            status = "moved" if m else "common"
             note = c.get("error", "")
             if c.get("new_truncated") or c.get("old_only_truncated"):
                 note = (note + " truncated").strip()
-            w.writerow([status, (commits or {}).get("projects", {}).get(p, {}).get("name", ""),
-                        m["old_path"] if m else p, p, area_of(p), "",
-                        c.get("new_commits", ""), c.get("old_only_commits", ""),
+            w.writerow(["moved" if m else "common", c.get("name", ""), m["old_path"] if m else p, p,
+                        area_of(p), "", c.get("new_commits", ""), c.get("old_only_commits", ""),
                         len(c["gap_commits"]) if "gap_commits" in c else "", note])
 
-    o, n, s = diff["old"], diff["new"], diff["summary"]
-    L = []
-    L.append(f"# Manifest gap report: `{o['label']}` → `{n['label']}`\n")
-    L.append("Generated by `manifest_gap.py`. Source: `platform/manifest` `default.xml` on "
-             "android.googlesource.com.\n")
-    L.append("| | Old | New |\n|---|---|---|")
-    L.append(f"| Label | `{o['label']}` | `{n['label']}` |")
-    L.append(f"| Default revision | `{o['default_revision']}` | `{n['default_revision']}` |")
-    L.append(f"| Projects | {o['project_count']:,} | {n['project_count']:,} |\n")
-    L.append("## Summary\n")
-    L.append("| Category | Count |\n|---|---|")
-    for k, label in (("added", "Added projects"), ("removed", "Removed projects"),
-                     ("moved", "Moved (same name, new path)"),
-                     ("replaced", "Replaced (same path, new name)"),
-                     ("attribute_changes", "Attribute changes (groups, clone-depth, linkfile, ...)"),
-                     ("common", "Common projects")):
-        L.append(f"| {label} | {s[k]:,} |")
+    gaps = sorted(((p, c) for p, c in cp.items() if c.get("gap_commits")),
+                  key=lambda kv: (-_actionable(kv[1]), -len(kv[1]["gap_commits"]), kv[0]))
     if commits:
-        projs = commits["projects"].values()
-        ok = [c for c in projs if "error" not in c]
-        L.append(f"| Common projects with new commits | {sum(1 for c in ok if c['new_commits']):,} |")
-        L.append(f"| New commits (sum, capped at {commits['cap_per_direction']:,}/project) | "
-                 f"{sum(c['new_commits'] for c in ok):,} |")
-        L.append(f"| Old-only commits (not ancestors of new) | {sum(c['old_only_commits'] for c in ok):,} |")
-        L.append(f"| **Gap commits** (old-only, no matching Change-Id/subject in new) | "
-                 f"**{sum(len(c['gap_commits']) for c in ok):,}** in "
-                 f"{sum(1 for c in ok if c['gap_commits']):,} projects |")
-        L.append(f"| Projects with errors | {len(projs) - len(ok):,} |")
-        L.append(f"| Skipped (ignore globs) | {len(commits['skipped']):,} |")
+        with open(out / "gaps.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["path", "project", "commit", "change_id", "author", "time",
+                        "automation", "subject"])
+            for p, c in gaps:
+                for g in c["gap_commits"]:
+                    w.writerow([p, c["name"], g["commit"], g["change_id"], g["author"],
+                                g["time"], "yes" if g.get("noise") else "", g["subject"]])
+
+    o, n = diff["old"], diff["new"]
+    L = [f"# Manifest gap report: `{o['label']}` → `{n['label']}`\n",
+         "Generated by [`manifest_gap.py`](https://github.com/hemangpandhi/manifest_gap_comparison).\n",
+         "| | Old | New |\n|---|---|---|",
+         f"| Label | `{o['label']}` | `{n['label']}` |",
+         f"| Default revision | `{o['default_revision']}` | `{n['default_revision']}` |",
+         f"| Projects | {o['project_count']:,} | {n['project_count']:,} |\n",
+         "## Summary\n", "| Category | Count |\n|---|---|"]
+    L += [f"| {k} | {v} |" for k, v in summarize(diff, commits)]
     L.append("")
 
-    # Area rollup
-    areas: dict[str, list[int]] = {}
+    areas: Dict[str, List[int]] = {}
     for x in diff["added"]:
         areas.setdefault(area_of(x["path"]), [0, 0])[0] += 1
     for x in diff["removed"]:
         areas.setdefault(area_of(x["path"]), [0, 0])[1] += 1
     if areas:
-        L.append("## Added / removed by area\n")
-        L.append("| Area | Added | Removed |\n|---|---|---|")
-        for k, (ad, rm) in sorted(areas.items(), key=lambda kv: -(kv[1][0] + kv[1][1])):
-            L.append(f"| `{k}` | {ad} | {rm} |")
+        L += ["## Added / removed by area\n", "| Area | Added | Removed |\n|---|---|---|"]
+        L += [f"| `{k}` | {ad} | {rm} |" for k, (ad, rm) in
+              sorted(areas.items(), key=lambda kv: (-(kv[1][0] + kv[1][1]), kv[0]))]
         L.append("")
 
     def table(title, rows, cols, fmt):
@@ -467,8 +733,7 @@ def write_reports(out: Path, diff: dict, commits: dict | None) -> None:
             return
         L.append(f"## {title} ({len(rows)})\n")
         L.append("| " + " | ".join(cols) + " |\n|" + "---|" * len(cols))
-        for r in rows:
-            L.append("| " + " | ".join(fmt(r)) + " |")
+        L.extend("| " + " | ".join(fmt(r)) + " |" for r in rows)
         L.append("")
 
     table("Added projects", diff["added"], ["Path", "Name", "Groups"],
@@ -479,50 +744,33 @@ def write_reports(out: Path, diff: dict, commits: dict | None) -> None:
           lambda x: [f"`{x['name']}`", f"`{x['old_path']}`", f"`{x['new_path']}`"])
     table("Replaced projects", diff["replaced"], ["Path", "Old name", "New name"],
           lambda x: [f"`{x['path']}`", f"`{x['old_name']}`", f"`{x['new_name']}`"])
-
-    def fmt_changes(ch):
-        parts = []
-        for k, v in ch.items():
-            if "old" in v:
-                parts.append(f"{k}: `{v['old'] or '∅'}` → `{v['new'] or '∅'}`")
-            else:
-                bits = [f"+{x}" for x in v["added"]] + [f"-{x}" for x in v["removed"]]
-                parts.append(f"{k}: " + ", ".join(f"`{b}`" for b in bits))
-        return md_escape("; ".join(parts))
     table("Attribute changes", diff["attribute_changes"], ["Path", "Changes"],
-          lambda x: [f"`{x['path']}`", fmt_changes(x["changes"])])
+          lambda x: [f"`{x['path']}`", md_escape(_fmt_changes(x["changes"]))])
 
     if commits:
-        ok = {p: c for p, c in commits["projects"].items() if "error" not in c}
-        top = sorted(ok.items(), key=lambda kv: -kv[1]["new_commits"])[:50]
-        top = [(p, c) for p, c in top if c["new_commits"]]
-        table("Top 50 projects by new commits", top, ["Path", "New commits", "Old-only", "Gap"],
+        ok = {p: c for p, c in cp.items() if "error" not in c}
+        top = [(p, c) for p, c in sorted(ok.items(), key=lambda kv: -kv[1]["new_commits"])[:50]
+               if c["new_commits"]]
+        table("Top 50 projects by new commits", top,
+              ["Path", "New commits", "Old-only", "Gap", "Actionable gap"],
               lambda pc: [f"`{pc[0]}`",
                           f"{pc[1]['new_commits']:,}{'+' if pc[1]['new_truncated'] else ''}",
-                          f"{pc[1]['old_only_commits']:,}", f"{len(pc[1]['gap_commits']):,}"])
-        gaps = sorted(((p, c) for p, c in ok.items() if c["gap_commits"]),
-                      key=lambda kv: -len(kv[1]["gap_commits"]))
+                          f"{pc[1]['old_only_commits']:,}", f"{len(pc[1]['gap_commits']):,}",
+                          f"{_actionable(pc[1]):,}"])
         if gaps:
             L.append(f"## Gap commits by project ({len(gaps)} projects)\n")
             L.append("Commits reachable from the OLD revision but not the NEW one, with no commit "
-                     "in the new range carrying the same `Change-Id` or subject. These are "
-                     "candidates to port forward (or confirm intentionally dropped). Full list "
-                     "in `commits.json` / `gaps.csv`.\n")
-            L.append("| Path | Gap commits | Match pool truncated |\n|---|---|---|")
-            for p, c in gaps:
-                L.append(f"| `{p}` | {len(c['gap_commits']):,} | "
-                         f"{'yes' if c['gap_match_pool_truncated'] else ''} |")
+                     "in the new range carrying the same `Change-Id` or subject. They are "
+                     "candidates to port forward, or to confirm as intentionally dropped. "
+                     "*Actionable* excludes release-automation commits (version bumps, "
+                     "merge bookkeeping). The full list is in `gaps.csv`.\n")
+            L.append("| Path | Actionable | All gap commits | Match pool truncated |\n|---|---|---|---|")
+            L.extend(f"| `{p}` | {_actionable(c):,} | {len(c['gap_commits']):,} | "
+                     f"{'yes' if c['gap_match_pool_truncated'] else ''} |" for p, c in gaps)
             L.append("")
-        errs = {p: c["error"] for p, c in commits["projects"].items() if "error" in c}
-        table("Projects with errors", list(errs.items()), ["Path", "Error"],
+        errs = sorted((p, c["error"]) for p, c in cp.items() if "error" in c)
+        table("Projects with errors", errs, ["Path", "Error"],
               lambda pe: [f"`{pe[0]}`", md_escape(pe[1])])
-        with open(out / "gaps.csv", "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["path", "project", "commit", "change_id", "author", "time", "subject"])
-            for p, c in gaps:
-                for g in c["gap_commits"]:
-                    w.writerow([p, c["name"], g["commit"], g["change_id"], g["author"],
-                                g["time"], g["subject"]])
     (out / "report.md").write_text("\n".join(L) + "\n")
 
 
@@ -530,68 +778,80 @@ def write_reports(out: Path, diff: dict, commits: dict | None) -> None:
 # CLI
 # --------------------------------------------------------------------------- #
 def safe_name(ref: str) -> str:
-    return ref.replace("refs/tags/", "").replace("refs/heads/", "").replace("/", "_")
+    for pre in ("refs/tags/", "refs/heads/"):
+        if ref.startswith(pre):
+            ref = ref[len(pre):]
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", ref).strip("_") or "manifest"
 
 
-def get_manifest(g: Gitiles, spec: str, save_dir: Path | None) -> Manifest:
-    """spec is a local XML path or a platform/manifest tag/branch."""
-    p = Path(spec)
-    if p.suffix == ".xml" and p.exists():
-        return load_manifest_file(p)
-    text, m = fetch_manifest(g, spec)
-    if save_dir:
-        save_dir.mkdir(parents=True, exist_ok=True)
-        (save_dir / f"{safe_name(spec)}.xml").write_text(text)
-    return m
-
-
-def main(argv: list[str] | None = None) -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--gitiles", default=DEFAULT_GITILES)
-    ap.add_argument("--cache-dir", default=".cache", help="HTTP cache for immutable (tag) URLs")
+    ap.add_argument("--config", default=os.environ.get("GAP_CONFIG", "hosts.json"),
+                    help="JSON host config for private Gerrit/Gitiles (see hosts.example.json)")
+    ap.add_argument("--cache-dir", default=".cache")
+    ap.add_argument("--host", default="aosp", help="configured host holding the manifest project")
+    ap.add_argument("--manifest-project", default=AOSP_MANIFEST_PROJECT)
+    ap.add_argument("--manifest-file", default="default.xml")
+    ap.add_argument("--remote-base", default="",
+                    help="URL relative <remote fetch> values resolve against (for raw/local XML)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     f = sub.add_parser("fetch", help="download a manifest")
     f.add_argument("ref")
     f.add_argument("--out-dir", default="manifests")
 
-    for name in ("diff",):
-        s = sub.add_parser(name, help="compare two manifests")
-        s.add_argument("old", help="tag/branch of platform/manifest, or path to a .xml")
-        s.add_argument("new")
-        s.add_argument("--out", help="output dir (default reports/<old>-to-<new>)")
-        s.add_argument("--manifest-dir", default="manifests")
-        s.add_argument("--commits", action="store_true", help="also compute per-project commit delta")
-        s.add_argument("--jobs", type=int, default=8)
-        s.add_argument("--cap", type=int, default=20000,
-                       help="max commits fetched per project per direction (0 = unlimited)")
-        s.add_argument("--match-cap", type=int, default=60000,
-                       help="max new-side commits fetched to match gap Change-Ids")
-        s.add_argument("--ignore-glob", action="append", default=None,
-                       help=f"skip paths for commit delta (default: {DEFAULT_IGNORE})")
-        s.add_argument("--only", action="append", help="restrict commit delta to path globs")
+    s = sub.add_parser("diff", help="compare two manifests")
+    s.add_argument("old")
+    s.add_argument("new")
+    s.add_argument("--out", help="output dir (default reports/<old>-to-<new>)")
+    s.add_argument("--manifest-dir", default="manifests", help="where fetched manifests are saved")
+    s.add_argument("--commits", action="store_true", help="also compute per-project commit delta")
+    s.add_argument("--jobs", type=int, default=8)
+    s.add_argument("--cap", type=int, default=20000,
+                   help="max commits counted per project per direction (0 = unlimited)")
+    s.add_argument("--match-cap", type=int, default=60000,
+                   help="max new-side commits fetched to match gap Change-Ids")
+    s.add_argument("--ignore-glob", action="append", default=None,
+                   help=f"skip paths for commit delta (default: {DEFAULT_IGNORE})")
+    s.add_argument("--only", action="append", help="restrict commit delta to path globs")
 
     args = ap.parse_args(argv)
-    g = Gitiles(args.gitiles, Path(args.cache_dir) if args.cache_dir else None)
+    cache = Path(args.cache_dir) if args.cache_dir else None
+    hosts = Hosts.from_file(Path(args.config), cache)
+    common = dict(hosts=hosts, host=args.host, manifest_project=args.manifest_project,
+                  manifest_file=args.manifest_file, remote_base=args.remote_base)
+    try:
+        if args.cmd == "fetch":
+            text, m = load_manifest(args.ref, **common)
+            out = Path(args.out_dir) / f"{safe_name(m.label)}.xml"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(text)
+            print(f"{out}: {len(m.projects)} projects, default revision {m.default_revision}")
+            return 0
 
-    if args.cmd == "fetch":
-        text, m = fetch_manifest(g, args.ref)
-        out = Path(args.out_dir) / f"{safe_name(args.ref)}.xml"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(text)
-        print(f"{out}: {len(m.projects)} projects, default revision {m.default_revision}")
-        return 0
+        ta, a = load_manifest(args.old, **common)
+        tb, b = load_manifest(args.new, **common)
+        a.label, b.label = safe_name(a.label), safe_name(b.label)
+        if args.manifest_dir:
+            md = Path(args.manifest_dir)
+            md.mkdir(parents=True, exist_ok=True)
+            (md / f"{a.label}.xml").write_text(ta)
+            (md / f"{b.label}.xml").write_text(tb)
+    except GapError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
 
-    a = get_manifest(g, args.old, Path(args.manifest_dir))
-    b = get_manifest(g, args.new, Path(args.manifest_dir))
-    a.label, b.label = safe_name(Path(args.old).stem if args.old.endswith(".xml") else args.old), \
-        safe_name(Path(args.new).stem if args.new.endswith(".xml") else args.new)
     d = diff_manifests(a, b)
     commits = None
     if args.commits:
-        commits = commit_delta(g, a, b, d, args.jobs, args.cap, args.match_cap,
-                               args.ignore_glob if args.ignore_glob is not None else DEFAULT_IGNORE,
-                               args.only)
+        t0 = time.time()
+
+        def progress(i: int, total: int) -> None:
+            if i == total or i % 50 == 0:
+                print(f"  commits: {i}/{total} projects ({time.time() - t0:.0f}s)",
+                      file=sys.stderr, flush=True)
+        commits = commit_delta(hosts, a, b, d, args.jobs, args.cap, args.match_cap,
+                               args.ignore_glob, args.only, progress)
     out = Path(args.out or f"reports/{a.label}-to-{b.label}")
     write_reports(out, d, commits)
     s = d["summary"]

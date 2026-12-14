@@ -56,13 +56,24 @@ class ParseTest(unittest.TestCase):
             Path(d, "top.xml").write_text(
                 '<manifest><include name="inc.xml"/>'
                 '<extend-project name="platform/build" groups="extra" revision="abc"/></manifest>')
-            m = mg.load_manifest_file(Path(d, "top.xml"))
+            _, m = mg.load_manifest(str(Path(d, "top.xml")), mg.Hosts.from_file(None))
         self.assertIn("extra", m.projects["build/make"].groups)
         self.assertEqual(m.projects["build/make"].revision, "abc")
 
     def test_missing_default(self):
-        with self.assertRaises(ValueError):
-            mg.parse_manifest("<manifest/>")
+        with self.assertRaises(mg.GapError):
+            mg.parse_manifest('<manifest><project name="x"/></manifest>')
+
+    def test_bad_xml(self):
+        with self.assertRaises(mg.GapError):
+            mg.parse_manifest("<manifest>")
+        with self.assertRaises(mg.GapError):
+            mg.parse_manifest("<html/>")
+
+    def test_remote_revision_fallback(self):
+        m = mg.parse_manifest('<manifest><remote name="r" fetch="https://h" revision="main"/>'
+                              '<default remote="r"/><project name="a"/></manifest>')
+        self.assertEqual(m.projects["a"].revision, "main")
 
 
 class DiffTest(unittest.TestCase):
@@ -99,6 +110,9 @@ class DiffTest(unittest.TestCase):
 
 class FakeGitiles:
     """Old side has commits o1 (cherry-picked to new as n2) and o2 (a real gap)."""
+    base = "https://fake"
+    cache_dir = None
+
     def log(self, project, rng, page=10000, cap=0):
         old, new = rng.split("..")
         if new == "refs/tags/new":
@@ -110,10 +124,47 @@ class FakeGitiles:
 
 class CommitTest(unittest.TestCase):
     def test_gap_matching_by_change_id(self):
-        r = mg._commit_job(FakeGitiles(), "p", "refs/tags/old", "refs/tags/new", 0, 0)
+        r = mg.commit_job(FakeGitiles(), "p", "refs/tags/old", "refs/tags/new", 0, 0)
         self.assertEqual(r["new_commits"], 2)
         self.assertEqual(r["old_only_commits"], 2)
         self.assertEqual([c["commit"] for c in r["gap_commits"]], ["o2"])
+        self.assertEqual(r["actionable_gaps"], 1)
+
+    def test_noise(self):
+        self.assertTrue(mg.is_noise({"author": "android-build-coastguard-worker@google.com",
+                                     "subject": "x"}))
+        self.assertTrue(mg.is_noise({"author": "a@b", "subject": "Version bump to CP2A.1"}))
+        self.assertFalse(mg.is_noise({"author": "a@b", "subject": "Fix crash in CarService"}))
+
+
+class HostTest(unittest.TestCase):
+    def test_aosp_relative_fetch(self):
+        m = mg.parse_manifest(OLD, "old",
+                              source_url="https://android.googlesource.com/platform/manifest")
+        url = m.project_url(m.projects["build/make"])
+        self.assertEqual(url, "https://android.googlesource.com/platform/build")
+        g, name = mg.Hosts.from_file(None).for_url(url)
+        self.assertEqual((g.base, name), ("https://android.googlesource.com", "platform/build"))
+
+    def test_private_host_match_and_auth(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = Path(d, "hosts.json")
+            cfg.write_text('{"allow_unknown_hosts": false, "hosts": [{"name": "corp", '
+                           '"gitiles": "https://gerrit.corp/plugins/gitiles", '
+                           '"match": ["ssh://gerrit.corp:29418", "https://gerrit.corp"], '
+                           '"user": "bot", "password": "pw"}]}')
+            hosts = mg.Hosts.from_file(cfg)
+        g, name = hosts.for_url("ssh://gerrit.corp:29418/vendor/foo.git")
+        self.assertEqual(name, "vendor/foo")
+        self.assertEqual(g.url(name, "+log/a..b"),
+                         "https://gerrit.corp/plugins/gitiles/a/vendor/foo/+log/a..b")
+        self.assertEqual(hosts.for_url("https://github.com/x/y"), (None, ""))
+
+    def test_gitiles_file_url_regex(self):
+        m = mg.GITILES_FILE_RE.match(
+            "https://android.googlesource.com/platform/manifest/+/refs/tags/android-17.0.0_r1/default.xml")
+        self.assertEqual(m.groups(), ("https://android.googlesource.com", "platform/manifest",
+                                      "refs/tags/android-17.0.0_r1/default.xml"))
 
 
 if __name__ == "__main__":
