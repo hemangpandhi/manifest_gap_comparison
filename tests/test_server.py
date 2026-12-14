@@ -36,3 +36,26 @@ class NormalizeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JobLogTest(unittest.TestCase):
+    def test_log_validation(self):
+        import tempfile, json as _j
+        from pathlib import Path
+        import server as srv
+        with tempfile.TemporaryDirectory() as d:
+            old = srv.DATA
+            srv.DATA = Path(d)
+            try:
+                jid = "0123456789abcdef-20261215"
+                jd = srv.job_dir(jid); jd.mkdir(parents=True)
+                (jd / "commits.json").write_text(_j.dumps({"projects": {
+                    "a": {"name": "platform/a", "host": "https://android.googlesource.com",
+                          "old_rev": "refs/tags/x", "new_rev": "refs/tags/y"},
+                    "b": {"error": "HTTP 404"}}}))
+                self.assertEqual(srv.job_log(jid, {"path": ["zz"]})[0], 404)
+                self.assertEqual(srv.job_log(jid, {"path": ["a"], "s": ["../x"]})[0], 400)
+                self.assertEqual(srv.job_log(jid, {"path": ["a"], "dir": ["sideways"]})[0], 400)
+                self.assertEqual(srv.job_log(jid, {"path": ["b"]})[0], 409)
+            finally:
+                srv.DATA = old

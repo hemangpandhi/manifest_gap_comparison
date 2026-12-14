@@ -238,6 +238,54 @@ def run_job(jid: str) -> None:
         write_job(jid, status="failed", error=f"{type(e).__name__}: {e}", finished=time.time())
 
 
+_commits_cache: Dict[str, tuple] = {}
+
+
+def _job_commits(jid: str) -> Optional[dict]:
+    f = job_dir(jid) / "commits.json"
+    try:
+        mtime = f.stat().st_mtime
+    except OSError:
+        return None
+    hit = _commits_cache.get(jid)
+    if hit and hit[0] == mtime:
+        return hit[1]
+    data = json.loads(f.read_text())
+    with _glock:
+        if len(_commits_cache) > 8:
+            _commits_cache.pop(next(iter(_commits_cache)))
+        _commits_cache[jid] = (mtime, data)
+    return data
+
+
+def job_log(jid: str, q: dict) -> tuple:
+    """Commits of one project of a finished job, a page at a time (from Gitiles).
+    dir=new: old..new (what the target adds); dir=old: new..old (all old-only)."""
+    commits = _job_commits(jid)
+    path = (q.get("path") or [""])[0]
+    direction = (q.get("dir") or ["new"])[0]
+    start = (q.get("s") or [""])[0]
+    try:
+        n = max(50, min(int((q.get("n") or ["500"])[0]), 1000))
+    except ValueError:
+        n = 500
+    if not commits or path not in commits.get("projects", {}):
+        return 404, {"error": "unknown job or project"}
+    if direction not in ("new", "old") or not re.match(r"^[0-9a-f]{0,40}$", start):
+        return 400, {"error": "bad parameters"}
+    c = commits["projects"][path]
+    if "error" in c or not c.get("host"):
+        return 409, {"error": c.get("error") or "no commit data for this project"}
+    g, name = HOSTS.for_url(c["host"].rstrip("/") + "/" + c["name"])
+    if g is None:
+        return 409, {"error": "project host is not reachable from this server"}
+    rng = f"{c['old_rev']}..{c['new_rev']}" if direction == "new" else f"{c['new_rev']}..{c['old_rev']}"
+    try:
+        return 200, mg.log_page(g, name, rng, start, n)
+    except Exception as e:  # noqa: BLE001
+        return 502, {"error": f"Gitiles: {type(e).__name__}: {e}"}
+
+
 def recover_jobs() -> None:
     """Re-queue jobs interrupted by a restart (results are cached, so it's cheap)."""
     if not JOBS_DIR.exists():
@@ -573,13 +621,14 @@ tick();setInterval(tick,2000);
     d = job_dir(jid)
     diff = json.loads((d / "diff.json").read_text())
     commits = json.loads((d / "commits.json").read_text()) if (d / "commits.json").exists() else None
-    view = mg.build_view(diff, commits, {
+    view = mg.build_view(diff, commits, samples=False, meta={
         "old": job.get("old_label") or diff["old"]["label"],
         "new": job.get("new_label") or diff["new"]["label"],
         "elapsed": job.get("elapsed", 0),
         "generated": time.strftime("%Y-%m-%d %H:%M", time.localtime(job.get("finished", 0)))})
     files = [f for f in DOWNLOADS if (d / f).exists()]
-    return mg.render_html(view, files, base=f"/r/{jid}/", server=True).encode()
+    return mg.render_html(view, files, base=f"/r/{jid}/", server=True,
+                          api=f"/api/jobs/{jid}/log").encode()
 
 
 API_DOC = """
@@ -654,6 +703,9 @@ class Handler(BaseHTTPRequestHandler):
                 if host not in HOSTS.names():
                     return self.send_json(400, {"error": "unknown host"})
                 return self.send_json(200, {"refs": list_refs(host, project)})
+            m = re.match(r"^/api/jobs/([^/]+)/log$", path)
+            if m and JOB_ID_RE.match(m.group(1)):
+                return self.send_json(*job_log(m.group(1), q))
             m = re.match(r"^/api/jobs/([^/]+)$", path)
             if m and JOB_ID_RE.match(m.group(1)):
                 job = read_job(m.group(1))

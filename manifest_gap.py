@@ -356,6 +356,31 @@ class Gitiles:
                 return out, False
 
 
+def log_page(g: "Gitiles", project: str, rng: str, start: str = "", n: int = 500) -> dict:
+    """One page of a Gitiles log range, compact: {'commits': [[sha, subject, author,
+    date, change_id]], 'next': cursor}. Cached on disk for immutable ranges."""
+    a, _, b = rng.partition("..")
+    cpath = None
+    if g.cache_dir and _immutable(a) and _immutable(b):
+        key = json.dumps([g.base, project, rng, start, n])
+        cpath = g.cache_dir / "pages" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        if cpath.exists():
+            return json.loads(cpath.read_text())
+    q = {"format": "JSON", "n": str(n)}
+    if start:
+        q["s"] = start
+    d = g.json(g.url(project, f"+log/{urllib.parse.quote(rng, safe='/.')}?{urllib.parse.urlencode(q)}"))
+    out = {"commits": [], "next": d.get("next", "")}
+    for c in d.get("log", []):
+        msg = c.get("message", "")
+        out["commits"].append([c["commit"], msg.split("\n", 1)[0], c.get("author", {}).get("email", ""),
+                               _iso_day(c.get("committer", {}).get("time", "")),
+                               (CHANGE_ID_RE.findall(msg) or [""])[-1]])
+    if cpath:
+        _atomic_write(cpath, json.dumps(out))
+    return out
+
+
 def _atomic_write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + f".{os.getpid()}.{threading.get_ident()}.tmp")
@@ -632,7 +657,8 @@ def commit_job(g: Gitiles, name: str, old_rev: str, new_rev: str, cap: int,
         c["noise"] = is_noise(c)
     res["actionable_gaps"] = sum(1 for c in res["gap_commits"] if not c["noise"])
     res["gap_match_pool_truncated"] = bool(old_only) and pool_trunc
-    res["new_commit_sample"] = [{"commit": c["commit"], "subject": c["subject"]}
+    res["new_commit_sample"] = [{"commit": c["commit"], "subject": c["subject"], "author": c.get("author", ""),
+                                 "date": _iso_day(c.get("time", "")), "change_id": c.get("change_id", "")}
                                 for c in new_only[:20]]
     if cpath:
         _atomic_write(cpath, json.dumps(res))
@@ -719,6 +745,10 @@ def verify_local(commits: dict, new_tree: Path,
         c["gap_match_pool_truncated"] = False
         if progress:
             progress(path)
+    prev = commits.get("verified_local")
+    if isinstance(prev, dict):   # re-verify: keep what earlier runs removed
+        stats["removed"] += prev.get("removed", 0)
+    stats["projects"] = sum(1 for c in commits.get("projects", {}).values() if c.get("verified_local"))
     commits["verified_local"] = stats
     return stats
 
@@ -799,7 +829,8 @@ def _iso_day(t: str) -> str:
         return ""
 
 
-def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None) -> dict:
+def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None,
+               samples: bool = True) -> dict:
     """Compact data model for the interactive report UI (ui/report.html)."""
     classify_noise(commits)
     cp = (commits or {}).get("projects", {})
@@ -818,6 +849,9 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None)
                             "oo": c["old_only_commits"], "ga": _actionable(c),
                             "gn": len(c["gap_commits"]) - _actionable(c),
                             "mt": int(bool(c.get("gap_match_pool_truncated")))})
+                if samples and c.get("new_commit_sample"):
+                    row["ns"] = [[x.get("commit", ""), x.get("subject", ""), x.get("author", ""), x.get("date", ""),
+                                  x.get("change_id", "")] for x in c["new_commit_sample"][:20]]
                 if c["gap_commits"]:
                     gaps[p] = [[g["commit"], g["subject"], g["author"], _iso_day(g["time"]),
                                 g["change_id"], int(bool(g.get("noise"))), int(bool(g.get("branch_only")))]
@@ -833,6 +867,7 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None)
                       "commits": commits is not None,
                       "cap": (commits or {}).get("cap_per_direction", 0),
                       "verified": (commits or {}).get("verified_local"),
+                      "noise": {"authors": list(NOISE_AUTHORS), "subject": NOISE_SUBJECT_RE.pattern},
                       "generated": time.strftime("%Y-%m-%d %H:%M")}, **(meta or {})),
         "summary": s,
         "projects": projects,
@@ -847,10 +882,10 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None)
 
 
 def render_html(view: dict, downloads: Optional[List[str]] = None, base: str = "",
-                server: bool = False) -> str:
+                server: bool = False, api: str = "") -> str:
     """Self-contained interactive report (data inlined)."""
     tpl = UI_TEMPLATE.read_text()
-    data = json.dumps({"view": view, "downloads": downloads or [], "base": base, "server": server},
+    data = json.dumps({"view": view, "downloads": downloads or [], "base": base, "server": server, "api": api},
                       separators=(",", ":")).replace("</", "<\\/")
     title = f"{view['meta']['old']} → {view['meta']['new']} · Manifest gap"
     return (tpl.replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;"))

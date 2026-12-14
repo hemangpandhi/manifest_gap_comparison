@@ -9,7 +9,7 @@
   --bg:#f6f6f3;--panel:#ffffff;--panel-2:#fbfbf9;--fg:#1c1c1a;--fg-2:#4a4a45;--muted:#77776f;
   --line:#e4e3dd;--line-2:#efeee9;--hover:#f2f1ec;--sel:#eef4f0;--sel-line:#b9d3c3;
   --accent:#2c6e4f;--accent-soft:#e3efe8;--accent-fg:#ffffff;
-  --gap:#b45309;--gap-soft:#fdf0e1;--gap-bar:#e69a46;
+  --gap:#b45309;--gap-soft:#fdf0e1;--gap-bar:#e69a46;--new:#2563a8;--new-soft:#e5eef9;--new-bar:#6b9bd6;
   --add:#2f7d4a;--add-soft:#e4f2e8;--rm:#b3412f;--rm-soft:#f8e6e2;
   --auto:#8a8a82;--auto-soft:#efefeb;--warn:#8a6100;--warn-soft:#fff6db;
   --code:#f0efea;--shadow:0 1px 2px rgba(20,20,10,.05),0 2px 8px rgba(20,20,10,.04);
@@ -19,7 +19,7 @@
   --bg:#121211;--panel:#1b1b19;--panel-2:#191917;--fg:#ecebe5;--fg-2:#c9c8c1;--muted:#9a9990;
   --line:#2e2d29;--line-2:#262522;--hover:#23231f;--sel:#1f2a24;--sel-line:#3c6b52;
   --accent:#74c69b;--accent-soft:#1e3127;--accent-fg:#0e1a13;
-  --gap:#f0a65a;--gap-soft:#33251a;--gap-bar:#c9782f;
+  --gap:#f0a65a;--gap-soft:#33251a;--gap-bar:#c9782f;--new:#8cb8ef;--new-soft:#1b2736;--new-bar:#4f7fb8;
   --add:#7fcf9b;--add-soft:#1c2e22;--rm:#ee9583;--rm-soft:#35201c;
   --auto:#8f8e86;--auto-soft:#262622;--warn:#e7c15f;--warn-soft:#2f2816;
   --code:#262522;--shadow:none;
@@ -130,6 +130,9 @@ input.search:focus,select:focus{outline:2px solid var(--sel-line);outline-offset
 .commits{table-layout:fixed}
 .commits col.c-date{width:100px}.commits col.c-who{width:150px}.commits col.c-sha{width:104px}
 .commits td{overflow-wrap:anywhere}
+@media (max-width:640px){.commits col.c-date{width:84px}.commits col.c-sha{width:86px}.commits col.c-who{width:0}
+  .commits td.who,.commits thead th:nth-child(3){padding:0;font-size:0;border-left:0;border-right:0;overflow:hidden}
+  .commits td,.commits th{padding-left:8px;padding-right:8px}}
 .d-head{padding:16px 18px 10px;border-bottom:1px solid var(--line-2)}
 .d-head h2{margin:0;font-family:var(--mono);font-size:16px;font-weight:600;word-break:break-all}
 .d-head .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
@@ -162,6 +165,18 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hover)}
 .commits .proj{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:block}
 .tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:4px;background:var(--auto-soft);color:var(--auto);margin-left:6px;vertical-align:1px;font-weight:600;letter-spacing:.02em}
 .tag.dnm{background:var(--warn-soft);color:var(--warn)}
+.area-track i.new,.item .mini i.new,.inbar i.new{background:var(--new-bar)}
+.item .cnt.new{color:var(--new)}
+.chip.newc{background:var(--new-soft);color:var(--new)}
+button.chip{cursor:pointer;font:inherit;font-size:12.5px}button.chip:disabled{cursor:default;opacity:.55}
+button.chip.cur{outline:2px solid currentColor;outline-offset:-2px}
+.kpi.click{cursor:pointer;transition:border-color .15s}.kpi.click:hover{border-color:var(--sel-line)}
+.kpi.click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tablewrap{overflow-x:auto}
+.loadbar{padding:8px 18px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line-2);display:flex;gap:10px;align-items:center}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.callout.info{background:var(--accent-soft);color:var(--fg-2);margin:10px 18px}
 .more{padding:14px;text-align:center}
 .empty{padding:48px 20px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
@@ -239,23 +254,28 @@ const areaList = Object.values(areas).sort((x, y) => y.ga - x.ga || y.gn - x.gn)
 const gitiles = (p, rest) => p.h && p.n ? `${p.h}/${p.n}/+${rest}` : "";
 
 // ---------- state ----------
-const st = {tab: M.commits ? "gaps" : "manifest", proj: null, area: null, showAuto: false,
-            q: "", cq: "", sort: "gaps", onlyAuto: false, pfilter: "gaps", pq: "", psort: ["ga", -1], limit: 400};
+const st = {tab: M.commits ? "gaps" : "manifest", mode: "gaps", hideAutoNew: true, sel: {gaps: null, new: "*"}, area: null, showAuto: false,
+            q: "", cq: "", sort: {gaps: "count", new: "count"}, pfilter: "gaps", pq: "", psort: ["ga", -1], limit: 400};
+const TABS = ["gaps", "new", "projects", "manifest", "help"];
 function readHash() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (e) { return; }
   if (!h) return;
-  const [tab, rest] = h.split("=");
-  if (["gaps", "projects", "manifest", "help"].includes(tab)) st.tab = tab;
-  if (tab === "gaps" && rest && (byPath[rest] || rest === "*")) st.proj = rest;
+  const i = h.indexOf("="), tab = i < 0 ? h : h.slice(0, i), rest = i < 0 ? "" : h.slice(i + 1);
+  if (!TABS.includes(tab) || (!M.commits && ["gaps", "new", "projects"].includes(tab))) return;
+  st.tab = tab;
+  if ((tab === "gaps" || tab === "new") && rest && (byPath[rest] || rest === "*")) st.sel[tab] = rest;
 }
 function writeHash() {
-  const h = st.tab + (st.tab === "gaps" && st.proj ? "=" + st.proj : "");
-  history.replaceState(null, "", "#" + encodeURIComponent(h).replace(/%3D/, "=").replace(/%2F/g, "/"));
+  const sel = st.sel[st.tab];
+  const h = st.tab + ((st.tab === "gaps" || st.tab === "new") && sel && sel !== "*" ? "=" + sel : "");
+  if (decodeURIComponent(location.hash.slice(1)) !== h)
+    history.replaceState(null, "", "#" + encodeURIComponent(h).replace(/%3D/, "=").replace(/%2F/g, "/"));
 }
 readHash();
-if (st.tab === "gaps" && !st.proj) {
+if (!st.sel.gaps) {
   const first = [...withGaps].sort((a, b) => (b.ga || 0) - (a.ga || 0))[0];
-  st.proj = totalGa > 1 && withGaps.length > 1 ? "*" : (first ? first.p : null);
+  st.sel.gaps = totalGa > 1 && withGaps.filter(p => p.ga).length > 1 ? "*" : (first ? first.p : "*");
 }
 
 // ---------- verdict ----------
@@ -289,15 +309,15 @@ function verdict() {
 function shell() {
   const k = [];
   if (M.commits) {
-    k.push(`<div class="kpi hot"><div class="v">${fmt(totalGa)}</div><div class="l">Missing changes</div><div class="s">old-side commits not in new, excluding automation</div></div>`);
+    k.push(`<div class="kpi hot click" data-tab="gaps" role="button" tabindex="0"><div class="v">${fmt(totalGa)}</div><div class="l">Missing changes</div><div class="s">old-side commits not in new, excluding automation</div></div>`);
     k.push(`<div class="kpi"><div class="v">${fmt(projGa)}</div><div class="l">Projects with missing changes</div><div class="s">of ${fmt(P.length)} common projects</div></div>`);
   }
-  k.push(`<div class="kpi"><div class="v"><span class="p">+${fmt(S.added)}</span> <span class="m">−${fmt(S.removed)}</span></div><div class="l">Projects added / removed</div><div class="s">${fmt(M.old_count)} → ${fmt(M.new_count)} projects${S.moved || S.replaced ? `, ${S.moved} moved, ${S.replaced} replaced` : ""}</div></div>`);
-  if (M.commits) k.push(`<div class="kpi"><div class="v">${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</div><div class="l">New commits in target</div><div class="s">in ${plural(projNew, "project")}${errs.length ? ` · <span style="color:var(--rm)">${errs.length} failed</span>` : ""}</div></div>`);
+  k.push(`<div class="kpi click" data-tab="manifest" role="button" tabindex="0"><div class="v"><span class="p">+${fmt(S.added)}</span> <span class="m">−${fmt(S.removed)}</span></div><div class="l">Projects added / removed</div><div class="s">${fmt(M.old_count)} → ${fmt(M.new_count)} projects${S.moved || S.replaced ? `, ${S.moved} moved, ${S.replaced} replaced` : ""}</div></div>`);
+  if (M.commits) k.push(`<div class="kpi click" data-tab="new" role="button" tabindex="0"><div class="v">${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</div><div class="l">New commits in target</div><div class="s">in ${plural(projNew, "project")}${errs.length ? ` · <a href="#projects" class="errlink" style="color:var(--rm)" title="${esc(errs.map(p => p.p + ": " + p.e).join("\n"))}">${errs.length} failed</a>` : ""}</div></div>`);
   else k.push(`<div class="kpi"><div class="v">${fmt(S.attribute_changes)}</div><div class="l">Attribute changes</div><div class="s">groups, clone-depth, linkfile…</div></div>`);
 
   const tabs = [];
-  if (M.commits) tabs.push(["gaps", "Missing changes", totalGa], ["projects", "Projects", P.length]);
+  if (M.commits) tabs.push(["gaps", "Missing changes", totalGa], ["new", "New commits", fmt(totalNew) + (P.some(p => p.nt) ? "+" : "")], ["projects", "Projects", P.length]);
   tabs.push(["manifest", "Manifest changes", S.added + S.removed + S.moved + S.replaced + S.attribute_changes], ["help", "How to read", null]);
 
   app.innerHTML = `
@@ -310,40 +330,77 @@ function shell() {
     <p class="verdict">${verdict()}</p>
     <div class="kpis">${k.join("")}</div>
   </section>
-  <nav class="tabs">${tabs.map(([id, l, c]) => `<button class="tab" data-tab="${id}">${l}${c != null ? `<span class="c">${fmt(c)}</span>` : ""}</button>`).join("")}</nav>
+  <nav class="tabs">${tabs.map(([id, l, c]) => `<button class="tab" data-tab="${id}">${l}${c != null ? `<span class="c">${typeof c === "string" ? c : fmt(c)}</span>` : ""}</button>`).join("")}</nav>
   <section id="view"></section>
   <footer>${M.verified ? `Missing changes verified against the full local history of ${esc(M.new)} in ${fmt(M.verified.projects)} projects (${fmt(M.verified.removed)} false matches removed). ` : ""}Generated ${esc(M.generated)}${M.elapsed ? ` in ${Math.round(M.elapsed)}s` : ""} by <a href="https://github.com/hemangpandhi/manifest_gap_comparison">manifest_gap</a>.</footer>`;
-  app.querySelectorAll(".tab").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
+  app.querySelectorAll(".tab").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; st.area = null; st.q = ""; st.cq = ""; render(); });
+  app.querySelectorAll(".errlink").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); st.tab = "projects"; st.pfilter = "errors"; render(); });
+  app.querySelectorAll(".kpi.click").forEach(k => { const go = () => { st.tab = k.dataset.tab; st.area = null; render();
+    $(".tabs").scrollIntoView({behavior: "smooth", block: "start"}); }; k.onclick = go; k.onkeydown = e => { if (e.key === "Enter") go(); }; });
 }
 
 function render() {
   app.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === st.tab));
   const v = $("#view");
-  ({gaps: renderGaps, projects: renderProjects, manifest: renderManifest, help: renderHelp})[st.tab](v);
+  ({gaps: v => renderExplorer(v, "gaps"), new: v => renderExplorer(v, "new"), projects: renderProjects,
+    manifest: renderManifest, help: renderHelp})[st.tab](v);
   writeHash();
 }
 
-// ---------- gaps tab ----------
-function renderGaps(v) {
-  if (!withGaps.length) {
-    v.innerHTML = `<div class="card empty"><b>No missing changes</b>Every commit reachable from ${esc(M.old)} is in ${esc(M.new)}, or has a matching Change-Id or subject there.</div>`;
+// ---------- explorer (shared by "Missing changes" and "New commits") ----------
+// mode "gaps": old-side commits missing from new (data inline)
+// mode "new":  commits the target adds (loaded per project from the server, or a sample offline)
+const MODES = {
+  gaps: {
+    noun: "missing", title: "Where the missing changes are", has: p => st.showAuto ? (p.ga || p.gn) : p.ga,
+    count: p => (p.ga || 0) + (st.showAuto ? p.gn || 0 : 0),
+  },
+  new: {
+    noun: "new", title: "Where the new commits are", has: p => p.nc, count: p => p.nc || 0,
+  },
+};
+const newCache = {};
+const NZ = M.noise || {authors: [], subject: "^$"};
+const NZ_RE = new RegExp(NZ.subject, "i");
+const isAuto = c => NZ_RE.test(c[1] || "") || (c[2] && NZ.authors.some(a => c[2].startsWith(a) || c[2].includes(a)));
+const errText = e => /404/.test(e) ? `${e}: the revision or repository is no longer on the server, so commits couldn't be compared` : e;   // path -> {rows, next, done, loading, error}
+
+function areaStats(mode) {
+  const A = {};
+  for (const p of P) {
+    const c = MODES[mode].count(p);
+    if (!c) continue;
+    const a = A[p.a] || (A[p.a] = {a: p.a, v: 0, auto: 0, n: 0});
+    if (mode === "gaps") { a.v += p.ga || 0; a.auto += st.showAuto ? p.gn || 0 : 0; } else a.v += c;
+    a.n++;
+  }
+  return Object.values(A).sort((x, y) => (y.v + y.auto) - (x.v + x.auto) || x.a.localeCompare(y.a));
+}
+
+function renderExplorer(v, mode) {
+  st.mode = mode;
+  const md = MODES[mode];
+  if (!P.some(md.has)) {
+    v.innerHTML = mode === "gaps"
+      ? `<div class="card empty"><b>No missing changes</b>Every commit reachable from ${esc(M.old)} is in ${esc(M.new)}, or has a matching Change-Id or subject there.${totalGn ? `<br><br><label class="chk" style="justify-content:center"><input type="checkbox" id="showAuto"> Show ${fmt(totalGn)} release-automation commits</label>` : ""}</div>`
+      : `<div class="card empty"><b>No new commits</b>${esc(M.new)} has no commits that ${esc(M.old)} lacks in the compared projects.</div>`;
+    const sa = $("#showAuto"); if (sa) sa.onchange = e => { st.showAuto = e.target.checked; renderExplorer(v, mode); };
     return;
   }
-  const al = areaList.filter(a => a.ga || st.showAuto);
-  const maxA = Math.max(...al.map(a => a.ga + (st.showAuto ? a.gn : 0)), 1);
+  const al = areaStats(mode);
+  const maxA = Math.max(...al.map(a => a.v + a.auto), 1);
   const shown = al.slice(0, 16);
+  const sel = st.sel[mode];
   v.innerHTML = `
   <div class="card">
-    <div class="card-h"><h3>Where the missing changes are</h3><span class="muted">by source area · click a bar to filter the list below</span>
-      <span style="margin-left:auto" class="legend"><span><i class="sw" style="background:var(--gap-bar)"></i>Missing changes</span>
-      ${st.showAuto ? `<span><i class="sw" style="background:var(--auto-soft);border:1px solid var(--line)"></i>Release automation</span>` : ""}</span></div>
-    <div class="card-b"><div class="areas${shown.length > 8 ? " cols" : ""}">${shown.map(a => {
-      const w1 = 100 * a.ga / maxA, w2 = st.showAuto ? 100 * a.gn / maxA : 0;
-      return `<div class="area-row${st.area === a.a ? " on" : ""}" data-area="${esc(a.a)}" title="${esc(a.a)}: ${fmt(a.ga)} missing, ${fmt(a.gn)} automation in ${a.n} project(s)">
+    <div class="card-h"><h3>${md.title}</h3><span class="muted">by source area · click a bar to filter the list below</span>
+      <span style="margin-left:auto" class="legend"><span><i class="sw" style="background:${mode === "gaps" ? "var(--gap-bar)" : "var(--new-bar)"}"></i>${mode === "gaps" ? "Missing changes" : "New commits"}</span>
+      ${mode === "gaps" && st.showAuto ? `<span><i class="sw" style="background:var(--auto-soft);border:1px solid var(--line)"></i>Release automation</span>` : ""}</span></div>
+    <div class="card-b"><div class="areas${shown.length > 8 ? " cols" : ""}">${shown.map(a => `
+      <div class="area-row${st.area === a.a ? " on" : ""}" data-area="${esc(a.a)}" title="${esc(a.a)}: ${fmt(a.v)} ${md.noun}${a.auto ? `, ${fmt(a.auto)} automation` : ""} in ${plural(a.n, "project")}">
         <div class="area-name">${esc(a.a)}</div>
-        <div class="area-track"><i style="width:${w1}%"></i>${w2 ? `<i class="auto" style="width:${w2}%"></i>` : ""}</div>
-        <div class="area-num"><b>${fmt(a.ga)}</b>${st.showAuto ? ` <span class="muted">+${fmt(a.gn)}</span>` : ""}</div></div>`;
-    }).join("")}</div>
+        <div class="area-track"><i class="${mode}" style="width:${100 * a.v / maxA}%"></i>${a.auto ? `<i class="auto" style="width:${100 * a.auto / maxA}%"></i>` : ""}</div>
+        <div class="area-num"><b>${fmt(a.v)}</b>${a.auto ? ` <span class="muted">+${fmt(a.auto)}</span>` : ""}</div></div>`).join("")}</div>
     ${al.length > shown.length ? `<div class="muted" style="font-size:12px;margin-top:8px">+ ${plural(al.length - shown.length, "smaller area")}, listed in the project list below</div>` : ""}
     </div>
   </div>
@@ -351,127 +408,210 @@ function renderGaps(v) {
     <div class="card plist">
       <div class="tools">
         <input class="search" id="pq" placeholder="Filter projects…" value="${esc(st.q)}">
-        <select id="psort"><option value="gaps">Most missing</option><option value="name">Name</option><option value="new">Most new commits</option></select>
-        <label class="chk"><input type="checkbox" id="showAuto" ${st.showAuto ? "checked" : ""}> Include release automation</label>
-        ${st.area ? `<span class="chip gap">area: ${esc(st.area)} <a href="#" id="clrArea" style="color:inherit">✕</a></span>` : ""}
+        <select id="psort"><option value="count">${mode === "gaps" ? "Most missing" : "Most new commits"}</option><option value="name">Name</option>${mode === "gaps" ? `<option value="new">Most new commits</option>` : `<option value="gaps">Most missing</option>`}</select>
+        ${mode === "gaps" ? `<label class="chk"><input type="checkbox" id="showAuto" ${st.showAuto ? "checked" : ""}> Include release automation</label>` : ""}
+        ${st.area ? `<span class="chip ${mode === "gaps" ? "gap" : "newc"}">area: ${esc(st.area)} <a href="#" id="clrArea" style="color:inherit" aria-label="Clear area filter">✕</a></span>` : ""}
       </div>
       <div class="items" id="items"></div>
     </div>
     <div class="card detail" id="detail"></div>
   </div>`;
-  $("#psort").value = st.sort;
-  v.querySelectorAll(".area-row").forEach(r => r.onclick = () => { st.area = st.area === r.dataset.area ? null : r.dataset.area; st.proj = "*"; st.limit = 400; renderGaps(v); writeHash(); });
+  $("#psort").value = st.sort[mode];
+  v.querySelectorAll(".area-row").forEach(r => r.onclick = () => {
+    st.area = st.area === r.dataset.area ? null : r.dataset.area; st.sel[mode] = "*"; st.limit = 400; renderExplorer(v, mode); writeHash();
+  });
   $("#pq").oninput = e => { st.q = e.target.value; renderItems(); };
-  $("#psort").onchange = e => { st.sort = e.target.value; renderItems(); };
-  $("#showAuto").onchange = e => { st.showAuto = e.target.checked; st.limit = 400; renderGaps(v); };
-  const ca = $("#clrArea"); if (ca) ca.onclick = e => { e.preventDefault(); st.area = null; renderGaps(v); };
+  $("#psort").onchange = e => { st.sort[mode] = e.target.value; renderItems(); };
+  const sa = $("#showAuto"); if (sa) sa.onchange = e => { st.showAuto = e.target.checked; st.limit = 400; renderExplorer(v, mode); };
+  const ca = $("#clrArea"); if (ca) ca.onclick = e => { e.preventDefault(); st.area = null; renderExplorer(v, mode); };
+  if (sel !== "*" && sel && !byPath[sel]) st.sel[mode] = "*";
   renderItems(); renderDetail();
 }
 
 function visibleProjects() {
-  const q = st.q.toLowerCase();
-  let list = withGaps.filter(p => (st.showAuto ? (p.ga || p.gn) : p.ga) && (!st.area || p.a === st.area) && (!q || p.p.toLowerCase().includes(q)));
-  const g = p => (p.ga || 0) + (st.showAuto ? p.gn || 0 : 0);
-  if (st.sort === "gaps") list.sort((a, b) => g(b) - g(a) || a.p.localeCompare(b.p));
-  else if (st.sort === "name") list.sort((a, b) => a.p.localeCompare(b.p));
-  else list.sort((a, b) => (b.nc || 0) - (a.nc || 0));
+  const md = MODES[st.mode], q = st.q.toLowerCase();
+  const list = P.filter(p => md.has(p) && (!st.area || p.a === st.area) && (!q || p.p.toLowerCase().includes(q)));
+  const s = st.sort[st.mode];
+  const key = s === "count" ? md.count : s === "new" ? (p => p.nc || 0) : s === "gaps" ? (p => p.ga || 0) : null;
+  list.sort(key ? (a, b) => key(b) - key(a) || a.p.localeCompare(b.p) : (a, b) => a.p.localeCompare(b.p));
   return list;
 }
 
 function renderItems() {
-  const list = visibleProjects();
-  const g = p => (p.ga || 0) + (st.showAuto ? p.gn || 0 : 0);
-  const max = Math.max(...list.map(g), 1);
-  const total = list.reduce((a, p) => a + g(p), 0);
-  const html = [`<div class="item all${st.proj === "*" ? " on" : ""}" data-p="*"><div class="path">All ${st.area ? esc(st.area) : "projects"}</div><div class="cnt">${fmt(total)}</div><div class="meta">${plural(list.length, "project")}</div></div>`];
+  const md = MODES[st.mode], list = visibleProjects(), sel = st.sel[st.mode];
+  const max = Math.max(...list.map(md.count), 1);
+  const total = list.reduce((a, p) => a + md.count(p), 0);
+  const plus = st.mode === "new" && list.some(p => p.nt) ? "+" : "";
+  const html = [`<div class="item all${sel === "*" ? " on" : ""}" data-p="*"><div class="path">All ${st.area ? esc(st.area) : "projects"}</div><div class="cnt ${st.mode}">${fmt(total)}${plus}</div><div class="meta">${plural(list.length, "project")}</div></div>`];
   for (const p of list) {
-    html.push(`<div class="item${st.proj === p.p ? " on" : ""}" data-p="${esc(p.p)}" title="${esc(p.p)}">
-      <div class="path">‎${esc(p.p)}</div><div class="cnt${g(p) ? "" : " zero"}">${fmt(g(p))}</div>
-      <div class="meta">${p.ga ? fmt(p.ga) + " missing" : "no missing"}${p.gn ? ` · ${fmt(p.gn)} automation` : ""}${p.mt ? " · ⚠ partial match" : ""}</div><div></div>
-      <div class="mini"><i style="width:${100 * g(p) / max}%"></i></div></div>`);
+    const c = md.count(p);
+    const meta = st.mode === "gaps"
+      ? `${p.ga ? fmt(p.ga) + " missing" : "no missing"}${p.gn ? ` · ${fmt(p.gn)} automation` : ""}${p.mt ? " · ⚠ partial match" : ""}`
+      : `${fmt(p.nc)}${p.nt ? "+" : ""} new${p.ga ? ` · ${fmt(p.ga)} missing` : ""}`;
+    html.push(`<div class="item${sel === p.p ? " on" : ""}" data-p="${esc(p.p)}" title="${esc(p.p)}">
+      <div class="path">‎${esc(p.p)}</div><div class="cnt ${st.mode}">${fmt(c)}${st.mode === "new" && p.nt ? "+" : ""}</div>
+      <div class="meta">${meta}</div><div></div>
+      <div class="mini"><i class="${st.mode}" style="width:${100 * c / max}%"></i></div></div>`);
   }
   if (!list.length) html.push(`<div class="empty">No projects match.</div>`);
   const box = $("#items");
   box.innerHTML = html.join("");
   box.querySelectorAll(".item").forEach(el => el.onclick = () => {
-    st.proj = el.dataset.p; st.cq = ""; st.limit = 400;
+    st.sel[st.mode] = el.dataset.p; st.cq = ""; st.limit = 400;
     box.querySelectorAll(".item").forEach(x => x.classList.toggle("on", x === el));
     renderDetail(); writeHash();
     if (window.innerWidth < 980) $("#detail").scrollIntoView({behavior: "smooth"});
   });
 }
 
+function projectHead(p) {
+  const links = [];
+  if (gitiles(p, "")) {
+    links.push(`<a class="chip link" target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.or}..${p.nr}`))}">New commits in Gitiles ↗</a>`);
+    links.push(`<a class="chip link" target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.nr}..${p.or}`))}">Old-only in Gitiles ↗</a>`);
+  }
+  const other = st.mode === "gaps" ? "new" : "gaps";
+  const canSwitch = MODES[other].has(p);
+  return `<h2>${esc(p.p)}</h2>
+    <div class="sub">${esc(p.n || "")}${p.mv ? ` · moved from <span class="mono">${esc(p.mv)}</span>` : ""}</div>
+    <div class="chips">
+      <button class="chip gap${st.mode === "gaps" ? " cur" : ""}" data-go="gaps" ${MODES.gaps.has(p) || p.gn ? "" : "disabled"}><b>${fmt(p.ga)}</b> missing</button>
+      <button class="chip newc${st.mode === "new" ? " cur" : ""}" data-go="new" ${p.nc ? "" : "disabled"}><b>${fmt(p.nc)}${p.nt ? "+" : ""}</b> new commits</button>
+      ${p.gn ? `<span class="chip auto"><b>${fmt(p.gn)}</b> release automation</span>` : ""}
+      <span class="chip"><b>${fmt(p.oo)}</b> old-only</span>
+      ${links.join("")}
+    </div>
+    ${st.mode === "gaps" && p.mt ? `<div class="callout">⚠ This project has more new-side history than was scanned (${fmt(M.cap)}+ commits), so some of these changes may already exist in ${esc(M.new)} further back. Check before porting.</div>` : ""}
+    ${canSwitch ? "" : ""}`;
+}
+
+function bindHeadChips(d, p) {
+  d.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    if (b.disabled || b.dataset.go === st.mode) return;
+    st.tab = b.dataset.go; st.sel[b.dataset.go] = p.p; st.area = null; st.q = ""; render();
+  });
+}
+
+function renderDetail() { return st.mode === "gaps" ? renderGapDetail() : renderNewDetail(); }
+
 function gapRows() {
-  const rows = [];
+  const rows = [], sel = st.sel.gaps;
   const add = p => (V.gaps[p.p] || []).forEach(c => { if (st.showAuto || !c[5]) rows.push([p, c]); });
-  if (st.proj === "*") visibleProjects().forEach(add);
-  else if (byPath[st.proj]) add(byPath[st.proj]);
+  if (sel === "*") visibleProjects().forEach(add);
+  else if (byPath[sel]) add(byPath[sel]);
   const q = st.cq.toLowerCase();
   const out = q ? rows.filter(([p, c]) => (c[1] + " " + c[2] + " " + c[0] + " " + c[4] + " " + p.p).toLowerCase().includes(q)) : rows;
   out.sort((a, b) => (b[1][3] || "").localeCompare(a[1][3] || ""));
   return out;
 }
 
-function renderDetail() {
-  const d = $("#detail");
-  const all = st.proj === "*";
-  const p = all ? null : byPath[st.proj];
-  if (!all && !p) { d.innerHTML = `<div class="empty"><b>Select a project</b>Pick a project on the left to see its missing changes.</div>`; return; }
-  const rows = gapRows();
-  let head;
-  if (all) {
-    const list = visibleProjects();
-    head = `<h2 style="font-family:inherit">All missing changes${st.area ? ` in <span class="mono">${esc(st.area)}</span>` : ""}</h2>
-      <div class="sub">Newest first, across ${plural(list.length, "project")}.</div>`;
-  } else {
-    const links = [];
-    if (gitiles(p, "")) {
-      links.push(`<a class="chip link" target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.nr}..${p.or}`))}">Old-only log ↗</a>`);
-      links.push(`<a class="chip link" target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.or}..${p.nr}`))}">New commits ↗</a>`);
-    }
-    head = `<h2>${esc(p.p)}</h2>
-      <div class="sub">${esc(p.n || "")}${p.mv ? ` · moved from <span class="mono">${esc(p.mv)}</span>` : ""}</div>
-      <div class="chips">
-        <span class="chip gap"><b>${fmt(p.ga)}</b> missing</span>
-        ${p.gn ? `<span class="chip auto"><b>${fmt(p.gn)}</b> release automation</span>` : ""}
-        <span class="chip"><b>${fmt(p.oo)}</b> old-only commits</span>
-        <span class="chip"><b>${fmt(p.nc)}${p.nt ? "+" : ""}</b> new commits</span>
-        ${links.join("")}
-      </div>
-      ${p.mt ? `<div class="callout">⚠ This project has more new-side history than was scanned (${fmt(M.cap)}+ commits), so some of these changes may already exist in ${esc(M.new)} further back. Check before porting.</div>` : ""}`;
-  }
-  const shown = rows.slice(0, st.limit);
-  d.innerHTML = `
-    <div class="d-head">${head}</div>
-    <div class="d-tools">
-      <input class="search" id="cq" placeholder="Search subject, author, SHA, Change-Id…" value="${esc(st.cq)}">
+function commitTable(rows, all, flags) {
+  if (flags && rows.length && rows[0][1].length === 5) rows = rows.map(([pp, c]) => [pp, [c[0], c[1], c[2], c[3], c[4], isAuto(c), /DO[ _-]NOT[ _-]MERGE|RESTRICT[ _-]AUTOMERGE/i.test(c[1])]]);
+  return `<div class="tablewrap"><table class="commits"><colgroup><col class="c-date"><col><col class="c-who"><col class="c-sha"></colgroup>
+    <thead><tr><th>Date</th><th>${flags ? "Change" : "Commit message"}</th><th>Author</th><th>Commit</th></tr></thead><tbody>
+    ${rows.map(([pp, c]) => {
+      const url = gitiles(pp, "/" + c[0]);
+      return `<tr class="${flags && c[5] ? "noise" : ""}"><td>${esc(c[3])}</td>
+      <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${flags && c[5] ? `<span class="tag">AUTOMATION</span>` : ""}${flags && c[6] ? `<span class="tag dnm" title="Marked DO NOT MERGE / RESTRICT AUTOMERGE: made for the old branch only, usually on purpose">BRANCH-ONLY</span>` : ""}
+        ${c[4] ? `<span class="cid">${esc(c[4])}</span>` : ""}</td>
+      <td class="who" title="${esc(c[2])}">${esc((c[2] || "").replace(/@.*/, ""))}</td>
+      <td class="sha">${url ? `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(c[0].slice(0, 10))}</a>` : esc(c[0].slice(0, 10))}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+}
+
+function toolsBar(ph) {
+  return `<div class="d-tools">
+      <input class="search" id="cq" placeholder="${ph}" value="${esc(st.cq)}">
       <button class="btn" id="copy" title="Copy SHAs (oldest first) for git cherry-pick">Copy SHAs</button>
       <button class="btn" id="csv">Download CSV</button>
-    </div>
-    ${rows.length ? `<div class="scroll" style="max-height:none"><table class="commits"><colgroup><col class="c-date"><col><col class="c-who"><col class="c-sha"></colgroup><thead><tr><th>Date</th><th>Change</th><th>Author</th><th>Commit</th></tr></thead><tbody>
-      ${shown.map(([pp, c]) => {
-        const url = gitiles(pp, "/" + c[0]);
-        return `<tr class="${c[5] ? "noise" : ""}"><td>${esc(c[3])}</td>
-        <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${c[5] ? `<span class="tag">AUTOMATION</span>` : ""}${c[6] ? `<span class="tag dnm" title="Marked DO NOT MERGE / RESTRICT AUTOMERGE: made for the old branch only, usually on purpose">BRANCH-ONLY</span>` : ""}
-          ${c[4] ? `<span class="cid">${esc(c[4])}</span>` : ""}</td>
-        <td class="who" title="${esc(c[2])}">${esc(c[2].replace(/@.*/, ""))}</td>
-        <td class="sha">${url ? `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(c[0].slice(0, 10))}</a>` : esc(c[0].slice(0, 10))}</td></tr>`;
-      }).join("")}</tbody></table></div>
-      ${rows.length > shown.length ? `<div class="more"><button class="btn" id="more">Show ${fmt(Math.min(400, rows.length - shown.length))} more of ${fmt(rows.length - shown.length)}</button></div>` : ""}`
-    : `<div class="empty"><b>Nothing to show</b>${st.cq ? "No changes match your search." : (st.showAuto ? "No old-only commits here." : "Only release-automation commits here; tick “Include release automation” to see them.")}</div>`}`;
+    </div>`;
+}
+function bindTools(rows, name, flags, rerender) {
   const cq = $("#cq");
-  cq.oninput = e => { st.cq = e.target.value; const pos = e.target.selectionStart; renderDetail(); const n = $("#cq"); n.focus(); n.setSelectionRange(pos, pos); };
+  cq.oninput = e => { st.cq = e.target.value; const pos = e.target.selectionStart; rerender(); const n = $("#cq"); n.focus(); n.setSelectionRange(pos, pos); };
   $("#copy").onclick = () => {
-    const shas = rows.filter(([, c]) => !c[5]).map(([, c]) => c).sort((a, b) => (a[3] || "").localeCompare(b[3] || "")).map(c => c[0]);
+    const shas = rows.filter(([, c]) => !(flags && c[5])).map(([, c]) => c).sort((a, b) => (a[3] || "").localeCompare(b[3] || "")).map(c => c[0]);
+    if (!shas.length) return toast("Nothing to copy");
     copy(shas.join("\n"), `Copied ${plural(shas.length, "SHA")} (oldest first)`);
   };
   $("#csv").onclick = () => {
-    const lines = [["project", "date", "commit", "change_id", "author", "automation", "subject"]].concat(
-      rows.map(([pp, c]) => [pp.p, c[3], c[0], c[4], c[2], c[5] ? "yes" : "", c[1]]));
-    download(lines.map(r => r.map(x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x).join(",")).join("\n"),
-      `missing-${all ? (st.area || "all") : st.proj}.csv`.replace(/[^\w.-]+/g, "_"), "text/csv");
+    if (!rows.length) return toast("Nothing to download");
+    const lines = [["project", "date", "commit", "change_id", "author"].concat(flags ? ["automation", "branch_only"] : [], ["subject"])].concat(
+      rows.map(([pp, c]) => [pp.p, c[3], c[0], c[4], c[2]].concat(flags ? [c[5] ? "yes" : "", c[6] ? "yes" : ""] : [], [c[1]])));
+    download(lines.map(r => r.map(x => /[",\n]/.test(String(x ?? "")) ? `"${String(x).replace(/"/g, '""')}"` : (x ?? "")).join(",")).join("\n"),
+      `${name}.csv`.replace(/[^\w.-]+/g, "_"), "text/csv");
   };
-  const more = $("#more"); if (more) more.onclick = () => { st.limit += 400; renderDetail(); };
+}
+
+function renderGapDetail() {
+  const d = $("#detail"), sel = st.sel.gaps, all = sel === "*", p = all ? null : byPath[sel];
+  if (!all && !p) { d.innerHTML = `<div class="empty"><b>Select a project</b>Pick a project on the left to see its missing changes.</div>`; return; }
+  const rows = gapRows();
+  const head = all
+    ? `<h2 style="font-family:inherit">All missing changes${st.area ? ` in <span class="mono">${esc(st.area)}</span>` : ""}</h2>
+       <div class="sub">Newest first, across ${plural(visibleProjects().length, "project")}.</div>`
+    : projectHead(p);
+  const shown = rows.slice(0, st.limit);
+  d.innerHTML = `<div class="d-head">${head}</div>${toolsBar("Search subject, author, SHA, Change-Id…")}
+    ${rows.length ? commitTable(shown, all, true) + (rows.length > shown.length ? `<div class="more"><button class="btn" id="more">Show ${fmt(Math.min(400, rows.length - shown.length))} more of ${fmt(rows.length - shown.length)}</button></div>` : "")
+      : `<div class="empty"><b>Nothing to show</b>${st.cq ? "No changes match your search." : (st.showAuto ? "No old-only commits here." : "Only release-automation commits here; tick “Include release automation” to see them.")}</div>`}`;
+  if (p) bindHeadChips(d, p);
+  bindTools(rows, `missing-${all ? (st.area || "all") : sel}`, true, renderGapDetail);
+  const more = $("#more"); if (more) more.onclick = () => { st.limit += 400; renderGapDetail(); };
+}
+
+function loadNew(p) {
+  const e = newCache[p.p] || (newCache[p.p] = {rows: [], next: "", done: false, loading: false, error: ""});
+  if (e.loading || e.done) return;
+  if (!DATA.api) {   // offline report: only the stored sample
+    e.rows = (p.ns || []).map(x => [x[0], x[1], x[2] || "", x[3] || "", x[4] || ""]); e.done = true; e.sample = true; return;
+  }
+  e.loading = true; e.error = "";
+  const u = `${DATA.api}?path=${encodeURIComponent(p.p)}&dir=new&n=500${e.next ? "&s=" + e.next : ""}`;
+  fetch(u).then(r => r.json().then(j => ({ok: r.ok, j}))).then(({ok, j}) => {
+    if (!ok) throw new Error(j.error || "request failed");
+    e.rows.push(...j.commits); e.next = j.next || ""; e.done = !e.next;
+  }).catch(err => { e.error = err.message; }).finally(() => {
+    e.loading = false;
+    if (st.mode === "new" && st.sel.new === p.p) renderNewDetail();
+  });
+}
+
+function renderNewDetail() {
+  const d = $("#detail"), sel = st.sel.new;
+  if (sel === "*" || !byPath[sel]) {
+    const list = visibleProjects().slice(0, 60);
+    const max = Math.max(...list.map(p => p.nc || 0), 1);
+    d.innerHTML = `<div class="d-head"><h2 style="font-family:inherit">New commits in ${esc(M.new)}${st.area ? ` · <span class="mono">${esc(st.area)}</span>` : ""}</h2>
+      <div class="sub">${fmt(visibleProjects().reduce((a, p) => a + (p.nc || 0), 0))}${visibleProjects().some(p => p.nt) ? "+" : ""} commits that ${esc(M.old)} doesn't have (<span class="mono">git log old..new</span> per project). Pick a project to read its commits.</div>
+      <div class="callout info" style="margin:0 18px 12px">Counts are per repository and include history merged in from upstream, so <span class="mono">external/</span> projects (kernel selftests, Mesa, LLVM…) are large. <b>20,000+</b> means the scan stopped at the cap.${errs.length ? ` ${plural(errs.length, "project")} couldn't be compared: ${errs.map(p => `<span class="mono">${esc(p.p)}</span>`).join(", ")}.` : ""}</div></div>
+      <div class="tablewrap"><table><thead><tr><th>Project</th><th class="n">New commits</th><th class="n">Missing</th></tr></thead><tbody>
+      ${list.map(p => `<tr class="click" data-p="${esc(p.p)}"><td class="mono">${esc(p.p)}</td>
+        <td class="n"><div class="inbar"><span>${fmt(p.nc)}${p.nt ? "+" : ""}</span><i class="new" style="width:${80 * (p.nc || 0) / max}px"></i></div></td>
+        <td class="n" style="color:${p.ga ? "var(--gap)" : "var(--muted)"}">${fmt(p.ga)}</td></tr>`).join("")}</tbody></table></div>
+      ${visibleProjects().length > list.length ? `<div class="more muted">Top ${list.length} of ${fmt(visibleProjects().length)} projects · use the list on the left for the rest</div>` : ""}`;
+    d.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { st.sel.new = tr.dataset.p; st.cq = ""; renderItems(); renderNewDetail(); writeHash(); });
+    return;
+  }
+  const p = byPath[sel];
+  const e = newCache[p.p] || {rows: [], done: false, loading: false};
+  if (!e.done && !e.loading && !e.rows.length && !e.error) { loadNew(p); }
+  const cache = newCache[p.p];
+  const q = st.cq.toLowerCase();
+  const nAuto = cache.rows.filter(isAuto).length;
+  const rows = cache.rows.map(c => [p, c]).filter(([, c]) => !(st.hideAutoNew && isAuto(c)) && (!q || (c[1] + " " + c[2] + " " + c[0] + " " + c[4]).toLowerCase().includes(q)));
+  const status = cache.sample
+    ? `<div class="callout info">${st.hideAutoNew && nAuto ? `${fmt(nAuto)} automation commits hidden. ` : ""}This offline report includes the ${fmt(cache.rows.length)} most recent of ${fmt(p.nc)}${p.nt ? "+" : ""} new commits. Open the web report, or <a target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.or}..${p.nr}`))}">browse all of them in Gitiles ↗</a>.</div>`
+    : `<div class="loadbar">${cache.loading ? `<span class="spin"></span>Loading commits from Gitiles…` : cache.error ? `<span style="color:var(--rm)">Couldn't load commits: ${esc(cache.error)}</span> <button class="btn" id="retry">Retry</button>` : `Loaded ${fmt(cache.rows.length)} of ${fmt(p.nc)}${p.nt ? "+" : ""}, newest first · showing ${fmt(rows.length)}${q ? " matching" : ""}`}
+      <label class="chk" style="margin-left:auto"><input type="checkbox" id="hideAutoNew" ${st.hideAutoNew ? "checked" : ""}> Hide release automation${nAuto ? ` (${fmt(nAuto)})` : ""}</label></div>`;
+  d.innerHTML = `<div class="d-head">${projectHead(p)}</div>${toolsBar("Search loaded commits: subject, author, SHA, Change-Id…")}${status}
+    ${rows.length ? commitTable(rows, false, true) : (cache.loading ? "" : `<div class="empty">${q ? "No loaded commits match your search." : cache.error ? "" : nAuto ? "Only release-automation commits loaded so far; untick “Hide release automation” or load more." : "No commits."}</div>`)}
+    ${!cache.done && !cache.loading && !cache.error && cache.rows.length ? `<div class="more"><button class="btn primary" id="loadmore">Load next 500 commits</button> <span class="muted" style="font-size:12.5px;margin-left:8px">${fmt(cache.rows.length)} of ${fmt(p.nc)}${p.nt ? "+" : ""} loaded</span></div>` : ""}`;
+  bindHeadChips(d, p);
+  bindTools(rows, `new-${p.p}`, false, renderNewDetail);
+  const lm = $("#loadmore"); if (lm) lm.onclick = () => { loadNew(p); renderNewDetail(); };
+  const ha = $("#hideAutoNew"); if (ha) ha.onchange = e => { st.hideAutoNew = e.target.checked; renderNewDetail(); };
+  const rt = $("#retry"); if (rt) rt.onclick = () => { cache.error = ""; loadNew(p); renderNewDetail(); };
 }
 
 // ---------- projects tab ----------
@@ -501,16 +641,19 @@ function fillProjects(F) {
   list.sort((a, b) => { const x = a[k] ?? -1, y = b[k] ?? -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || a.p.localeCompare(b.p); });
   const maxNc = Math.max(...list.map(p => p.nc || 0), 1);
   document.querySelectorAll("#ptab th.sort").forEach(th => { th.classList.toggle("asc", th.dataset.k === k && dir > 0); th.classList.toggle("desc", th.dataset.k === k && dir < 0); });
-  $("#ptab tbody").innerHTML = list.slice(0, 1500).map(p => `<tr class="${p.ga || p.gn ? "click" : ""}" data-p="${esc(p.p)}">
+  $("#ptab tbody").innerHTML = list.slice(0, 1500).map(p => `<tr class="${p.ga || p.gn || p.nc ? "click" : ""}" data-p="${esc(p.p)}">
     <td class="mono">${esc(p.p)}</td><td class="muted mono">${esc(p.a)}</td>
-    <td class="n"><div class="inbar"><span>${p.nc == null ? "–" : fmt(p.nc) + (p.nt ? "+" : "")}</span><i style="width:${60 * (p.nc || 0) / maxNc}px"></i></div></td>
+    <td class="n"><div class="inbar"><span>${p.nc == null ? "–" : fmt(p.nc) + (p.nt ? "+" : "")}</span><i class="new" style="width:${60 * (p.nc || 0) / maxNc}px"></i></div></td>
     <td class="n">${p.oo == null ? "–" : fmt(p.oo)}</td>
     <td class="n" style="color:${p.ga ? "var(--gap)" : "inherit"};font-weight:${p.ga ? 650 : 400}">${p.ga == null ? "–" : fmt(p.ga)}</td>
     <td class="n muted">${p.gn == null ? "–" : fmt(p.gn)}</td>
-    <td class="muted" style="font-size:12.5px">${p.e ? `<span style="color:var(--rm)">${esc(p.e)}</span>` : p.mv ? `moved from <span class="mono">${esc(p.mv)}</span>` : p.mt ? "partial match" : ""}</td></tr>`).join("")
+    <td class="muted" style="font-size:12.5px">${p.e ? `<span style="color:var(--rm)">${esc(errText(p.e))}</span>` : p.mv ? `moved from <span class="mono">${esc(p.mv)}</span>` : p.mt ? "partial match" : ""}</td></tr>`).join("")
     || `<tr><td colspan="7" class="empty">No projects match.</td></tr>`;
   document.querySelectorAll("#ptab tr.click").forEach(tr => tr.onclick = () => {
-    st.tab = "gaps"; st.proj = tr.dataset.p; st.area = null; st.q = ""; st.showAuto = !byPath[tr.dataset.p].ga; render(); window.scrollTo({top: 0});
+    const p = byPath[tr.dataset.p];
+    st.tab = p.ga || p.gn ? "gaps" : "new"; st.sel[st.tab] = p.p; st.area = null; st.q = ""; st.cq = "";
+    if (st.tab === "gaps") st.showAuto = !p.ga;
+    render(); $(".tabs").scrollIntoView({block: "start"});
   });
 }
 
@@ -557,7 +700,7 @@ function renderHelp(v) {
       <dt>What "missing" means</dt><dd>No commit in the new release has the same Change-Id or the same normalized subject. Code that was rewritten, squashed or fixed differently upstream still counts as missing, so treat this as a review list, not proof that the code is absent. Obsolete changes, such as an older security-patch-level bump, also appear here.</dd>
       <dt>Release automation</dt><dd>Old-only commits made by Google's release tooling: version bumps, <span class="mono">[coastguard skipped]</span> and <span class="mono">Merge …</span> bookkeeping. They are hidden by default and rarely need porting.</dd>
       <dt>Old-only commits</dt><dd>Every commit in <span class="mono">new..old</span>, before Change-Id matching. Most are cherry-picks that also landed in the new release under a different SHA.</dd>
-      <dt>New commits</dt><dd>Commits in <span class="mono">old..new</span>: what the target adds. A <b>+</b> means the count stopped at the ${fmt(M.cap)}-commit cap.</dd>
+      <dt>New commits</dt><dd>Commits in <span class="mono">old..new</span>: everything the target adds that the baseline doesn't have, including changes brought in by merges. A <b>+</b> means the count stopped at the ${fmt(M.cap)}-commit cap. The <b>New commits</b> tab lists them per project${DATA.api ? ", loaded 500 at a time" : " (this offline file has the 20 most recent per project; the web report has all of them)"}.</dd>
       <dt>Partial match ⚠</dt><dd>The project's new history is longer than the scan window, so some "missing" changes may exist further back. Verify them in Gitiles or OpenGrok before porting.</dd>
       <dt>Added / removed / moved / replaced</dt><dd>Project-level differences between the two manifests: path only on one side, the same name at a new path, or a new name at the same path.</dd>
       <dt>Skipped</dt><dd>${fmt(V.skipped)} projects (prebuilts, toolchains) were not compared commit by commit.</dd>
