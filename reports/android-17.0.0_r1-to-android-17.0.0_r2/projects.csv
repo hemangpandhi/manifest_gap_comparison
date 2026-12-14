@@ -183,28 +183,28 @@ common,platform/external/deqp-deps/SPIRV-Tools,external/deqp-deps/SPIRV-Tools,ex
 common,platform/external/deqp-deps/amber,external/deqp-deps/amber,external/deqp-deps/amber,external,,2,2,2,
 common,platform/external/deqp-deps/glslang,external/deqp-deps/glslang,external/deqp-deps/glslang,external,,1,4,4,
 common,platform/external/dexmaker,external/dexmaker,external/dexmaker,external,,6,3,3,
-common,platform/external/dlmalloc,external/dlmalloc,external/dlmalloc,external,,,,,HTTP 429
+common,platform/external/dlmalloc,external/dlmalloc,external/dlmalloc,external,,0,0,0,
 common,platform/external/dng_sdk,external/dng_sdk,external/dng_sdk,external,,14,15,15,
 common,platform/external/dnsmasq,external/dnsmasq,external/dnsmasq,external,,5,1,1,
 common,platform/external/doclava,external/doclava,external/doclava,external,,1,1,1,
 common,platform/external/dokka,external/dokka,external/dokka,external,,3,1,1,
 common,platform/external/double-conversion,external/double-conversion,external/double-conversion,external,,2,0,0,
-common,platform/external/downloader,external/downloader,external/downloader,external,,,,,HTTP 429
+common,platform/external/downloader,external/downloader,external/downloader,external,,0,0,0,
 common,platform/external/drm_hwcomposer,external/drm_hwcomposer,external/drm_hwcomposer,external,,424,24,24,
 common,platform/external/dtc,external/dtc,external/dtc,external,,1,3,3,
 common,platform/external/dynamic_depth,external/dynamic_depth,external/dynamic_depth,external,,0,0,0,
 common,platform/external/e2fsprogs,external/e2fsprogs,external/e2fsprogs,external,,4,0,0,
-common,platform/external/easymock,external/easymock,external/easymock,external,,,,,HTTP 429
-common,platform/external/eigen,external/eigen,external/eigen,external,,,,,HTTP 429
-common,platform/external/elfutils,external/elfutils,external/elfutils,external,,,,,HTTP 429
+common,platform/external/easymock,external/easymock,external/easymock,external,,0,0,0,
+common,platform/external/eigen,external/eigen,external/eigen,external,,8,1,1,
+common,platform/external/elfutils,external/elfutils,external/elfutils,external,,2,4,4,
 common,platform/external/emboss,external/emboss,external/emboss,external,,44,2,2,
 common,platform/external/emma,external/emma,external/emma,external,,0,0,0,
 common,platform/external/epson-inkjet-printer-escpr,external/epson-inkjet-printer-escpr,external/epson-inkjet-printer-escpr,external,,1,2,2,
 common,platform/external/erofs-utils,external/erofs-utils,external/erofs-utils,external,,4,4,4,
 common,platform/external/error_prone,external/error_prone,external/error_prone,external,,5,2,2,
 common,platform/external/escapevelocity,external/escapevelocity,external/escapevelocity,external,,1,1,1,
-common,platform/external/ethtool,external/ethtool,external/ethtool,external,,,,,HTTP 429
-common,platform/external/exfatprogs,external/exfatprogs,external/exfatprogs,external,,,,,HTTP 429
+common,platform/external/ethtool,external/ethtool,external/ethtool,external,,0,0,0,
+common,platform/external/exfatprogs,external/exfatprogs,external/exfatprogs,external,,57,2,2,
 common,platform/external/exoplayer,external/exoplayer,external/exoplayer,external,,7,5,5,
 common,platform/external/expat,external/expat,external/expat,external,,2,6,6,
 common,platform/external/f2fs-tools,external/f2fs-tools,external/f2fs-tools,external,,40,6,6,
@@ -215,15 +215,15 @@ common,platform/external/fec,external/fec,external/fec,external,,0,0,0,
 common,platform/external/federated-compute,external/federated-compute,external/federated-compute,external,,5,1,1,
 common,platform/external/fft2d,external/fft2d,external/fft2d,external,,2,0,0,
 common,platform/external/fhir/spec/r4,external/fhir/spec/r4,external/fhir/spec/r4,external,,0,0,0,
-common,platform/external/fio,external/fio,external/fio,external,,,,,HTTP 429
+common,platform/external/fio,external/fio,external/fio,external,,1,2,2,
 common,platform/external/firebase-messaging,external/firebase-messaging,external/firebase-messaging,external,,0,0,0,
-common,platform/external/flac,external/flac,external/flac,external,,,,,HTTP 429
+common,platform/external/flac,external/flac,external/flac,external,,2,3,3,
 common,platform/external/flashrom,external/flashrom,external/flashrom,external,,52,7,6,
 common,platform/external/flatbuffers,external/flatbuffers,external/flatbuffers,external,,4,3,3,
 common,platform/external/fmtlib,external/fmtlib,external/fmtlib,external,,2,2,2,
 common,platform/external/fonttools,external/fonttools,external/fonttools,external,,2,1,1,
-common,platform/external/freetype,external/freetype,external/freetype,external,,,,,HTTP 429
-common,platform/external/fsck_msdos,external/fsck_msdos,external/fsck_msdos,external,,,,,HTTP 429
+common,platform/external/freetype,external/freetype,external/freetype,external,,33,5,5,
+common,platform/external/fsck_msdos,external/fsck_msdos,external/fsck_msdos,external,,2,1,1,
 common,platform/external/fsverity-utils,external/fsverity-utils,external/fsverity-utils,external,,0,0,0,
 common,platform/external/gemmlowp,external/gemmlowp,external/gemmlowp,external,,2,0,0,
 common,platform/external/geojson-jackson,external/geojson-jackson,external/geojson-jackson,external,,2,0,0,
@@ -236,8 +236,8 @@ common,platform/external/go-cmp,external/go-cmp,external/go-cmp,external,,1,1,1,
 common,platform/external/golang-protobuf,external/golang-protobuf,external/golang-protobuf,external,,3,0,0,
 common,platform/external/google-auth-library-java,external/google-auth-library-java,external/google-auth-library-java,external,,2,2,2,
 common,platform/external/google-benchmark,external/google-benchmark,external/google-benchmark,external,,1,2,2,
-common,platform/external/google-breakpad,external/google-breakpad,external/google-breakpad,external,,,,,HTTP 429
-common,platform/external/google-cloud-java,external/google-cloud-java,external/google-cloud-java,external,,,,,HTTP 429
+common,platform/external/google-breakpad,external/google-breakpad,external/google-breakpad,external,,1,2,2,
+common,platform/external/google-cloud-java,external/google-cloud-java,external/google-cloud-java,external,,2,2,2,
 common,platform/external/google-fruit,external/google-fruit,external/google-fruit,external,,4,1,1,
 common,platform/external/google-highway,external/google-highway,external/google-highway,external,,171,5,5,
 common,platform/external/google-java-format,external/google-java-format,external/google-java-format,external,,1,2,2,
@@ -246,11 +246,11 @@ common,platform/external/googleapis,external/googleapis,external/googleapis,exte
 common,platform/external/googletest,external/googletest,external/googletest,external,,3,2,2,
 common,platform/external/gptfdisk,external/gptfdisk,external/gptfdisk,external,,3,2,2,
 common,platform/external/grpc-grpc,external/grpc-grpc,external/grpc-grpc,external,,4,8,8,
-common,platform/external/grpc-grpc-java,external/grpc-grpc-java,external/grpc-grpc-java,external,,,,,HTTP 429
+common,platform/external/grpc-grpc-java,external/grpc-grpc-java,external/grpc-grpc-java,external,,4,6,6,
 common,platform/external/gsc-utils,external/gsc-utils,external/gsc-utils,external,,16,6,6,
-common,platform/external/gson,external/gson,external/gson,external,,,,,HTTP 429
-common,platform/external/gturri-aXMLRPC,external/gturri-aXMLRPC,external/gturri-aXMLRPC,external,,,,,HTTP 429
-common,platform/external/gturri-jISO8601,external/gturri-jISO8601,external/gturri-jISO8601,external,,,,,HTTP 429
+common,platform/external/gson,external/gson,external/gson,external,,424,0,0,
+common,platform/external/gturri-aXMLRPC,external/gturri-aXMLRPC,external/gturri-aXMLRPC,external,,1,2,2,
+common,platform/external/gturri-jISO8601,external/gturri-jISO8601,external/gturri-jISO8601,external,,1,2,2,
 common,platform/external/guava,external/guava,external/guava,external,,2,2,2,
 common,platform/external/guice,external/guice,external/guice,external,,4,0,0,
 common,platform/external/gwp_asan,external/gwp_asan,external/gwp_asan,external,,4,2,2,
@@ -262,17 +262,17 @@ common,platform/external/hyphenation-patterns,external/hyphenation-patterns,exte
 common,platform/external/iamf_tools,external/iamf_tools,external/iamf_tools,external,,383,3,3,
 common,platform/external/icing,external/icing,external/icing,external,,61,9,9,
 common,platform/external/icu,external/icu,external/icu,external,,102,21,21,
-common,platform/external/igt-gpu-tools,external/igt-gpu-tools,external/igt-gpu-tools,external,,,,,HTTP 429
-common,platform/external/image_io,external/image_io,external/image_io,external,,,,,HTTP 429
-common,platform/external/ims,external/ims,external/ims,external,,,,,HTTP 429
+common,platform/external/igt-gpu-tools,external/igt-gpu-tools,external/igt-gpu-tools,external,,781,9,9,
+common,platform/external/image_io,external/image_io,external/image_io,external,,1,1,1,
+common,platform/external/ims,external/ims,external/ims,external,,2,0,0,
 common,platform/external/intel-pmt-metadata,external/intel-pmt-metadata,external/intel-pmt-metadata,external,,1,1,1,
 common,platform/external/iperf3,external/iperf3,external/iperf3,external,,431,2,2,
 common,platform/external/iproute2,external/iproute2,external/iproute2,external,,0,0,0,
 common,platform/external/iptables,external/iptables,external/iptables,external,,2,0,0,
 common,platform/external/iputils,external/iputils,external/iputils,external,,2,0,0,
 common,platform/external/iw,external/iw,external/iw,external,,1,2,2,
-common,platform/external/jackson-annotations,external/jackson-annotations,external/jackson-annotations,external,,,,,HTTP 429
-common,platform/external/jackson-core,external/jackson-core,external/jackson-core,external,,,,,HTTP 429
+common,platform/external/jackson-annotations,external/jackson-annotations,external/jackson-annotations,external,,2,0,0,
+common,platform/external/jackson-core,external/jackson-core,external/jackson-core,external,,2,0,0,
 common,platform/external/jackson-databind,external/jackson-databind,external/jackson-databind,external,,2,0,0,
 common,platform/external/jacoco,external/jacoco,external/jacoco,external,,6,3,3,
 common,platform/external/jakarta.inject,external/jakarta.inject,external/jakarta.inject,external,,1,2,2,
@@ -280,7 +280,7 @@ common,platform/external/jarjar,external/jarjar,external/jarjar,external,,1,1,1,
 common,platform/external/java-diff-utils,external/java-diff-utils,external/java-diff-utils,external,,0,2,2,
 common,platform/external/javaparser,external/javaparser,external/javaparser,external,,2,0,0,
 common,platform/external/javapoet,external/javapoet,external/javapoet,external,,2,1,1,
-common,platform/external/javasqlite,external/javasqlite,external/javasqlite,external,,,,,HTTP 429
+common,platform/external/javasqlite,external/javasqlite,external/javasqlite,external,,0,0,0,
 common,platform/external/javassist,external/javassist,external/javassist,external,,2,0,0,
 common,platform/external/jazzer-api,external/jazzer-api,external/jazzer-api,external,,0,0,0,
 common,platform/external/jcommander,external/jcommander,external/jcommander,external,,4,0,0,
@@ -294,9 +294,9 @@ common,platform/external/jmustache,external/jmustache,external/jmustache,externa
 common,platform/external/jsilver,external/jsilver,external/jsilver,external,,0,0,0,
 common,platform/external/jsmn,external/jsmn,external/jsmn,external,,2,0,0,
 common,platform/external/json-schema-validator,external/json-schema-validator,external/json-schema-validator,external,,2,0,0,
-common,platform/external/jsoncpp,external/jsoncpp,external/jsoncpp,external,,,,,HTTP 429
+common,platform/external/jsoncpp,external/jsoncpp,external/jsoncpp,external,,0,0,0,
 common,platform/external/jsoup,external/jsoup,external/jsoup,external,,2,3,3,
-common,platform/external/jspecify,external/jspecify,external/jspecify,external,,,,,HTTP 429
+common,platform/external/jspecify,external/jspecify,external/jspecify,external,,1,1,1,
 common,platform/external/jsr305,external/jsr305,external/jsr305,external,,1,1,1,
 common,platform/external/jsr330,external/jsr330,external/jsr330,external,,3,1,1,
 common,platform/external/junit,external/junit,external/junit,external,,0,0,0,
@@ -311,31 +311,31 @@ common,platform/external/kotlinc,external/kotlinc,external/kotlinc,external,,3,1
 common,platform/external/kotlinpoet,external/kotlinpoet,external/kotlinpoet,external,,285,3,3,
 common,platform/external/kotlinx.atomicfu,external/kotlinx.atomicfu,external/kotlinx.atomicfu,external,,3,1,1,
 common,platform/external/kotlinx.coroutines,external/kotlinx.coroutines,external/kotlinx.coroutines,external,,3,5,5,
-common,platform/external/kotlinx.metadata,external/kotlinx.metadata,external/kotlinx.metadata,external,,,,,HTTP 429
+common,platform/external/kotlinx.metadata,external/kotlinx.metadata,external/kotlinx.metadata,external,,2,0,0,
 common,platform/external/kotlinx.serialization,external/kotlinx.serialization,external/kotlinx.serialization,external,,1,1,1,
 common,platform/external/ksoap2,external/ksoap2,external/ksoap2,external,,2,0,0,
 common,platform/external/ksp,external/ksp,external/ksp,external,,3,3,3,
-common,platform/external/ktfmt,external/ktfmt,external/ktfmt,external,,,,,HTTP 429
-common,platform/external/leakcanary2,external/leakcanary2,external/leakcanary2,external,,,,,HTTP 429
+common,platform/external/ktfmt,external/ktfmt,external/ktfmt,external,,3,3,3,
+common,platform/external/leakcanary2,external/leakcanary2,external/leakcanary2,external,,4,2,2,
 common,platform/external/leveldb,external/leveldb,external/leveldb,external,,2,0,0,
 common,platform/external/lfi/disarm,external/lfi/disarm,external/lfi/disarm,external,,2,2,2,
 common,platform/external/lfi/fadec,external/lfi/fadec,external/lfi/fadec,external,,23,2,2,
 common,platform/external/lfi/lfi-bind,external/lfi/lfi-bind,external/lfi/lfi-bind,external,,10,4,4,
 common,platform/external/lfi/lfi-runtime,external/lfi/lfi-runtime,external/lfi/lfi-runtime,external,,60,4,4,
-common,platform/external/lfi/lfi-verifier,external/lfi/lfi-verifier,external/lfi/lfi-verifier,external,,,,,HTTP 429
-common,platform/external/lfi/rlbox,external/lfi/rlbox,external/lfi/rlbox,external,,,,,HTTP 429
+common,platform/external/lfi/lfi-verifier,external/lfi/lfi-verifier,external/lfi/lfi-verifier,external,,12,2,2,
+common,platform/external/lfi/rlbox,external/lfi/rlbox,external/lfi/rlbox,external,,0,1,1,
 common,platform/external/lfi/rlbox-lfi,external/lfi/rlbox-lfi,external/lfi/rlbox-lfi,external,,0,1,1,
 common,platform/external/libaom,external/libaom,external/libaom,external,,635,2,2,
 common,platform/external/libavc,external/libavc,external/libavc,external,,11,6,6,
 common,platform/external/libbackup,external/libbackup,external/libbackup,external,,0,0,0,
-common,platform/external/libbpf,external/libbpf,external/libbpf,external,,,,,HTTP 429
+common,platform/external/libbpf,external/libbpf,external/libbpf,external,,4,4,4,
 common,platform/external/libbrillo,external/libbrillo,external/libbrillo,external,,1,1,1,
 common,platform/external/libburnia/libburn,external/libburnia/libburn,external/libburnia/libburn,external,,0,2,2,
-common,platform/external/libburnia/libisoburn,external/libburnia/libisoburn,external/libburnia/libisoburn,external,,,,,HTTP 429
+common,platform/external/libburnia/libisoburn,external/libburnia/libisoburn,external/libburnia/libisoburn,external,,0,3,3,
 common,platform/external/libburnia/libisofs,external/libburnia/libisofs,external/libburnia/libisofs,external,,0,2,2,
 common,platform/external/libcamera,external/libcamera,external/libcamera,external,,1,2,2,
 common,platform/external/libcap,external/libcap,external/libcap,external,,103,0,0,
-common,platform/external/libcap-ng,external/libcap-ng,external/libcap-ng,external,,,,,HTTP 429
+common,platform/external/libcap-ng,external/libcap-ng,external/libcap-ng,external,,431,0,0,
 common,platform/external/libchrome,external/libchrome,external/libchrome,external,,528,5,5,
 common,platform/external/libchrome-gestures,external/libchrome-gestures,external/libchrome-gestures,external,,10,5,5,
 common,platform/external/libconfig,external/libconfig,external/libconfig,external,,2,0,0,
@@ -351,37 +351,37 @@ common,platform/external/libese,external/libese,external/libese,external,,50,15,
 common,platform/external/libevent,external/libevent,external/libevent,external,,2,0,0,
 common,platform/external/libexif,external/libexif,external/libexif,external,,3,1,1,
 common,platform/external/libffi,external/libffi,external/libffi,external,,576,1,1,
-common,platform/external/libfuse,external/libfuse,external/libfuse,external,,,,,HTTP 429
+common,platform/external/libfuse,external/libfuse,external/libfuse,external,,1,2,2,
 common,platform/external/libgav1,external/libgav1,external/libgav1,external,,16,1,1,
 common,platform/external/libgsm,external/libgsm,external/libgsm,external,,0,0,0,
-common,platform/external/libhevc,external/libhevc,external/libhevc,external,,,,,HTTP 429
-common,platform/external/libjpeg-turbo,external/libjpeg-turbo,external/libjpeg-turbo,external,,,,,HTTP 429
+common,platform/external/libhevc,external/libhevc,external/libhevc,external,,115,5,5,
+common,platform/external/libjpeg-turbo,external/libjpeg-turbo,external/libjpeg-turbo,external,,3,1,1,
 common,platform/external/libjxl,external/libjxl,external/libjxl,external,,14,1,1,
 common,platform/external/libkmsxx,external/libkmsxx,external/libkmsxx,external,,0,0,0,
 common,platform/external/liblc3,external/liblc3,external/liblc3,external,,1,2,2,
-common,platform/external/libldac,external/libldac,external/libldac,external,,,,,HTTP 429
+common,platform/external/libldac,external/libldac,external/libldac,external,,0,0,0,
 common,platform/external/libmnl,external/libmnl,external/libmnl,external,,0,0,0,
 common,platform/external/libmonet,external/libmonet,external/libmonet,external,,10,3,3,
-common,platform/external/libmpeg2,external/libmpeg2,external/libmpeg2,external,,,,,HTTP 429
+common,platform/external/libmpeg2,external/libmpeg2,external/libmpeg2,external,,10,3,3,
 common,platform/external/libnetfilter_conntrack,external/libnetfilter_conntrack,external/libnetfilter_conntrack,external,,0,0,0,
 common,platform/external/libnfnetlink,external/libnfnetlink,external/libnfnetlink,external,,0,0,0,
 common,platform/external/libnl,external/libnl,external/libnl,external,,2,1,1,
 common,platform/external/libogg,external/libogg,external/libogg,external,,3,2,2,
 common,platform/external/libopenapv,external/libopenapv,external/libopenapv,external,,8,7,6,
 common,platform/external/libopus,external/libopus,external/libopus,external,,7,20,20,
-common,platform/external/libpalmrejection,external/libpalmrejection,external/libpalmrejection,external,,,,,HTTP 429
+common,platform/external/libpalmrejection,external/libpalmrejection,external/libpalmrejection,external,,0,0,0,
 common,platform/external/libpcap,external/libpcap,external/libpcap,external,,4,3,3,
 common,platform/external/libpciaccess,external/libpciaccess,external/libpciaccess,external,,1,1,1,
 common,platform/external/libphonenumber,external/libphonenumber,external/libphonenumber,external,,10,4,4,
-common,platform/external/libpng,external/libpng,external/libpng,external,,,,,HTTP 429
+common,platform/external/libpng,external/libpng,external/libpng,external,,116,5,5,
 common,platform/external/libppd,external/libppd,external/libppd,external,,6,2,2,
 common,platform/external/libprotobuf-mutator,external/libprotobuf-mutator,external/libprotobuf-mutator,external,,0,0,0,
 common,platform/external/libsrtp2,external/libsrtp2,external/libsrtp2,external,,1,2,2,
 common,platform/external/libtextclassifier,external/libtextclassifier,external/libtextclassifier,external,,24,14,14,
 common,platform/external/libtraceevent,external/libtraceevent,external/libtraceevent,external,,1,2,2,
-common,platform/external/libtracefs,external/libtracefs,external/libtracefs,external,,,,,HTTP 429
+common,platform/external/libtracefs,external/libtracefs,external/libtracefs,external,,36,2,2,
 common,platform/external/libudev-zero,external/libudev-zero,external/libudev-zero,external,,0,0,0,
-common,platform/external/libultrahdr,external/libultrahdr,external/libultrahdr,external,,,,,HTTP 429
+common,platform/external/libultrahdr,external/libultrahdr,external/libultrahdr,external,,2,0,0,
 common,platform/external/liburing,external/liburing,external/liburing,external,,1,1,1,
 common,platform/external/libusb,external/libusb,external/libusb,external,,1,1,1,
 common,platform/external/libutf,external/libutf,external/libutf,external,,0,0,0,
@@ -391,7 +391,7 @@ common,platform/external/libvpx,external/libvpx,external/libvpx,external,,171,4,
 common,platform/external/libwebm,external/libwebm,external/libwebm,external,,1,2,2,
 common,platform/external/libwebsockets,external/libwebsockets,external/libwebsockets,external,,1,1,1,
 common,platform/external/libxaac,external/libxaac,external/libxaac,external,,3,4,4,
-common,platform/external/libxkbcommon,external/libxkbcommon,external/libxkbcommon,external,,,,,HTTP 429
+common,platform/external/libxkbcommon,external/libxkbcommon,external/libxkbcommon,external,,8,0,0,
 common,platform/external/libxml2,external/libxml2,external/libxml2,external,,84,1,1,
 common,platform/external/libyaml,external/libyaml,external/libyaml,external,,0,0,0,
 common,platform/external/libyuv,external/libyuv,external/libyuv,external,,112,1,1,
@@ -401,13 +401,13 @@ common,platform/external/linux-kselftest,external/linux-kselftest,external/linux
 common,platform/external/llvm,external/llvm,external/llvm,external,,10,3,3,
 common,platform/external/llvm-libc,external/llvm-libc,external/llvm-libc,external,,35,12,12,
 common,platform/external/lottie,external/lottie,external/lottie,external,,7,4,4,
-common,platform/external/ltp,external/ltp,external/ltp,external,,,,,HTTP 429
-common,platform/external/lua,external/lua,external/lua,external,,,,,HTTP 429
-common,platform/external/lz4,external/lz4,external/lz4,external,,,,,HTTP 429
+common,platform/external/ltp,external/ltp,external/ltp,external,,1151,11,11,
+common,platform/external/lua,external/lua,external/lua,external,,0,0,0,
+common,platform/external/lz4,external/lz4,external/lz4,external,,1,1,1,
 common,platform/external/lzma,external/lzma,external/lzma,external,,2,2,2,
 common,platform/external/marisa-trie,external/marisa-trie,external/marisa-trie,external,,2,0,0,
 common,platform/external/mbedtls,external/mbedtls,external/mbedtls,external,,384,5,5,
-common,platform/external/mesa3d,external/mesa3d,external/mesa3d,external,,,,,HTTP 429
+common,platform/external/mesa3d,external/mesa3d,external/mesa3d,external,,8270,11,11,
 common,platform/external/mime-support,external/mime-support,external/mime-support,external,,2,1,1,
 common,platform/external/minidns,external/minidns,external/minidns,external,,3,0,0,
 common,platform/external/minigbm,external/minigbm,external/minigbm,external,,72,9,9,
@@ -417,11 +417,11 @@ common,platform/external/ml_dtypes,external/ml_dtypes,external/ml_dtypes,externa
 common,platform/external/mobile-data-download,external/mobile-data-download,external/mobile-data-download,external,,0,0,0,
 common,platform/external/mobly-bundled-snippets,external/mobly-bundled-snippets,external/mobly-bundled-snippets,external,,6,4,4,
 common,platform/external/mobly-snippet-lib,external/mobly-snippet-lib,external/mobly-snippet-lib,external,,1,1,1,
-common,platform/external/mockftpserver,external/mockftpserver,external/mockftpserver,external,,,,,HTTP 429
+common,platform/external/mockftpserver,external/mockftpserver,external/mockftpserver,external,,0,0,0,
 common,platform/external/mockito,external/mockito,external/mockito,external,,2,0,0,
 common,platform/external/mockito-kotlin,external/mockito-kotlin,external/mockito-kotlin,external,,3,1,1,
 common,platform/external/mockwebserver,external/mockwebserver,external/mockwebserver,external,,0,0,0,
-common,platform/external/modp_b64,external/modp_b64,external/modp_b64,external,,,,,HTTP 429
+common,platform/external/modp_b64,external/modp_b64,external/modp_b64,external,,0,0,0,
 common,platform/external/moshi,external/moshi,external/moshi,external,,1,2,2,
 common,platform/external/mp4parser,external/mp4parser,external/mp4parser,external,,0,0,0,
 common,platform/external/mpdecimal,external/mpdecimal,external/mpdecimal,external,,0,0,0,
@@ -429,20 +429,20 @@ common,platform/external/ms-tpm-20-ref,external/ms-tpm-20-ref,external/ms-tpm-20
 common,platform/external/mtools,external/mtools,external/mtools,external,,0,0,0,
 common,platform/external/musl,external/musl,external/musl,external,,89,4,4,
 common,platform/external/nanohttpd,external/nanohttpd,external/nanohttpd,external,,0,0,0,
-common,platform/external/nanopb-c,external/nanopb-c,external/nanopb-c,external,,,,,HTTP 429
-common,platform/external/naver-fonts,external/naver-fonts,external/naver-fonts,external,,,,,HTTP 429
+common,platform/external/nanopb-c,external/nanopb-c,external/nanopb-c,external,,3,1,1,
+common,platform/external/naver-fonts,external/naver-fonts,external/naver-fonts,external,,0,0,0,
 common,platform/external/neon_2_sse,external/neon_2_sse,external/neon_2_sse,external,,0,0,0,
 common,platform/external/neven,external/neven,external/neven,external,,0,0,0,
 common,platform/external/newfs_msdos,external/newfs_msdos,external/newfs_msdos,external,,1,1,1,
 common,platform/external/nist-pkits,external/nist-pkits,external/nist-pkits,external,,0,0,0,
 common,platform/external/nist-sip,external/nist-sip,external/nist-sip,external,,0,0,0,
 common,platform/external/nos/host/generic,external/nos/host/generic,external/nos/host/generic,external,,8,6,6,
-common,platform/external/noto-fonts,external/noto-fonts,external/noto-fonts,external,,,,,HTTP 429
-common,platform/external/nullaway,external/nullaway,external/nullaway,external,,,,,HTTP 429
+common,platform/external/noto-fonts,external/noto-fonts,external/noto-fonts,external,,41,3,3,
+common,platform/external/nullaway,external/nullaway,external/nullaway,external,,2,1,1,
 common,platform/external/oauth,external/oauth,external/oauth,external,,0,0,0,
 common,platform/external/obex,external/obex,external/obex,external,,1,1,1,
-common,platform/external/objenesis,external/objenesis,external/objenesis,external,,,,,HTTP 429
-common,platform/external/oboe,external/oboe,external/oboe,external,,,,,HTTP 429
+common,platform/external/objenesis,external/objenesis,external/objenesis,external,,2,0,0,
+common,platform/external/oboe,external/oboe,external/oboe,external,,5,1,1,
 common,platform/external/obstack,external/obstack,external/obstack,external,,2,0,0,
 common,platform/external/oj-libjdwp,external/oj-libjdwp,external/oj-libjdwp,external,,4,0,0,
 common,platform/external/okhttp,external/okhttp,external/okhttp,external,,10,2,2,
@@ -456,7 +456,7 @@ common,platform/external/openwrt-prebuilts,external/openwrt-prebuilts,external/o
 common,platform/external/openxr-sdk,external/openxr-sdk,external/openxr-sdk,external,,5,2,2,
 common,platform/external/opus-experimental,external/opus-experimental,external/opus-experimental,external,,72,3,3,
 common,platform/external/ot-br-posix,external/ot-br-posix,external/ot-br-posix,external,,9,6,6,
-common,platform/external/ow2-asm,external/ow2-asm,external/ow2-asm,external,,,,,HTTP 429
+common,platform/external/ow2-asm,external/ow2-asm,external/ow2-asm,external,,2,1,1,
 common,platform/external/owasp/java-encoder,external/owasp/java-encoder,external/owasp/java-encoder,external,,1,2,2,
 common,platform/external/owasp/sanitizer,external/owasp/sanitizer,external/owasp/sanitizer,external,,0,0,0,
 common,platform/external/pandora/mmi2grpc,external/pandora/mmi2grpc,external/pandora/mmi2grpc,external,,0,0,0,
@@ -467,10 +467,10 @@ common,platform/external/pcre,external/pcre,external/pcre,external,,4,4,4,
 common,platform/external/pdfium,external/pdfium,external/pdfium,external,,1,2,2,
 common,platform/external/perfetto,external/perfetto,external/perfetto,external,,1553,50,48,
 common,platform/external/perfmark,external/perfmark,external/perfmark,external,,2,2,2,
-common,platform/external/pffft,external/pffft,external/pffft,external,,,,,HTTP 429
-common,platform/external/piex,external/piex,external/piex,external,,,,,HTTP 429
+common,platform/external/pffft,external/pffft,external/pffft,external,,0,0,0,
+common,platform/external/piex,external/piex,external/piex,external,,2,0,0,
 common,platform/external/pigweed,external/pigweed,external/pigweed,external,,65,11,11,
-common,platform/external/pixman,external/pixman,external/pixman,external,,,,,HTTP 429
+common,platform/external/pixman,external/pixman,external/pixman,external,,1,2,2,
 common,platform/external/ply,external/ply,external/ply,external,,2,0,0,
 common,platform/external/pogreb,external/pogreb,external/pogreb,external,,1,2,2,
 common,platform/external/private-join-and-compute,external/private-join-and-compute,external/private-join-and-compute,external,,0,0,0,
@@ -479,42 +479,42 @@ common,platform/external/pthreadpool,external/pthreadpool,external/pthreadpool,e
 common,platform/external/puffin,external/puffin,external/puffin,external,,8,19,11,
 common,platform/external/python/absl-py,external/python/absl-py,external/python/absl-py,external,,1,1,1,
 common,platform/external/python/apitools,external/python/apitools,external/python/apitools,external,,1,1,1,
-common,platform/external/python/asn1crypto,external/python/asn1crypto,external/python/asn1crypto,external,,,,,HTTP 429
+common,platform/external/python/asn1crypto,external/python/asn1crypto,external/python/asn1crypto,external,,1,1,1,
 common,platform/external/python/bumble,external/python/bumble,external/python/bumble,external,,105,4,4,
 common,platform/external/python/cachetools,external/python/cachetools,external/python/cachetools,external,,0,0,0,
-common,platform/external/python/cpplint,external/python/cpplint,external/python/cpplint,external,,,,,HTTP 429
+common,platform/external/python/cpplint,external/python/cpplint,external/python/cpplint,external,,1,1,1,
 common,platform/external/python/cpython3,external/python/cpython3,external/python/cpython3,external,,6,13,13,
 common,platform/external/python/dateutil,external/python/dateutil,external/python/dateutil,external,,2,0,0,
 common,platform/external/python/enum34,external/python/enum34,external/python/enum34,external,,0,0,0,
 common,platform/external/python/fdt,external/python/fdt,external/python/fdt,external,,1,0,0,
-common,platform/external/python/google-api-python-client,external/python/google-api-python-client,external/python/google-api-python-client,external,,,,,HTTP 429
+common,platform/external/python/google-api-python-client,external/python/google-api-python-client,external/python/google-api-python-client,external,,2,0,0,
 common,platform/external/python/google-auth-library-python,external/python/google-auth-library-python,external/python/google-auth-library-python,external,,2,0,0,
 common,platform/external/python/httplib2,external/python/httplib2,external/python/httplib2,external,,0,0,0,
 common,platform/external/python/ipaddress,external/python/ipaddress,external/python/ipaddress,external,,2,0,0,
-common,platform/external/python/jinja,external/python/jinja,external/python/jinja,external,,,,,HTTP 429
-common,platform/external/python/mako,external/python/mako,external/python/mako,external,,,,,HTTP 429
+common,platform/external/python/jinja,external/python/jinja,external/python/jinja,external,,0,0,0,
+common,platform/external/python/mako,external/python/mako,external/python/mako,external,,0,0,0,
 common,platform/external/python/markupsafe,external/python/markupsafe,external/python/markupsafe,external,,0,0,0,
-common,platform/external/python/mobly,external/python/mobly,external/python/mobly,external,,,,,HTTP 429
-common,platform/external/python/oauth2client,external/python/oauth2client,external/python/oauth2client,external,,,,,HTTP 429
+common,platform/external/python/mobly,external/python/mobly,external/python/mobly,external,,1,2,2,
+common,platform/external/python/oauth2client,external/python/oauth2client,external/python/oauth2client,external,,2,0,0,
 common,platform/external/python/parse_type,external/python/parse_type,external/python/parse_type,external,,2,0,0,
-common,platform/external/python/pexpect,external/python/pexpect,external/python/pexpect,external,,,,,HTTP 429
+common,platform/external/python/pexpect,external/python/pexpect,external/python/pexpect,external,,0,0,0,
 common,platform/external/python/portpicker,external/python/portpicker,external/python/portpicker,external,,1,2,2,
 common,platform/external/python/ptyprocess,external/python/ptyprocess,external/python/ptyprocess,external,,0,0,0,
 common,platform/external/python/pyasn1,external/python/pyasn1,external/python/pyasn1,external,,4,0,0,
 common,platform/external/python/pyasn1-modules,external/python/pyasn1-modules,external/python/pyasn1-modules,external,,2,0,0,
 common,platform/external/python/pyee,external/python/pyee,external/python/pyee,external,,2,0,0,
 common,platform/external/python/pyfakefs,external/python/pyfakefs,external/python/pyfakefs,external,,0,0,0,
-common,platform/external/python/pyserial,external/python/pyserial,external/python/pyserial,external,,,,,HTTP 429
+common,platform/external/python/pyserial,external/python/pyserial,external/python/pyserial,external,,2,1,1,
 common,platform/external/python/python-api-core,external/python/python-api-core,external/python/python-api-core,external,,1,1,1,
 common,platform/external/python/pyyaml,external/python/pyyaml,external/python/pyyaml,external,,1,1,1,
 common,platform/external/python/rsa,external/python/rsa,external/python/rsa,external,,0,0,0,
 common,platform/external/python/six,external/python/six,external/python/six,external,,1,1,1,
 common,platform/external/python/snippet-uiautomator,external/python/snippet-uiautomator,external/python/snippet-uiautomator,external,,1,1,1,
 common,platform/external/python/timeout-decorator,external/python/timeout-decorator,external/python/timeout-decorator,external,,1,1,1,
-common,platform/external/python/typing,external/python/typing,external/python/typing,external,,,,,HTTP 429
-common,platform/external/python/typing_extensions,external/python/typing_extensions,external/python/typing_extensions,external,,,,,HTTP 429
+common,platform/external/python/typing,external/python/typing,external/python/typing,external,,2,1,1,
+common,platform/external/python/typing_extensions,external/python/typing_extensions,external/python/typing_extensions,external,,1,1,1,
 common,platform/external/python/uritemplates,external/python/uritemplates,external/python/uritemplates,external,,2,0,0,
-common,platform/external/python/watchdog,external/python/watchdog,external/python/watchdog,external,,,,,HTTP 429
+common,platform/external/python/watchdog,external/python/watchdog,external/python/watchdog,external,,1,2,2,
 common,platform/external/qdl,external/qdl,external/qdl,external,,1,3,3,
 common,platform/external/qpdf,external/qpdf,external/qpdf,external,,1,2,2,
 common,platform/external/rappor,external/rappor,external/rappor,external,,2,0,0,
@@ -534,12 +534,12 @@ common,platform/external/rust/crabbyavif,external/rust/crabbyavif,external/rust/
 common,platform/external/rust/crates/openssl,external/rust/crates/openssl,external/rust/crates/openssl,external,,7,7,7,
 common,platform/external/rust/crates/v4l2r,external/rust/crates/v4l2r,external/rust/crates/v4l2r,external,,3,7,7,
 common,platform/external/rust/cros-libva,external/rust/cros-libva,external/rust/cros-libva,external,,11,12,11,
-common,platform/external/rust/cxx,external/rust/cxx,external/rust/cxx,external,,,,,HTTP 429
-common,platform/external/rust/ninja-to-soong,external/rust/ninja-to-soong,external/rust/ninja-to-soong,external,,,,,HTTP 429
+common,platform/external/rust/cxx,external/rust/cxx,external/rust/cxx,external,,3,5,5,
+common,platform/external/rust/ninja-to-soong,external/rust/ninja-to-soong,external/rust/ninja-to-soong,external,,35,12,12,
 common,platform/external/rust/pica,external/rust/pica,external/rust/pica,external,,2,2,2,
 common,platform/external/rust/rutabaga_gfx,external/rust/rutabaga_gfx,external/rust/rutabaga_gfx,external,,63,3,3,
 common,platform/external/ruy,external/ruy,external/ruy,external,,2,0,0,
-common,platform/external/s2-geometry-library-java,external/s2-geometry-library-java,external/s2-geometry-library-java,external,,,,,HTTP 429
+common,platform/external/s2-geometry-library-java,external/s2-geometry-library-java,external/s2-geometry-library-java,external,,0,0,0,
 common,platform/external/sandboxed-api,external/sandboxed-api,external/sandboxed-api,external,,2,0,0,
 common,platform/external/scapy,external/scapy,external/scapy,external,,188,2,2,
 common,platform/external/scrypt,external/scrypt,external/scrypt,external,,0,0,0,
@@ -553,12 +553,12 @@ common,platform/external/setupcompat,external/setupcompat,external/setupcompat,e
 common,platform/external/setupdesign,external/setupdesign,external/setupdesign,external,,42,24,24,
 common,platform/external/sg3_utils,external/sg3_utils,external/sg3_utils,external,,0,0,0,
 common,platform/external/shaderc/spirv-headers,external/shaderc/spirv-headers,external/shaderc/spirv-headers,external,,0,0,0,
-common,platform/external/shflags,external/shflags,external/shflags,external,,,,,HTTP 429
-common,platform/external/skia,external/skia,external/skia,external,,,,,HTTP 429
-common,platform/external/sl4a,external/sl4a,external/sl4a,external,,,,,HTTP 429
+common,platform/external/shflags,external/shflags,external/shflags,external,,1,1,1,
+common,platform/external/skia,external/skia,external/skia,external,,2597,110,106,
+common,platform/external/sl4a,external/sl4a,external/sl4a,external,,5,3,3,
 common,platform/external/slf4j,external/slf4j,external/slf4j,external,,1,1,1,
 common,platform/external/smack,external/smack,external/smack,external,,3,0,0,
-common,platform/external/snakeyaml,external/snakeyaml,external/snakeyaml,external,,,,,HTTP 429
+common,platform/external/snakeyaml,external/snakeyaml,external/snakeyaml,external,,0,0,0,
 common,platform/external/sonic,external/sonic,external/sonic,external,,1,1,1,
 common,platform/external/sonivox,external/sonivox,external/sonivox,external,,7,1,1,
 common,platform/external/spdx-tools,external/spdx-tools,external/spdx-tools,external,,3,1,1,
@@ -571,20 +571,20 @@ common,platform/external/strace,external/strace,external/strace,external,,2,2,2,
 common,platform/external/stressapptest,external/stressapptest,external/stressapptest,external,,2,0,0,
 common,platform/external/subsampling-scale-image-view,external/subsampling-scale-image-view,external/subsampling-scale-image-view,external,,1,1,1,
 common,platform/external/swiftshader,external/swiftshader,external/swiftshader,external,,41,12,12,
-common,platform/external/tagsoup,external/tagsoup,external/tagsoup,external,,,,,HTTP 429
-common,platform/external/tcpdump,external/tcpdump,external/tcpdump,external,,,,,HTTP 429
+common,platform/external/tagsoup,external/tagsoup,external/tagsoup,external,,0,0,0,
+common,platform/external/tcpdump,external/tcpdump,external/tcpdump,external,,1,4,4,
 common,platform/external/tensorflow,external/tensorflow,external/tensorflow,external,,20000,6,6,truncated
-common,platform/external/testng,external/testng,external/testng,external,,,,,HTTP 429
+common,platform/external/testng,external/testng,external/testng,external,,0,0,0,
 common,platform/external/tflite-support,external/tflite-support,external/tflite-support,external,,7,0,0,
 common,platform/external/threetenbp,external/threetenbp,external/threetenbp,external,,1,1,1,
 common,platform/external/timezone-boundary-builder,external/timezone-boundary-builder,external/timezone-boundary-builder,external,,2,0,0,
 common,platform/external/tink,external/tink,external/tink,external,,2,0,0,
 common,platform/external/tink-java,external/tink-java,external/tink-java,external,,5,3,3,
 common,platform/external/tinyalsa,external/tinyalsa,external/tinyalsa,external,,6,2,2,
-common,platform/external/tinyalsa_new,external/tinyalsa_new,external/tinyalsa_new,external,,,,,HTTP 429
+common,platform/external/tinyalsa_new,external/tinyalsa_new,external/tinyalsa_new,external,,10,1,1,
 common,platform/external/tinycompress,external/tinycompress,external/tinycompress,external,,3,1,1,
 common,platform/external/tinyxml2,external/tinyxml2,external/tinyxml2,external,,1,3,3,
-common,platform/external/toolchain-utils,external/toolchain-utils,external/toolchain-utils,external,,,,,HTTP 429
+common,platform/external/toolchain-utils,external/toolchain-utils,external/toolchain-utils,external,,145,2,2,
 common,platform/external/toybox,external/toybox,external/toybox,external,,41,8,8,
 common,platform/external/tpm2-tss,external/tpm2-tss,external/tpm2-tss,external,,0,0,0,
 common,platform/external/trace-cmd,external/trace-cmd,external/trace-cmd,external,,1,2,2,
@@ -598,13 +598,13 @@ common,platform/external/truth,external/truth,external/truth,external,,5,2,2,
 common,platform/external/turbine,external/turbine,external/turbine,external,,1,3,3,
 common,platform/external/ublksrv,external/ublksrv,external/ublksrv,external,,1,3,3,
 common,platform/external/unicode,external/unicode,external/unicode,external,,1,1,1,
-common,platform/external/usb-ids,external/usb-ids,external/usb-ids,external,,,,,HTTP 429
+common,platform/external/usb-ids,external/usb-ids,external/usb-ids,external,,0,0,0,
 common,platform/external/uwb,external/uwb,external/uwb,external,,0,0,0,
 common,platform/external/v4l-utils,external/v4l-utils,external/v4l-utils,external,,8,4,4,
 common,platform/external/v4l2_codec2,external/v4l2_codec2,external/v4l2_codec2,external,,1,2,2,
 common,platform/external/vboot_reference,external/vboot_reference,external/vboot_reference,external,,87,5,5,
 common,platform/external/virtio-media,external/virtio-media,external/virtio-media,external,,42,4,4,
-common,platform/external/vixl,external/vixl,external/vixl,external,,,,,HTTP 429
+common,platform/external/vixl,external/vixl,external/vixl,external,,4,3,3,
 common,platform/external/vkoverhead,external/vkoverhead,external/vkoverhead,external,,15,0,0,
 common,platform/external/vogar,external/vogar,external/vogar,external,,1,1,1,
 common,platform/external/volley,external/volley,external/volley,external,,0,0,0,
@@ -614,10 +614,10 @@ common,platform/external/walt,external/walt,external/walt,external,,0,0,0,
 common,platform/external/wayland,external/wayland,external/wayland,external,,0,0,0,
 common,platform/external/wayland-protocols,external/wayland-protocols,external/wayland-protocols,external,,1,4,4,
 common,platform/external/webp,external/webp,external/webp,external,,1,2,2,
-common,platform/external/webrtc,external/webrtc,external/webrtc,external,,,,,HTTP 429
+common,platform/external/webrtc,external/webrtc,external/webrtc,external,,3,3,3,
 common,platform/external/wireless-regdb,external/wireless-regdb,external/wireless-regdb,external,,2,2,2,
-common,platform/external/wmediumd,external/wmediumd,external/wmediumd,external,,,,,HTTP 429
-common,platform/external/wpa_supplicant_8,external/wpa_supplicant_8,external/wpa_supplicant_8,external,,,,,HTTP 429
+common,platform/external/wmediumd,external/wmediumd,external/wmediumd,external,,1,2,2,
+common,platform/external/wpa_supplicant_8,external/wpa_supplicant_8,external/wpa_supplicant_8,external,,314,47,46,
 common,platform/external/wuffs-mirror-release-c,external/wuffs-mirror-release-c,external/wuffs-mirror-release-c,external,,0,0,0,
 common,platform/external/wycheproof,external/wycheproof,external/wycheproof,external,,1,1,1,
 common,platform/external/xmp_toolkit,external/xmp_toolkit,external/xmp_toolkit,external,,0,0,0,
@@ -626,7 +626,7 @@ common,platform/external/xz-java,external/xz-java,external/xz-java,external,,124
 common,platform/external/yapf,external/yapf,external/yapf,external,,1,1,1,
 common,platform/external/zlib,external/zlib,external/zlib,external,,15,5,5,
 common,platform/external/zopfli,external/zopfli,external/zopfli,external,,1,1,1,
-common,platform/external/zstd,external/zstd,external/zstd,external,,,,,HTTP 429
+common,platform/external/zstd,external/zstd,external/zstd,external,,5,6,6,
 common,platform/external/zucchini,external/zucchini,external/zucchini,external,,0,0,0,
 common,platform/external/zxing,external/zxing,external/zxing,external,,2,0,0,
 common,platform/frameworks/av,frameworks/av,frameworks/av,frameworks/av,,1378,139,128,
@@ -634,8 +634,8 @@ common,platform/frameworks/base,frameworks/base,frameworks/base,frameworks/base,
 common,platform/frameworks/compile/libbcc,frameworks/compile/libbcc,frameworks/compile/libbcc,frameworks/compile,,1,1,1,
 common,platform/frameworks/compile/mclinker,frameworks/compile/mclinker,frameworks/compile/mclinker,frameworks/compile,,0,0,0,
 common,platform/frameworks/compile/slang,frameworks/compile/slang,frameworks/compile/slang,frameworks/compile,,0,0,0,
-common,platform/frameworks/ex,frameworks/ex,frameworks/ex,frameworks/ex,,,,,HTTP 429
-common,platform/frameworks/hardware/interfaces,frameworks/hardware/interfaces,frameworks/hardware/interfaces,frameworks/hardware,,,,,HTTP 429
+common,platform/frameworks/ex,frameworks/ex,frameworks/ex,frameworks/ex,,18,3,3,
+common,platform/frameworks/hardware/interfaces,frameworks/hardware/interfaces,frameworks/hardware/interfaces,frameworks/hardware,,12,11,11,
 common,platform/frameworks/layoutlib,frameworks/layoutlib,frameworks/layoutlib,frameworks/layoutlib,,75,20,20,
 common,platform/frameworks/libs/binary_translation,frameworks/libs/binary_translation,frameworks/libs/binary_translation,frameworks/libs,,542,79,76,
 common,platform/frameworks/libs/gsma_services,frameworks/libs/gsma_services,frameworks/libs/gsma_services,frameworks/libs,,1,1,1,
@@ -644,7 +644,7 @@ common,platform/frameworks/libs/native_bridge_support,frameworks/libs/native_bri
 common,platform/frameworks/libs/service_entitlement,frameworks/libs/service_entitlement,frameworks/libs/service_entitlement,frameworks/libs,,8,10,10,
 common,platform/frameworks/libs/systemui,frameworks/libs/systemui,frameworks/libs/systemui,frameworks/libs,,427,51,50,
 common,platform/frameworks/minikin,frameworks/minikin,frameworks/minikin,frameworks/minikin,,13,6,6,
-common,platform/frameworks/multidex,frameworks/multidex,frameworks/multidex,frameworks/multidex,,,,,HTTP 429
+common,platform/frameworks/multidex,frameworks/multidex,frameworks/multidex,frameworks/multidex,,0,0,0,
 common,platform/frameworks/native,frameworks/native,frameworks/native,frameworks/native,,2099,141,129,
 common,platform/frameworks/opt/bitmap,frameworks/opt/bitmap,frameworks/opt/bitmap,frameworks/opt,,0,0,0,
 common,platform/frameworks/opt/calendar,frameworks/opt/calendar,frameworks/opt/calendar,frameworks/opt,,0,0,0,
@@ -652,11 +652,11 @@ common,platform/frameworks/opt/car/services,frameworks/opt/car/services,framewor
 common,platform/frameworks/opt/car/setupwizard,frameworks/opt/car/setupwizard,frameworks/opt/car/setupwizard,frameworks/opt,,3,0,0,
 common,platform/frameworks/opt/chips,frameworks/opt/chips,frameworks/opt/chips,frameworks/opt,,3,1,1,
 common,platform/frameworks/opt/colorpicker,frameworks/opt/colorpicker,frameworks/opt/colorpicker,frameworks/opt,,2,0,0,
-common,platform/frameworks/opt/localepicker,frameworks/opt/localepicker,frameworks/opt/localepicker,frameworks/opt,,,,,HTTP 429
-common,platform/frameworks/opt/net/ims,frameworks/opt/net/ims,frameworks/opt/net/ims,frameworks/opt,,,,,HTTP 429
+common,platform/frameworks/opt/localepicker,frameworks/opt/localepicker,frameworks/opt/localepicker,frameworks/opt,,0,0,0,
+common,platform/frameworks/opt/net/ims,frameworks/opt/net/ims,frameworks/opt/net/ims,frameworks/opt,,29,14,13,
 common,platform/frameworks/opt/net/voip,frameworks/opt/net/voip,frameworks/opt/net/voip,frameworks/opt,,5,1,1,
 common,platform/frameworks/opt/net/wifi,frameworks/opt/net/wifi,frameworks/opt/net/wifi,frameworks/opt,,74,30,28,
-common,platform/frameworks/opt/photoviewer,frameworks/opt/photoviewer,frameworks/opt/photoviewer,frameworks/opt,,,,,HTTP 429
+common,platform/frameworks/opt/photoviewer,frameworks/opt/photoviewer,frameworks/opt/photoviewer,frameworks/opt,,3,2,2,
 common,platform/frameworks/opt/setupwizard,frameworks/opt/setupwizard,frameworks/opt/setupwizard,frameworks/opt,,0,0,0,
 common,platform/frameworks/opt/telephony,frameworks/opt/telephony,frameworks/opt/telephony,frameworks/opt,,933,107,98,
 common,platform/frameworks/opt/timezonepicker,frameworks/opt/timezonepicker,frameworks/opt/timezonepicker,frameworks/opt,,1,1,1,
@@ -669,28 +669,28 @@ common,platform/hardware/broadcom/libbt,hardware/broadcom/libbt,hardware/broadco
 common,platform/hardware/broadcom/wlan,hardware/broadcom/wlan,hardware/broadcom/wlan,hardware/broadcom,,9,6,6,
 common,platform/hardware/google/apf,hardware/google/apf,hardware/google/apf,hardware/google,,41,5,5,
 common,platform/hardware/google/av,hardware/google/av,hardware/google/av,hardware/google,,4,1,1,
-common,platform/hardware/google/camera,hardware/google/camera,hardware/google/camera,hardware/google,,,,,HTTP 429
+common,platform/hardware/google/camera,hardware/google/camera,hardware/google/camera,hardware/google,,63,54,54,
 common,platform/hardware/google/gfxstream,hardware/google/gfxstream,hardware/google/gfxstream,hardware/google,,455,35,35,
-common,platform/hardware/google/interfaces,hardware/google/interfaces,hardware/google/interfaces,hardware/google,,,,,HTTP 429
+common,platform/hardware/google/interfaces,hardware/google/interfaces,hardware/google/interfaces,hardware/google,,29,17,17,
 common,platform/hardware/interfaces,hardware/interfaces,hardware/interfaces,hardware/interfaces,,1004,115,109,
 common,platform/hardware/invensense,hardware/invensense,hardware/invensense,hardware/invensense,,0,0,0,
-common,platform/hardware/libhardware,hardware/libhardware,hardware/libhardware,hardware/libhardware,,,,,HTTP 429
+common,platform/hardware/libhardware,hardware/libhardware,hardware/libhardware,hardware/libhardware,,18,5,5,
 common,platform/hardware/libhardware_legacy,hardware/libhardware_legacy,hardware/libhardware_legacy,hardware/libhardware_legacy,,5,2,2,
-common,platform/hardware/nxp/keymint,hardware/nxp/keymint,hardware/nxp/keymint,hardware/nxp,,,,,HTTP 429
+common,platform/hardware/nxp/keymint,hardware/nxp/keymint,hardware/nxp/keymint,hardware/nxp,,26,7,6,
 common,platform/hardware/nxp/nfc,hardware/nxp/nfc,hardware/nxp/nfc,hardware/nxp,,29,9,9,
 common,platform/hardware/nxp/nxp_mcu_loader,hardware/nxp/nxp_mcu_loader,hardware/nxp/nxp_mcu_loader,hardware/nxp,,7,1,1,
-common,platform/hardware/nxp/secure_element,hardware/nxp/secure_element,hardware/nxp/secure_element,hardware/nxp,,,,,HTTP 429
+common,platform/hardware/nxp/secure_element,hardware/nxp/secure_element,hardware/nxp/secure_element,hardware/nxp,,24,4,4,
 common,platform/hardware/nxp/uwb,hardware/nxp/uwb,hardware/nxp/uwb,hardware/nxp,,12,3,3,
 common,platform/hardware/nxp/weaver,hardware/nxp/weaver,hardware/nxp/weaver,hardware/nxp,,8,5,5,
 common,platform/hardware/qcom/wlan,hardware/qcom/wlan,hardware/qcom/wlan,hardware/qcom,,28,6,6,
 common,platform/hardware/ril,hardware/ril,hardware/ril,hardware/ril,,3,3,3,
 common,platform/hardware/samsung/nfc,hardware/samsung/nfc,hardware/samsung/nfc,hardware/samsung,,0,0,0,
 common,platform/hardware/sdv/interfaces,hardware/sdv/interfaces,hardware/sdv/interfaces,hardware/sdv,,18,33,33,
-common,platform/hardware/st/nfc,hardware/st/nfc,hardware/st/nfc,hardware/st,,,,,HTTP 429
+common,platform/hardware/st/nfc,hardware/st/nfc,hardware/st/nfc,hardware/st,,114,11,11,
 common,platform/hardware/st/secure_element,hardware/st/secure_element,hardware/st/secure_element,hardware/st,,0,0,0,
 common,platform/hardware/st/secure_element2,hardware/st/secure_element2,hardware/st/secure_element2,hardware/st,,6,0,0,
 common,platform/hardware/synaptics/wlan,hardware/synaptics/wlan,hardware/synaptics/wlan,hardware/synaptics,,10,1,1,
-common,platform/hardware/telink/atv/refDesignRcu,hardware/telink/atv/refDesignRcu,hardware/telink/atv/refDesignRcu,hardware/telink,,,,,HTTP 429
+common,platform/hardware/telink/atv/refDesignRcu,hardware/telink/atv/refDesignRcu,hardware/telink/atv/refDesignRcu,hardware/telink,,0,0,0,
 common,platform/hardware/ti/am57x,hardware/ti/am57x,hardware/ti/am57x,hardware/ti,,0,0,0,
 common,kernel/configs,kernel/configs,kernel/configs,kernel,,4,12,12,
 common,,kernel/prebuilts/6.1/arm64,kernel/prebuilts/6.1/arm64,kernel,,,,,
@@ -721,15 +721,15 @@ common,platform/libnativehelper,libnativehelper,libnativehelper,libnativehelper,
 common,platform/packages/apps/AvatarPicker,packages/apps/AvatarPicker,packages/apps/AvatarPicker,packages/apps,,20,6,5,
 common,platform/packages/apps/BasicSmsReceiver,packages/apps/BasicSmsReceiver,packages/apps/BasicSmsReceiver,packages/apps,,1,2,2,
 common,platform/packages/apps/Browser2,packages/apps/Browser2,packages/apps/Browser2,packages/apps,,3,1,1,
-common,platform/packages/apps/Calendar,packages/apps/Calendar,packages/apps/Calendar,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/Calendar,packages/apps/Calendar,packages/apps/Calendar,packages/apps,,3,2,2,
 common,platform/packages/apps/Camera2,packages/apps/Camera2,packages/apps/Camera2,packages/apps,,12,1,1,
 common,platform/packages/apps/Car/CalendarPrebuilt,packages/apps/Car/CalendarPrebuilt,packages/apps/Car/CalendarPrebuilt,packages/apps,,0,0,0,
 common,platform/packages/apps/Car/Cluster,packages/apps/Car/Cluster,packages/apps/Car/Cluster,packages/apps,,16,3,3,
 common,platform/packages/apps/Car/DataSubscriptionReference,packages/apps/Car/DataSubscriptionReference,packages/apps/Car/DataSubscriptionReference,packages/apps,,1,2,2,
 common,platform/packages/apps/Car/DebuggingRestrictionController,packages/apps/Car/DebuggingRestrictionController,packages/apps/Car/DebuggingRestrictionController,packages/apps,,4,0,0,
 common,platform/packages/apps/Car/DialerPrebuilt,packages/apps/Car/DialerPrebuilt,packages/apps/Car/DialerPrebuilt,packages/apps,,0,0,0,
-common,platform/packages/apps/Car/DriverUIPrebuilt,packages/apps/Car/DriverUIPrebuilt,packages/apps/Car/DriverUIPrebuilt,packages/apps,,,,,HTTP 429
-common,platform/packages/apps/Car/LatinIME,packages/apps/Car/LatinIME,packages/apps/Car/LatinIME,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/Car/DriverUIPrebuilt,packages/apps/Car/DriverUIPrebuilt,packages/apps/Car/DriverUIPrebuilt,packages/apps,,0,0,0,
+common,platform/packages/apps/Car/LatinIME,packages/apps/Car/LatinIME,packages/apps/Car/LatinIME,packages/apps,,21,1,1,
 common,platform/packages/apps/Car/Launcher,packages/apps/Car/Launcher,packages/apps/Car/Launcher,packages/apps,,338,33,32,
 common,platform/packages/apps/Car/LinkViewer,packages/apps/Car/LinkViewer,packages/apps/Car/LinkViewer,packages/apps,,0,0,0,
 common,platform/packages/apps/Car/LocalMediaPlayer,packages/apps/Car/LocalMediaPlayer,packages/apps/Car/LocalMediaPlayer,packages/apps,,7,1,1,
@@ -752,13 +752,13 @@ common,platform/packages/apps/Car/systemlibs,packages/apps/Car/systemlibs,packag
 common,platform/packages/apps/CarrierConfig,packages/apps/CarrierConfig,packages/apps/CarrierConfig,packages/apps,,36,20,20,
 common,platform/packages/apps/CellBroadcastReceiver,packages/apps/CellBroadcastReceiver,packages/apps/CellBroadcastReceiver,packages/apps,,233,62,56,
 common,platform/packages/apps/CertInstaller,packages/apps/CertInstaller,packages/apps/CertInstaller,packages/apps,,18,7,7,
-common,platform/packages/apps/Contacts,packages/apps/Contacts,packages/apps/Contacts,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/Contacts,packages/apps/Contacts,packages/apps/Contacts,packages/apps,,51,18,16,
 common,platform/packages/apps/ContactsPicker,packages/apps/ContactsPicker,packages/apps/ContactsPicker,packages/apps,,43,81,79,
 common,platform/packages/apps/DeskClock,packages/apps/DeskClock,packages/apps/DeskClock,packages/apps,,1,1,1,
 common,platform/packages/apps/DevCamera,packages/apps/DevCamera,packages/apps/DevCamera,packages/apps,,1,1,1,
 common,platform/packages/apps/DeviceDiagnostics,packages/apps/DeviceDiagnostics,packages/apps/DeviceDiagnostics,packages/apps,,25,22,22,
-common,platform/packages/apps/Dialer,packages/apps/Dialer,packages/apps/Dialer,packages/apps,,,,,HTTP 429
-common,platform/packages/apps/DocumentsUI,packages/apps/DocumentsUI,packages/apps/DocumentsUI,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/Dialer,packages/apps/Dialer,packages/apps/Dialer,packages/apps,,2,0,0,
+common,platform/packages/apps/DocumentsUI,packages/apps/DocumentsUI,packages/apps/DocumentsUI,packages/apps,,929,96,94,
 common,platform/packages/apps/EmergencyInfo,packages/apps/EmergencyInfo,packages/apps/EmergencyInfo,packages/apps,,7,7,6,
 common,platform/packages/apps/EyeDropper,packages/apps/EyeDropper,packages/apps/EyeDropper,packages/apps,,4,33,33,
 common,platform/packages/apps/Gallery,packages/apps/Gallery,packages/apps/Gallery,packages/apps,,0,0,0,
@@ -769,12 +769,12 @@ common,platform/packages/apps/KeyChain,packages/apps/KeyChain,packages/apps/KeyC
 common,platform/packages/apps/Launcher3,packages/apps/Launcher3,packages/apps/Launcher3,packages/apps,,3687,150,133,
 common,platform/packages/apps/Login,packages/apps/Login,packages/apps/Login,packages/apps,,6,1,1,
 common,platform/packages/apps/ManagedProvisioning,packages/apps/ManagedProvisioning,packages/apps/ManagedProvisioning,packages/apps,,44,23,21,
-common,platform/packages/apps/Messaging,packages/apps/Messaging,packages/apps/Messaging,packages/apps,,,,,HTTP 429
-common,platform/packages/apps/Multiuser,packages/apps/Multiuser,packages/apps/Multiuser,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/Messaging,packages/apps/Messaging,packages/apps/Messaging,packages/apps,,8,0,0,
+common,platform/packages/apps/Multiuser,packages/apps/Multiuser,packages/apps/Multiuser,packages/apps,,10,9,9,
 common,platform/packages/apps/Music,packages/apps/Music,packages/apps/Music,packages/apps,,0,0,0,
-common,platform/packages/apps/MusicFX,packages/apps/MusicFX,packages/apps/MusicFX,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/MusicFX,packages/apps/MusicFX,packages/apps/MusicFX,packages/apps,,5,1,1,
 common,platform/packages/apps/OnDeviceAppPrediction,packages/apps/OnDeviceAppPrediction,packages/apps/OnDeviceAppPrediction,packages/apps,,0,0,0,
-common,platform/packages/apps/PersonalContext,packages/apps/PersonalContext,packages/apps/PersonalContext,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/PersonalContext,packages/apps/PersonalContext,packages/apps/PersonalContext,packages/apps,,51,77,77,
 common,platform/packages/apps/PhoneCommon,packages/apps/PhoneCommon,packages/apps/PhoneCommon,packages/apps,,1,1,1,
 common,platform/packages/apps/PrivateSpace,packages/apps/PrivateSpace,packages/apps/PrivateSpace,packages/apps,,9,6,6,
 common,platform/packages/apps/Protips,packages/apps/Protips,packages/apps/Protips,packages/apps,,0,0,0,
@@ -786,10 +786,10 @@ common,platform/packages/apps/SampleLocationAttribution,packages/apps/SampleLoca
 common,platform/packages/apps/SecureElement,packages/apps/SecureElement,packages/apps/SecureElement,packages/apps,,34,3,3,
 common,platform/packages/apps/Settings,packages/apps/Settings,packages/apps/Settings,packages/apps,,3731,182,149,
 common,platform/packages/apps/SettingsIntelligence,packages/apps/SettingsIntelligence,packages/apps/SettingsIntelligence,packages/apps,,7,4,4,
-common,platform/packages/apps/SpareParts,packages/apps/SpareParts,packages/apps/SpareParts,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/SpareParts,packages/apps/SpareParts,packages/apps/SpareParts,packages/apps,,0,0,0,
 common,platform/packages/apps/Stk,packages/apps/Stk,packages/apps/Stk,packages/apps,,12,4,4,
 common,platform/packages/apps/StorageManager,packages/apps/StorageManager,packages/apps/StorageManager,packages/apps,,17,5,5,
-common,platform/packages/apps/SystemUIGo,packages/apps/SystemUIGo,packages/apps/SystemUIGo,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/SystemUIGo,packages/apps/SystemUIGo,packages/apps/SystemUIGo,packages/apps,,27,9,9,
 common,platform/packages/apps/TV,packages/apps/TV,packages/apps/TV,packages/apps,,68,3,3,
 common,platform/packages/apps/Tag,packages/apps/Tag,packages/apps/Tag,packages/apps,,4,4,4,
 common,platform/packages/apps/Test/connectivity,packages/apps/Test/connectivity,packages/apps/Test/connectivity,packages/apps,,0,0,0,
@@ -800,12 +800,12 @@ common,platform/packages/apps/TvSettings,packages/apps/TvSettings,packages/apps/
 common,platform/packages/apps/TvSystemUI,packages/apps/TvSystemUI,packages/apps/TvSystemUI,packages/apps,,79,28,27,
 common,platform/packages/apps/UniversalMediaPlayer,packages/apps/UniversalMediaPlayer,packages/apps/UniversalMediaPlayer,packages/apps,,1,1,1,
 common,platform/packages/apps/VirtualGamepad,packages/apps/VirtualGamepad,packages/apps/VirtualGamepad,packages/apps,,22,51,45,
-common,platform/packages/apps/WallpaperPicker2,packages/apps/WallpaperPicker2,packages/apps/WallpaperPicker2,packages/apps,,,,,HTTP 429
+common,platform/packages/apps/WallpaperPicker2,packages/apps/WallpaperPicker2,packages/apps/WallpaperPicker2,packages/apps,,483,79,77,
 common,platform/packages/inputmethods/LatinIME,packages/inputmethods/LatinIME,packages/inputmethods/LatinIME,packages/inputmethods,,5,4,4,
 common,platform/packages/inputmethods/LeanbackIME,packages/inputmethods/LeanbackIME,packages/inputmethods/LeanbackIME,packages/inputmethods,,0,0,0,
-common,platform/packages/modules/AdServices,packages/modules/AdServices,packages/modules/AdServices,packages/modules,,,,,HTTP 429
+common,platform/packages/modules/AdServices,packages/modules/AdServices,packages/modules/AdServices,packages/modules,,142,46,45,
 common,platform/packages/modules/AppSearch,packages/modules/AppSearch,packages/modules/AppSearch,packages/modules,,296,66,64,
-common,platform/packages/modules/ArtPrebuilt,packages/modules/ArtPrebuilt,packages/modules/ArtPrebuilt,packages/modules,,,,,HTTP 429
+common,platform/packages/modules/ArtPrebuilt,packages/modules/ArtPrebuilt,packages/modules/ArtPrebuilt,packages/modules,,0,0,0,
 common,platform/packages/modules/Bluetooth,packages/modules/Bluetooth,packages/modules/Bluetooth,packages/modules,,3538,162,137,
 common,platform/packages/modules/CaptivePortalLogin,packages/modules/CaptivePortalLogin,packages/modules/CaptivePortalLogin,packages/modules,,47,14,13,
 common,platform/packages/modules/CellBroadcastService,packages/modules/CellBroadcastService,packages/modules/CellBroadcastService,packages/modules,,20,8,7,
@@ -820,7 +820,7 @@ common,platform/packages/modules/GeoTZ,packages/modules/GeoTZ,packages/modules/G
 common,platform/packages/modules/Gki,packages/modules/Gki,packages/modules/Gki,packages/modules,,3,1,1,
 common,platform/packages/modules/HealthFitness,packages/modules/HealthFitness,packages/modules/HealthFitness,packages/modules,,802,96,94,
 common,platform/packages/modules/IPsec,packages/modules/IPsec,packages/modules/IPsec,packages/modules,,39,12,12,
-common,platform/packages/modules/ImsMedia,packages/modules/ImsMedia,packages/modules/ImsMedia,packages/modules,,,,,HTTP 429
+common,platform/packages/modules/ImsMedia,packages/modules/ImsMedia,packages/modules/ImsMedia,packages/modules,,9,7,7,
 common,platform/packages/modules/ImsStack,packages/modules/ImsStack,packages/modules/ImsStack,packages/modules,,863,23,23,
 common,platform/packages/modules/IntentResolver,packages/modules/IntentResolver,packages/modules/IntentResolver,packages/modules,,191,36,35,
 common,platform/packages/modules/Media,packages/modules/Media,packages/modules/Media,packages/modules,,20,16,16,
@@ -830,23 +830,23 @@ common,platform/packages/modules/NeuralNetworks,packages/modules/NeuralNetworks,
 common,platform/packages/modules/Nfc,packages/modules/Nfc,packages/modules/Nfc,packages/modules,,741,100,88,
 common,platform/packages/modules/NpuManager,packages/modules/NpuManager,packages/modules/NpuManager,packages/modules,,304,73,62,
 common,platform/packages/modules/OnDevicePersonalization,packages/modules/OnDevicePersonalization,packages/modules/OnDevicePersonalization,packages/modules,,25,9,9,
-common,platform/packages/modules/Permission,packages/modules/Permission,packages/modules/Permission,packages/modules,,,,,HTTP 429
-common,platform/packages/modules/Profiling,packages/modules/Profiling,packages/modules/Profiling,packages/modules,,,,,HTTP 429
+common,platform/packages/modules/Permission,packages/modules/Permission,packages/modules/Permission,packages/modules,,929,118,105,
+common,platform/packages/modules/Profiling,packages/modules/Profiling,packages/modules/Profiling,packages/modules,,312,61,58,
 common,platform/packages/modules/RemoteKeyProvisioning,packages/modules/RemoteKeyProvisioning,packages/modules/RemoteKeyProvisioning,packages/modules,,49,35,35,
 common,platform/packages/modules/RuntimeI18n,packages/modules/RuntimeI18n,packages/modules/RuntimeI18n,packages/modules,,1,1,1,
 common,platform/packages/modules/Scheduling,packages/modules/Scheduling,packages/modules/Scheduling,packages/modules,,91,4,4,
 common,platform/packages/modules/SdkExtensions,packages/modules/SdkExtensions,packages/modules/SdkExtensions,packages/modules,,14,19,19,
 common,platform/packages/modules/StatsD,packages/modules/StatsD,packages/modules/StatsD,packages/modules,,297,51,48,
 common,platform/packages/modules/Telecom,packages/modules/Telecom,packages/modules/Telecom,packages/modules,,9,12,9,
-common,platform/packages/modules/Telephony,packages/modules/Telephony,packages/modules/Telephony,packages/modules,,,,,HTTP 429
+common,platform/packages/modules/Telephony,packages/modules/Telephony,packages/modules/Telephony,packages/modules,,1067,48,46,
 common,platform/packages/modules/ThreadNetwork,packages/modules/ThreadNetwork,packages/modules/ThreadNetwork,packages/modules,,1,2,2,
 common,platform/packages/modules/UprobeStats,packages/modules/UprobeStats,packages/modules/UprobeStats,packages/modules,,260,55,49,
 common,platform/packages/modules/Uwb,packages/modules/Uwb,packages/modules/Uwb,packages/modules,,537,90,79,
 common,platform/packages/modules/Virtualization,packages/modules/Virtualization,packages/modules/Virtualization,packages/modules,,1321,111,101,
 common,platform/packages/modules/WebApp,packages/modules/WebApp,packages/modules/WebApp,packages/modules,,145,46,44,
 common,platform/packages/modules/WebViewBootstrap,packages/modules/WebViewBootstrap,packages/modules/WebViewBootstrap,packages/modules,,0,0,0,
-common,platform/packages/modules/Wifi,packages/modules/Wifi,packages/modules/Wifi,packages/modules,,,,,HTTP 429
-common,platform/packages/modules/adb,packages/modules/adb,packages/modules/adb,packages/modules,,,,,HTTP 429
+common,platform/packages/modules/Wifi,packages/modules/Wifi,packages/modules/Wifi,packages/modules,,980,100,98,
+common,platform/packages/modules/adb,packages/modules/adb,packages/modules/adb,packages/modules,,135,29,29,
 common,platform/packages/modules/common,packages/modules/common,packages/modules/common,packages/modules,,42,22,21,
 common,platform/packages/modules/desktop/Serviceability,packages/modules/desktop/Serviceability,packages/modules/desktop/Serviceability,packages/modules,,0,0,0,
 common,platform/packages/modules/vndk,packages/modules/vndk,packages/modules/vndk,packages/modules,,3,1,1,
@@ -854,17 +854,17 @@ common,platform/packages/providers/BlockedNumberProvider,packages/providers/Bloc
 common,platform/packages/providers/BookmarkProvider,packages/providers/BookmarkProvider,packages/providers/BookmarkProvider,packages/providers,,0,0,0,
 common,platform/packages/providers/CalendarProvider,packages/providers/CalendarProvider,packages/providers/CalendarProvider,packages/providers,,15,2,2,
 common,platform/packages/providers/CallLogProvider,packages/providers/CallLogProvider,packages/providers/CallLogProvider,packages/providers,,2,3,3,
-common,platform/packages/providers/ContactsKeysProvider,packages/providers/ContactsKeysProvider,packages/providers/ContactsKeysProvider,packages/providers,,,,,HTTP 429
-common,platform/packages/providers/ContactsProvider,packages/providers/ContactsProvider,packages/providers/ContactsProvider,packages/providers,,,,,HTTP 429
+common,platform/packages/providers/ContactsKeysProvider,packages/providers/ContactsKeysProvider,packages/providers/ContactsKeysProvider,packages/providers,,0,0,0,
+common,platform/packages/providers/ContactsProvider,packages/providers/ContactsProvider,packages/providers/ContactsProvider,packages/providers,,251,27,27,
 common,platform/packages/providers/DownloadProvider,packages/providers/DownloadProvider,packages/providers/DownloadProvider,packages/providers,,73,20,18,
 common,platform/packages/providers/MediaProvider,packages/providers/MediaProvider,packages/providers/MediaProvider,packages/providers,,825,80,78,
 common,platform/packages/providers/PartnerBookmarksProvider,packages/providers/PartnerBookmarksProvider,packages/providers/PartnerBookmarksProvider,packages/providers,,0,0,0,
-common,platform/packages/providers/TelephonyProvider,packages/providers/TelephonyProvider,packages/providers/TelephonyProvider,packages/providers,,,,,HTTP 429
+common,platform/packages/providers/TelephonyProvider,packages/providers/TelephonyProvider,packages/providers/TelephonyProvider,packages/providers,,131,48,46,
 common,platform/packages/providers/TvProvider,packages/providers/TvProvider,packages/providers/TvProvider,packages/providers,,7,5,5,
 common,platform/packages/providers/UserDictionaryProvider,packages/providers/UserDictionaryProvider,packages/providers/UserDictionaryProvider,packages/providers,,2,0,0,
 common,platform/packages/screensavers/Basic,packages/screensavers/Basic,packages/screensavers/Basic,packages/screensavers,,2,0,0,
 common,platform/packages/screensavers/PhotoTable,packages/screensavers/PhotoTable,packages/screensavers/PhotoTable,packages/screensavers,,3,1,1,
-common,platform/packages/services/AlternativeNetworkAccess,packages/services/AlternativeNetworkAccess,packages/services/AlternativeNetworkAccess,packages/services,,,,,HTTP 429
+common,platform/packages/services/AlternativeNetworkAccess,packages/services/AlternativeNetworkAccess,packages/services/AlternativeNetworkAccess,packages/services,,25,8,8,
 common,platform/packages/services/BuiltInPrintService,packages/services/BuiltInPrintService,packages/services/BuiltInPrintService,packages/services,,50,27,25,
 common,platform/packages/services/Car,packages/services/Car,packages/services/Car,packages/services,,1158,101,97,
 common,platform/packages/services/CrossDeviceSync,packages/services/CrossDeviceSync,packages/services/CrossDeviceSync,packages/services,,5,44,44,
@@ -872,7 +872,7 @@ common,platform/packages/services/DeviceAsWebcam,packages/services/DeviceAsWebca
 common,platform/packages/services/DroidfoodAttestationFixer,packages/services/DroidfoodAttestationFixer,packages/services/DroidfoodAttestationFixer,packages/services,,4,0,0,
 common,platform/packages/services/Iwlan,packages/services/Iwlan,packages/services/Iwlan,packages/services,,21,6,6,
 common,platform/packages/services/Mms,packages/services/Mms,packages/services/Mms,packages/services,,29,14,13,
-common,platform/packages/services/Mtp,packages/services/Mtp,packages/services/Mtp,packages/services,,,,,HTTP 429
+common,platform/packages/services/Mtp,packages/services/Mtp,packages/services/Mtp,packages/services,,2,7,6,
 common,platform/packages/services/QualifiedNetworksService,packages/services/QualifiedNetworksService,packages/services/QualifiedNetworksService,packages/services,,4,0,0,
 common,platform/packages/services/Telecomm,packages/services/Telecomm,packages/services/Telecomm,packages/services,,546,93,89,
 common,platform/packages/services/Telephony,packages/services/Telephony,packages/services/Telephony,packages/services,,441,85,81,
@@ -956,9 +956,9 @@ common,,prebuilts/vndk/v34,prebuilts/vndk/v34,prebuilts,,,,,
 common,platform/sdk,sdk,sdk,sdk,,44,0,0,
 common,platform/system/acpi/bert_collector,system/acpi/bert_collector,system/acpi/bert_collector,system/acpi,,2,0,0,
 common,platform/system/apex,system/apex,system/apex,system/apex,,112,43,43,
-common,platform/system/authgraph,system/authgraph,system/authgraph,system/authgraph,,,,,HTTP 429
-common,platform/system/bpf,system/bpf,system/bpf,system/bpf,,,,,HTTP 429
-common,platform/system/bpfprogs,system/bpfprogs,system/bpfprogs,system/bpfprogs,,,,,HTTP 429
+common,platform/system/authgraph,system/authgraph,system/authgraph,system/authgraph,,3,6,6,
+common,platform/system/bpf,system/bpf,system/bpf,system/bpf,,24,10,10,
+common,platform/system/bpfprogs,system/bpfprogs,system/bpfprogs,system/bpfprogs,,47,5,5,
 common,platform/system/ca-certificates,system/ca-certificates,system/ca-certificates,system/ca-certificates,,4,1,1,
 common,platform/system/chre,system/chre,system/chre,system/chre,,821,93,93,
 common,platform/system/connectivity/wificond,system/connectivity/wificond,system/connectivity/wificond,system/connectivity,,5,5,5,
@@ -970,10 +970,10 @@ common,platform/system/fs/fs_mgr,system/fs/fs_mgr,system/fs/fs_mgr,system/fs,,11
 common,platform/system/gatekeeper,system/gatekeeper,system/gatekeeper,system/gatekeeper,,4,6,6,
 common,platform/system/gsid,system/gsid,system/gsid,system/gsid,,32,5,5,
 common,platform/system/hardware/interfaces,system/hardware/interfaces,system/hardware/interfaces,system/hardware,,41,26,25,
-common,platform/system/hwservicemanager,system/hwservicemanager,system/hwservicemanager,system/hwservicemanager,,,,,HTTP 429
+common,platform/system/hwservicemanager,system/hwservicemanager,system/hwservicemanager,system/hwservicemanager,,3,2,2,
 common,platform/system/incremental_delivery,system/incremental_delivery,system/incremental_delivery,system/incremental_delivery,,9,9,9,
 common,platform/system/keymaster,system/keymaster,system/keymaster,system/keymaster,,5,14,13,
-common,platform/system/keymint,system/keymint,system/keymint,system/keymint,,,,,HTTP 429
+common,platform/system/keymint,system/keymint,system/keymint,system/keymint,,47,22,22,
 common,platform/system/lfi,system/lfi,system/lfi,system/lfi,,3,3,3,
 common,platform/system/libartpalette,system/libartpalette,system/libartpalette,system/libartpalette,,6,0,0,
 common,platform/system/libbase,system/libbase,system/libbase,system/libbase,,18,10,10,
@@ -983,25 +983,25 @@ common,platform/system/libhidl,system/libhidl,system/libhidl,system/libhidl,,4,8
 common,platform/system/libhwbinder,system/libhwbinder,system/libhwbinder,system/libhwbinder,,3,3,3,
 common,platform/system/libprocinfo,system/libprocinfo,system/libprocinfo,system/libprocinfo,,3,1,1,
 common,platform/system/librustutils,system/librustutils,system/librustutils,system/librustutils,,16,7,7,
-common,platform/system/libskuconfig,system/libskuconfig,system/libskuconfig,system/libskuconfig,,,,,HTTP 429
-common,platform/system/libsysprop,system/libsysprop,system/libsysprop,system/libsysprop,,,,,HTTP 429
+common,platform/system/libskuconfig,system/libskuconfig,system/libskuconfig,system/libskuconfig,,0,1,1,
+common,platform/system/libsysprop,system/libsysprop,system/libsysprop,system/libsysprop,,12,8,8,
 common,platform/system/libueventd-rs,system/libueventd-rs,system/libueventd-rs,system/libueventd-rs,,6,9,9,
 common,platform/system/libufdt,system/libufdt,system/libufdt,system/libufdt,,12,5,5,
 common,platform/system/liburingutils,system/liburingutils,system/liburingutils,system/liburingutils,,3,4,2,
-common,platform/system/libvintf,system/libvintf,system/libvintf,system/libvintf,,,,,HTTP 429
+common,platform/system/libvintf,system/libvintf,system/libvintf,system/libvintf,,9,7,7,
 common,platform/system/libziparchive,system/libziparchive,system/libziparchive,system/libziparchive,,9,3,3,
 common,platform/system/linkerconfig,system/linkerconfig,system/linkerconfig,system/linkerconfig,,5,8,8,
-common,platform/system/logging,system/logging,system/logging,system/logging,,,,,HTTP 429
+common,platform/system/logging,system/logging,system/logging,system/logging,,12,14,14,
 common,platform/system/media,system/media,system/media,system/media,,82,28,28,
 common,platform/system/memory/amemdiff,system/memory/amemdiff,system/memory/amemdiff,system/memory,,25,16,16,
-common,platform/system/memory/guardian,system/memory/guardian,system/memory/guardian,system/memory,,,,,HTTP 429
+common,platform/system/memory/guardian,system/memory/guardian,system/memory/guardian,system/memory,,31,25,25,
 common,platform/system/memory/libdmabufheap,system/memory/libdmabufheap,system/memory/libdmabufheap,system/memory,,9,6,6,
 common,platform/system/memory/libion,system/memory/libion,system/memory/libion,system/memory,,1,1,1,
 common,platform/system/memory/libmeminfo,system/memory/libmeminfo,system/memory/libmeminfo,system/memory,,110,30,28,
 common,platform/system/memory/libmemtrack,system/memory/libmemtrack,system/memory/libmemtrack,system/memory,,5,1,1,
 common,platform/system/memory/libmemunreachable,system/memory/libmemunreachable,system/memory/libmemunreachable,system/memory,,6,2,2,
-common,platform/system/memory/libwrapfd,system/memory/libwrapfd,system/memory/libwrapfd,system/memory,,,,,HTTP 429
-common,platform/system/memory/lmkd,system/memory/lmkd,system/memory/lmkd,system/memory,,,,,HTTP 429
+common,platform/system/memory/libwrapfd,system/memory/libwrapfd,system/memory/libwrapfd,system/memory,,11,7,7,
+common,platform/system/memory/lmkd,system/memory/lmkd,system/memory/lmkd,system/memory,,20,22,21,
 common,platform/system/memory/mmd,system/memory/mmd,system/memory/mmd,system/memory,,18,13,13,
 common,platform/system/netd,system/netd,system/netd,system/netd,,51,17,17,
 common,platform/system/nvram,system/nvram,system/nvram,system/nvram,,0,0,0,
@@ -1012,7 +1012,7 @@ common,platform/system/see/authmgr,system/see/authmgr,system/see/authmgr,system/
 common,platform/system/sepolicy,system/sepolicy,system/sepolicy,system/sepolicy,,667,98,92,
 common,platform/system/server_configurable_flags,system/server_configurable_flags,system/server_configurable_flags,system/server_configurable_flags,,24,7,7,
 common,platform/system/software_defined_vehicle/automotive_services,system/software_defined_vehicle/automotive_services,system/software_defined_vehicle/automotive_services,system/software_defined_vehicle,,31,128,128,
-common,platform/system/software_defined_vehicle/common,system/software_defined_vehicle/common,system/software_defined_vehicle/common,system/software_defined_vehicle,,,,,HTTP 429
+common,platform/system/software_defined_vehicle/common,system/software_defined_vehicle/common,system/software_defined_vehicle/common,system/software_defined_vehicle,,28,22,22,
 common,platform/system/software_defined_vehicle/health_monitor,system/software_defined_vehicle/health_monitor,system/software_defined_vehicle/health_monitor,system/software_defined_vehicle,,39,27,27,
 common,platform/system/software_defined_vehicle/lifecycle_management,system/software_defined_vehicle/lifecycle_management,system/software_defined_vehicle/lifecycle_management,system/software_defined_vehicle,,30,16,16,
 common,platform/system/software_defined_vehicle/middleware,system/software_defined_vehicle/middleware,system/software_defined_vehicle/middleware,system/software_defined_vehicle,,235,68,63,
@@ -1020,9 +1020,9 @@ common,platform/system/software_defined_vehicle/orchestration,system/software_de
 common,platform/system/software_defined_vehicle/platform,system/software_defined_vehicle/platform,system/software_defined_vehicle/platform,system/software_defined_vehicle,,61,172,171,
 common,platform/system/software_defined_vehicle/samples,system/software_defined_vehicle/samples,system/software_defined_vehicle/samples,system/software_defined_vehicle,,369,69,65,
 common,platform/system/software_defined_vehicle/sdv_gateway,system/software_defined_vehicle/sdv_gateway,system/software_defined_vehicle/sdv_gateway,system/software_defined_vehicle,,87,34,33,
-common,platform/system/software_defined_vehicle/service_bundles_registry,system/software_defined_vehicle/service_bundles_registry,system/software_defined_vehicle/service_bundles_registry,system/software_defined_vehicle,,,,,HTTP 429
-common,platform/system/software_defined_vehicle/some_ip,system/software_defined_vehicle/some_ip,system/software_defined_vehicle/some_ip,system/software_defined_vehicle,,,,,HTTP 429
-common,platform/system/software_defined_vehicle/telemetry,system/software_defined_vehicle/telemetry,system/software_defined_vehicle/telemetry,system/software_defined_vehicle,,,,,HTTP 429
+common,platform/system/software_defined_vehicle/service_bundles_registry,system/software_defined_vehicle/service_bundles_registry,system/software_defined_vehicle/service_bundles_registry,system/software_defined_vehicle,,14,14,14,
+common,platform/system/software_defined_vehicle/some_ip,system/software_defined_vehicle/some_ip,system/software_defined_vehicle/some_ip,system/software_defined_vehicle,,53,9,9,
+common,platform/system/software_defined_vehicle/telemetry,system/software_defined_vehicle/telemetry,system/software_defined_vehicle/telemetry,system/software_defined_vehicle,,220,206,206,
 common,platform/system/software_defined_vehicle/tools,system/software_defined_vehicle/tools,system/software_defined_vehicle/tools,system/software_defined_vehicle,,20,15,15,
 common,platform/system/software_defined_vehicle/update_manager,system/software_defined_vehicle/update_manager,system/software_defined_vehicle/update_manager,system/software_defined_vehicle,,41,13,13,
 common,platform/system/software_defined_vehicle/vpm,system/software_defined_vehicle/vpm,system/software_defined_vehicle/vpm,system/software_defined_vehicle,,21,13,13,
@@ -1033,7 +1033,7 @@ common,platform/system/timezone,system/timezone,system/timezone,system/timezone,
 common,platform/system/tools/aidl,system/tools/aidl,system/tools/aidl,system/tools,,94,43,43,
 common,platform/system/tools/hidl,system/tools/hidl,system/tools/hidl,system/tools,,27,8,8,
 common,platform/system/tools/mkbootimg,system/tools/mkbootimg,system/tools/mkbootimg,system/tools,,1,4,4,
-common,platform/system/tools/sysprop,system/tools/sysprop,system/tools/sysprop,system/tools,,,,,HTTP 429
+common,platform/system/tools/sysprop,system/tools/sysprop,system/tools/sysprop,system/tools,,24,4,4,
 common,platform/system/tools/xsdc,system/tools/xsdc,system/tools/xsdc,system/tools,,6,4,4,
 common,platform/system/unwinding,system/unwinding,system/unwinding,system/unwinding,,61,7,7,
 common,platform/system/update_engine,system/update_engine,system/update_engine,system/update_engine,,89,33,33,
@@ -1042,7 +1042,7 @@ common,platform/system/usb_info_tools,system/usb_info_tools,system/usb_info_tool
 common,platform/system/vold,system/vold,system/vold,system/vold,,34,18,18,
 common,platform/system/weaver,system/weaver,system/weaver,system/weaver,,8,4,4,
 common,platform/system/zygote,system/zygote,system/zygote,system/zygote,,69,36,34,
-common,platform/test/app_compat/csuite,test/app_compat/csuite,test/app_compat/csuite,test,,,,,HTTP 429
+common,platform/test/app_compat/csuite,test/app_compat/csuite,test/app_compat/csuite,test,,20,4,4,
 common,platform/test/catbox,test/catbox,test/catbox,test,,30,8,8,
 common,platform/test/cts-root,test/cts-root,test/cts-root,test,,30,18,18,
 common,platform/test/dittosuite,test/dittosuite,test/dittosuite,test,,1,3,3,
@@ -1050,9 +1050,9 @@ common,platform/test/mlts/benchmark,test/mlts/benchmark,test/mlts/benchmark,test
 common,platform/test/mlts/models,test/mlts/models,test/mlts/models,test,,0,0,0,
 common,platform/test/robolectric-extensions,test/robolectric-extensions,test/robolectric-extensions,test,,3,2,2,
 common,platform/test/suite_harness,test/suite_harness,test/suite_harness,test,,33,10,10,
-common,platform/test/vts,test/vts,test/vts,test,,,,,HTTP 429
+common,platform/test/vts,test/vts,test/vts,test,,77,28,27,
 common,platform/test/vts-testcase/hal,test/vts-testcase/hal,test/vts-testcase/hal,test,,16,25,24,
-common,platform/test/vts-testcase/kernel,test/vts-testcase/kernel,test/vts-testcase/kernel,test,,,,,HTTP 429
+common,platform/test/vts-testcase/kernel,test/vts-testcase/kernel,test/vts-testcase/kernel,test,,93,33,30,
 common,platform/test/vts-testcase/nbu,test/vts-testcase/nbu,test/vts-testcase/nbu,test,,0,0,0,
 common,platform/test/vts-testcase/performance,test/vts-testcase/performance,test/vts-testcase/performance,test,,0,0,0,
 common,platform/test/vts-testcase/security,test/vts-testcase/security,test/vts-testcase/security,test,,20,13,12,
@@ -1060,7 +1060,7 @@ common,platform/test/vts-testcase/vndk,test/vts-testcase/vndk,test/vts-testcase/
 common,,toolchain/pgo-profiles,toolchain/pgo-profiles,toolchain,,,,,
 common,platform/tools/aadevtools,tools/aadevtools,tools/aadevtools,tools,,0,0,0,
 common,platform/tools/acloud,tools/acloud,tools/acloud,tools,,22,7,7,
-common,platform/tools/apifinder,tools/apifinder,tools/apifinder,tools,,,,,HTTP 429
+common,platform/tools/apifinder,tools/apifinder,tools/apifinder,tools,,0,0,0,
 common,platform/tools/apksig,tools/apksig,tools/apksig,tools,,11,10,10,
 common,platform/tools/apkzlib,tools/apkzlib,tools/apkzlib,tools,,0,0,0,
 common,platform/tools/asuite,tools/asuite,tools/asuite,tools,,329,62,62,
@@ -1069,15 +1069,15 @@ common,platform/tools/content_addressed_storage/prebuilts,tools/content_addresse
 common,platform/tools/currysrc,tools/currysrc,tools/currysrc,tools,,2,0,0,
 common,platform/tools/deviceinfra/prebuilts,tools/deviceinfra/prebuilts,tools/deviceinfra/prebuilts,tools,,29,21,20,
 common,platform/tools/dexter,tools/dexter,tools/dexter,tools,,2,0,0,
-common,platform/tools/doc_generation,tools/doc_generation,tools/doc_generation,tools,,,,,HTTP 429
+common,platform/tools/doc_generation,tools/doc_generation,tools/doc_generation,tools,,0,0,0,
 common,platform/tools/external/fat32lib,tools/external/fat32lib,tools/external/fat32lib,tools,,0,0,0,
-common,platform/tools/external_updater,tools/external_updater,tools/external_updater,tools,,,,,HTTP 429
+common,platform/tools/external_updater,tools/external_updater,tools/external_updater,tools,,3,4,4,
 common,platform/tools/lint_checks,tools/lint_checks,tools/lint_checks,tools,,24,6,6,
 common,platform/tools/loganalysis,tools/loganalysis,tools/loganalysis,tools,,1,1,1,
 common,platform/tools/mainline,tools/mainline,tools/mainline,tools,,1,2,2,
-common,platform/tools/metalava,tools/metalava,tools/metalava,tools,,,,,HTTP 429
+common,platform/tools/metalava,tools/metalava,tools/metalava,tools,,874,44,44,
 common,platform/tools/ndkports,tools/ndkports,tools/ndkports,tools,,0,0,0,
-common,platform/tools/netsim,tools/netsim,tools/netsim,tools,,,,,HTTP 429
+common,platform/tools/netsim,tools/netsim,tools/netsim,tools,,640,80,80,
 common,tools/platform-compat,tools/platform-compat,tools/platform-compat,tools,,4,6,6,
 common,platform/tools/repohooks,tools/repohooks,tools/repohooks,tools,,27,7,7,
 common,platform/tools/rootcanal,tools/rootcanal,tools/rootcanal,tools,,73,29,29,
@@ -1085,12 +1085,12 @@ common,platform/tools/rr_prebuilt,tools/rr_prebuilt,tools/rr_prebuilt,tools,,0,0
 common,platform/tools/security,tools/security,tools/security,tools,,35,21,21,
 common,platform/tools/strictdeps,tools/strictdeps,tools/strictdeps,tools,,9,3,3,
 common,platform/tools/test/connectivity,tools/test/connectivity,tools/test/connectivity,tools,,4,7,7,
-common,platform/tools/test/desktop/mobly,tools/test/desktop/mobly,tools/test/desktop/mobly,tools,,,,,HTTP 429
+common,platform/tools/test/desktop/mobly,tools/test/desktop/mobly,tools/test/desktop/mobly,tools,,374,72,72,
 common,platform/tools/test/mobly_extensions,tools/test/mobly_extensions,tools/test/mobly_extensions,tools,,1,4,4,
 common,platform/tools/test/mobly_snippets,tools/test/mobly_snippets,tools/test/mobly_snippets,tools,,0,0,0,
 common,platform/tools/test/openhst,tools/test/openhst,tools/test/openhst,tools,,0,0,0,
 common,platform/tools/tradefederation/contrib,tools/tradefederation/contrib,tools/tradefederation/contrib,tools,,11,10,10,
-common,platform/tools/tradefederation,tools/tradefederation/core,tools/tradefederation/core,tools,,,,,HTTP 429
+common,platform/tools/tradefederation,tools/tradefederation/core,tools/tradefederation/core,tools,,498,76,76,
 common,platform/tools/tradefederation/prebuilts,tools/tradefederation/prebuilts,tools/tradefederation/prebuilts,tools,,425,37,37,
 common,platform/tools/treble,tools/treble,tools/treble,tools,,6,3,3,
 common,platform/tools/trebuchet,tools/trebuchet,tools/trebuchet,tools,,2,0,0,
@@ -1099,7 +1099,7 @@ common,trusty/device/arm/vexpress-a15,trusty/device/arm/vexpress-a15,trusty/devi
 common,trusty/device/common,trusty/device/common,trusty/device/common,trusty,,2,0,0,
 common,trusty/device/desktop,trusty/device/desktop,trusty/device/desktop,trusty,,11,13,13,
 common,trusty/device/nxp/imx7d,trusty/device/nxp/imx7d,trusty/device/nxp/imx7d,trusty,,0,0,0,
-common,trusty/device/x86/generic-x86_64,trusty/device/x86/generic-x86_64,trusty/device/x86/generic-x86_64,trusty,,,,,HTTP 429
+common,trusty/device/x86/generic-x86_64,trusty/device/x86/generic-x86_64,trusty/device/x86/generic-x86_64,trusty,,5,1,1,
 common,trusty/lk/nxp,trusty/hardware/nxp,trusty/hardware/nxp,trusty,,0,0,0,
 common,trusty/host/common,trusty/host/common,trusty/host/common,trusty,,2,1,1,
 common,trusty/lk/trusty,trusty/kernel,trusty/kernel,trusty,,45,21,21,

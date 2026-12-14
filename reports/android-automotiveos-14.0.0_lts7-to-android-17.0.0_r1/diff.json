@@ -1,0 +1,7275 @@
+{
+ "old": {
+  "label": "android-automotiveos-14.0.0_lts7",
+  "default_revision": "refs/tags/android-automotiveos-14.0.0_lts7",
+  "project_count": 1237
+ },
+ "new": {
+  "label": "android-17.0.0_r1",
+  "default_revision": "refs/tags/android-17.0.0_r1",
+  "project_count": 1087
+ },
+ "summary": {
+  "added": 280,
+  "removed": 430,
+  "moved": 0,
+  "replaced": 0,
+  "attribute_changes": 105,
+  "common": 807
+ },
+ "added": [
+  {
+   "name": "platform/bootable/deprecated-ota",
+   "path": "bootable/deprecated-ota",
+   "groups": [
+    "pdk-arsp-ag-sot",
+    "pdk-arsp-common",
+    "pdk-cw"
+   ]
+  },
+  {
+   "name": "platform/build/release",
+   "path": "build/release",
+   "groups": [
+    "pdk",
+    "sysui-studio",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "device/google/common/etm",
+   "path": "device/google/common/etm",
+   "groups": [
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/cuttlefish_vmm",
+   "path": "device/google/cuttlefish_vmm",
+   "groups": [
+    "device",
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/google/sdv",
+   "path": "device/google/sdv",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "device/google/sdv_display_safety",
+   "path": "device/google/sdv_display_safety",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/external/Little-CMS",
+   "path": "external/Little-CMS",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/OpenCL-CLHPP",
+   "path": "external/OpenCL-CLHPP",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/OpenCL-Headers",
+   "path": "external/OpenCL-Headers",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/OpenCL-ICD-Loader",
+   "path": "external/OpenCL-ICD-Loader",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/SPIRV-Headers",
+   "path": "external/SPIRV-Headers",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/SPIRV-Tools",
+   "path": "external/SPIRV-Tools",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/XMP-Toolkit-SDK",
+   "path": "external/XMP-Toolkit-SDK",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/accessibility-test-framework",
+   "path": "external/accessibility-test-framework",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/accompanist",
+   "path": "external/accompanist",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/acpica",
+   "path": "external/acpica",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/android-browser-helper",
+   "path": "external/android-browser-helper",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/android_onboarding",
+   "path": "external/android_onboarding",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/external/animal-sniffer",
+   "path": "external/animal-sniffer",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/anonymous-counting-tokens",
+   "path": "external/anonymous-counting-tokens",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/automotive-design-compose-protos",
+   "path": "external/automotive-design-compose-protos",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/aws-crt-java",
+   "path": "external/aws-crt-java",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/aws-eventstream-java",
+   "path": "external/aws-eventstream-java",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/aws-sdk-java-v2",
+   "path": "external/aws-sdk-java-v2",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/bazelbuild-remote-apis",
+   "path": "external/bazelbuild-remote-apis",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/cairo",
+   "path": "external/cairo",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/chromium-crossbench",
+   "path": "external/chromium-crossbench",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/chromium-web-tests",
+   "path": "external/chromium-web-tests",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/chromiumos-config",
+   "path": "external/chromiumos-config",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/clpeak",
+   "path": "external/clpeak",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/clspv",
+   "path": "external/clspv",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/clvk",
+   "path": "external/clvk",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/coreboot",
+   "path": "external/coreboot",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/emboss",
+   "path": "external/emboss",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/epson-inkjet-printer-escpr",
+   "path": "external/epson-inkjet-printer-escpr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/failsafe",
+   "path": "external/failsafe",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/federated-compute",
+   "path": "external/federated-compute",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/fhir/spec/r4",
+   "path": "external/fhir/spec/r4",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/fio",
+   "path": "external/fio",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/flashrom",
+   "path": "external/flashrom",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/gmmlib",
+   "path": "external/gmmlib",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/google-auth-library-java",
+   "path": "external/google-auth-library-java",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/google-cloud-java",
+   "path": "external/google-cloud-java",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/google-highway",
+   "path": "external/google-highway",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/googleapis",
+   "path": "external/googleapis",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/gsc-utils",
+   "path": "external/gsc-utils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/gturri-aXMLRPC",
+   "path": "external/gturri-aXMLRPC",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/gturri-jISO8601",
+   "path": "external/gturri-jISO8601",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/hafnium",
+   "path": "external/hafnium",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/hplip",
+   "path": "external/hplip",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/iamf_tools",
+   "path": "external/iamf_tools",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/intel-pmt-metadata",
+   "path": "external/intel-pmt-metadata",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jakarta.inject",
+   "path": "external/jakarta.inject",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/java-diff-utils",
+   "path": "external/java-diff-utils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jctools",
+   "path": "external/jctools",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jetpack-camera-app",
+   "path": "external/jetpack-camera-app",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jipp",
+   "path": "external/jipp",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jmustache",
+   "path": "external/jmustache",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/json-schema-validator",
+   "path": "external/json-schema-validator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jsoup",
+   "path": "external/jsoup",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jspecify",
+   "path": "external/jspecify",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jxmpp",
+   "path": "external/jxmpp",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/keyattestation",
+   "path": "external/keyattestation",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/kotlin-compose-compiler",
+   "path": "external/kotlin-compose-compiler",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/kotlin.metadata",
+   "path": "external/kotlin.metadata",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/kotlinx.serialization",
+   "path": "external/kotlinx.serialization",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/leakcanary2",
+   "path": "external/leakcanary2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/disarm",
+   "path": "external/lfi/disarm",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/fadec",
+   "path": "external/lfi/fadec",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/lfi-bind",
+   "path": "external/lfi/lfi-bind",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/lfi-runtime",
+   "path": "external/lfi/lfi-runtime",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/lfi-verifier",
+   "path": "external/lfi/lfi-verifier",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/rlbox",
+   "path": "external/lfi/rlbox",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lfi/rlbox-lfi",
+   "path": "external/lfi/rlbox-lfi",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libburnia/libburn",
+   "path": "external/libburnia/libburn",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libburnia/libisoburn",
+   "path": "external/libburnia/libisoburn",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libburnia/libisofs",
+   "path": "external/libburnia/libisofs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libcamera",
+   "path": "external/libcamera",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libcupsfilters",
+   "path": "external/libcupsfilters",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libdav1d",
+   "path": "external/libdav1d",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libdisplay-info",
+   "path": "external/libdisplay-info",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libjxl",
+   "path": "external/libjxl",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/liblc3",
+   "path": "external/liblc3",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libmnl",
+   "path": "external/libmnl",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libopenapv",
+   "path": "external/libopenapv",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libpciaccess",
+   "path": "external/libpciaccess",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libppd",
+   "path": "external/libppd",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libudev-zero",
+   "path": "external/libudev-zero",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libultrahdr",
+   "path": "external/libultrahdr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libva",
+   "path": "external/libva",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libva-utils",
+   "path": "external/libva-utils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libyaml",
+   "path": "external/libyaml",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/linux-firmware",
+   "path": "external/linux-firmware",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/llvm-libc",
+   "path": "external/llvm-libc",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/minidns",
+   "path": "external/minidns",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/ml_dtypes",
+   "path": "external/ml_dtypes",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/moshi",
+   "path": "external/moshi",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/mpdecimal",
+   "path": "external/mpdecimal",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/opencl/llvm-project",
+   "path": "external/opencl/llvm-project",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/openxr-sdk",
+   "path": "external/openxr-sdk",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/opus-experimental",
+   "path": "external/opus-experimental",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/pciutils",
+   "path": "external/pciutils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/pcollections",
+   "path": "external/pcollections",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/perfmark",
+   "path": "external/perfmark",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/pixman",
+   "path": "external/pixman",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/pogreb",
+   "path": "external/pogreb",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/private-join-and-compute",
+   "path": "external/private-join-and-compute",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/cpplint",
+   "path": "external/python/cpplint",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/fdt",
+   "path": "external/python/fdt",
+   "groups": [
+    "pdk",
+    "vts"
+   ]
+  },
+  {
+   "name": "platform/external/python/mako",
+   "path": "external/python/mako",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/pexpect",
+   "path": "external/python/pexpect",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/ptyprocess",
+   "path": "external/python/ptyprocess",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/snippet-uiautomator",
+   "path": "external/python/snippet-uiautomator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/typing_extensions",
+   "path": "external/python/typing_extensions",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/watchdog",
+   "path": "external/python/watchdog",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/qdl",
+   "path": "external/qdl",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/qpdf",
+   "path": "external/qpdf",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/regex-re2",
+   "path": "external/regex-re2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/roboto-mono",
+   "path": "external/roboto-mono",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/android-crates-io",
+   "path": "external/rust/android-crates-io",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/autocxx",
+   "path": "external/rust/autocxx",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crabbyavif",
+   "path": "external/rust/crabbyavif",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/v4l2r",
+   "path": "external/rust/crates/v4l2r",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/vhost-device-vsock",
+   "path": "external/rust/crates/vhost-device-vsock",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/cros-libva",
+   "path": "external/rust/cros-libva",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/ninja-to-soong",
+   "path": "external/rust/ninja-to-soong",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/rutabaga_gfx",
+   "path": "external/rust/rutabaga_gfx",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/sandboxed-api",
+   "path": "external/sandboxed-api",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/sdk-platform-java",
+   "path": "external/sdk-platform-java",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/sdv/vsomeip",
+   "path": "external/sdv/vsomeip",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/smack",
+   "path": "external/smack",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/stg",
+   "path": "external/stg",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/threetenbp",
+   "path": "external/threetenbp",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/external/tink",
+   "path": "external/tink",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/tink-java",
+   "path": "external/tink-java",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "trusty/external/trusted-firmware-a",
+   "path": "external/trusty/arm-trusted-firmware",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/external/trusty",
+   "path": "external/trusty/bootloader",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/external/headers",
+   "path": "external/trusty/headers",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/lk/common",
+   "path": "external/trusty/lk",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/external/musl",
+   "path": "external/trusty/musl",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "platform/external/ublksrv",
+   "path": "external/ublksrv",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/usb-ids",
+   "path": "external/usb-ids",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/v4l-utils",
+   "path": "external/v4l-utils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/virtio-media",
+   "path": "external/virtio-media",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/vkoverhead",
+   "path": "external/vkoverhead",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/wireless-regdb",
+   "path": "external/wireless-regdb",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/hardware/nxp/keymint",
+   "path": "hardware/nxp/keymint",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/hardware/nxp/nxp_mcu_loader",
+   "path": "hardware/nxp/nxp_mcu_loader",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/hardware/nxp/weaver",
+   "path": "hardware/nxp/weaver",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/hardware/sdv/interfaces",
+   "path": "hardware/sdv/interfaces",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/hardware/telink/atv/refDesignRcu",
+   "path": "hardware/telink/atv/refDesignRcu",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/6.12/arm64",
+   "path": "kernel/prebuilts/6.12/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/6.12/x86-64",
+   "path": "kernel/prebuilts/6.12/x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/6.18/arm64",
+   "path": "kernel/prebuilts/6.18/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/6.18/x86-64",
+   "path": "kernel/prebuilts/6.18/x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/6.6/arm64",
+   "path": "kernel/prebuilts/6.6/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/6.6/x86-64",
+   "path": "kernel/prebuilts/6.6/x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/trusty/6.12/arm64",
+   "path": "kernel/prebuilts/common-modules/trusty/6.12/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/trusty/6.6/arm64",
+   "path": "kernel/prebuilts/common-modules/trusty/6.6/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/6.12/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/6.12/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/6.12/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/6.12/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/6.18/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/6.18/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/6.18/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/6.18/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/6.6/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/6.6/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/6.6/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/6.6/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/AvatarPicker",
+   "path": "packages/apps/AvatarPicker",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Car/DriverUIPrebuilt",
+   "path": "packages/apps/Car/DriverUIPrebuilt",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Car/References",
+   "path": "packages/apps/Car/References",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Car/RotaryImePrebuilt",
+   "path": "packages/apps/Car/RotaryImePrebuilt",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Car/TemplatesPrebuilt",
+   "path": "packages/apps/Car/TemplatesPrebuilt",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/ContactsPicker",
+   "path": "packages/apps/ContactsPicker",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/DeviceDiagnostics",
+   "path": "packages/apps/DeviceDiagnostics",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/EyeDropper",
+   "path": "packages/apps/EyeDropper",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Login",
+   "path": "packages/apps/Login",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Multiuser",
+   "path": "packages/apps/Multiuser",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/PersonalContext",
+   "path": "packages/apps/PersonalContext",
+   "groups": [
+    "pdk-fs",
+    "sysui-studio"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/PrivateSpace",
+   "path": "packages/apps/PrivateSpace",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/TvFeedbackConsent",
+   "path": "packages/apps/TvFeedbackConsent",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/VirtualGamepad",
+   "path": "packages/apps/VirtualGamepad",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/CrashRecovery",
+   "path": "packages/modules/CrashRecovery",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/GenericBootstrappingArchitecture",
+   "path": "packages/modules/GenericBootstrappingArchitecture",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/ImsStack",
+   "path": "packages/modules/ImsStack",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/Nfc",
+   "path": "packages/modules/Nfc",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/NpuManager",
+   "path": "packages/modules/NpuManager",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/Profiling",
+   "path": "packages/modules/Profiling",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/Telecom",
+   "path": "packages/modules/Telecom",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/UprobeStats",
+   "path": "packages/modules/UprobeStats",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/WebApp",
+   "path": "packages/modules/WebApp",
+   "groups": [
+    "pdk-cw-tvc",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/WebViewBootstrap",
+   "path": "packages/modules/WebViewBootstrap",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/desktop/Serviceability",
+   "path": "packages/modules/desktop/Serviceability",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/providers/ContactsKeysProvider",
+   "path": "packages/providers/ContactsKeysProvider",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/services/CrossDeviceSync",
+   "path": "packages/services/CrossDeviceSync",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/services/DroidfoodAttestationFixer",
+   "path": "packages/services/DroidfoodAttestationFixer",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/services/QualifiedNetworksService",
+   "path": "packages/services/QualifiedNetworksService",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/services/display_safety",
+   "path": "packages/services/display_safety",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/cipd",
+   "path": "prebuilts/cipd",
+   "groups": [
+    "pdk",
+    "sysui-studio"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/cmake/linux-x86",
+   "path": "prebuilts/cmake/linux-x86",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/jdk/jdk21",
+   "path": "prebuilts/jdk/jdk21",
+   "groups": [
+    "pdk",
+    "sysui-studio"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/jdk/jdk25",
+   "path": "prebuilts/jdk/jdk25",
+   "groups": [
+    "pdk",
+    "sysui-studio"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/CrashRecovery",
+   "path": "prebuilts/module_sdk/CrashRecovery",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/Nfc",
+   "path": "prebuilts/module_sdk/Nfc",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/NpuManager",
+   "path": "prebuilts/module_sdk/NpuManager",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/Profiling",
+   "path": "prebuilts/module_sdk/Profiling",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/Telephony",
+   "path": "prebuilts/module_sdk/Telephony",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/UprobeStats",
+   "path": "prebuilts/module_sdk/UprobeStats",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/WebApp",
+   "path": "prebuilts/module_sdk/WebApp",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/module_sdk/WebViewBootstrap",
+   "path": "prebuilts/module_sdk/WebViewBootstrap",
+   "groups": []
+  },
+  {
+   "name": "platform/prebuilts/rust-toolchain/darwin",
+   "path": "prebuilts/rust-toolchain/darwin",
+   "groups": [
+    "darwin",
+    "notdefault",
+    "pdk",
+    "platform-darwin"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/rust-toolchain/linux-musl-x86",
+   "path": "prebuilts/rust-toolchain/linux-musl-x86",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/rust-toolchain/linux-x86",
+   "path": "prebuilts/rust-toolchain/linux-x86",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/siso",
+   "path": "prebuilts/siso",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/vndk/v34",
+   "path": "prebuilts/vndk/v34",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/acpi/bert_collector",
+   "path": "system/acpi/bert_collector",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/authgraph",
+   "path": "system/authgraph",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/fs/casefolding_remover",
+   "path": "system/fs/casefolding_remover",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/fs/fs_mgr",
+   "path": "system/fs/fs_mgr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/lfi",
+   "path": "system/lfi",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/libskuconfig",
+   "path": "system/libskuconfig",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/libueventd-rs",
+   "path": "system/libueventd-rs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/liburingutils",
+   "path": "system/liburingutils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/memory/amemdiff",
+   "path": "system/memory/amemdiff",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/memory/guardian",
+   "path": "system/memory/guardian",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/memory/libwrapfd",
+   "path": "system/memory/libwrapfd",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/memory/mmd",
+   "path": "system/memory/mmd",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/secretkeeper",
+   "path": "system/secretkeeper",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/secure_element",
+   "path": "system/secure_element",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/see/authmgr",
+   "path": "system/see/authmgr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/automotive_services",
+   "path": "system/software_defined_vehicle/automotive_services",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/common",
+   "path": "system/software_defined_vehicle/common",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/health_monitor",
+   "path": "system/software_defined_vehicle/health_monitor",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/lifecycle_management",
+   "path": "system/software_defined_vehicle/lifecycle_management",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/middleware",
+   "path": "system/software_defined_vehicle/middleware",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/orchestration",
+   "path": "system/software_defined_vehicle/orchestration",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/platform",
+   "path": "system/software_defined_vehicle/platform",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/samples",
+   "path": "system/software_defined_vehicle/samples",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/sdv_gateway",
+   "path": "system/software_defined_vehicle/sdv_gateway",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/service_bundles_registry",
+   "path": "system/software_defined_vehicle/service_bundles_registry",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/some_ip",
+   "path": "system/software_defined_vehicle/some_ip",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/telemetry",
+   "path": "system/software_defined_vehicle/telemetry",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/tools",
+   "path": "system/software_defined_vehicle/tools",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/update_manager",
+   "path": "system/software_defined_vehicle/update_manager",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/vpm",
+   "path": "system/software_defined_vehicle/vpm",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/software_defined_vehicle/vsidl",
+   "path": "system/software_defined_vehicle/vsidl",
+   "groups": [
+    "pdk",
+    "swcar"
+   ]
+  },
+  {
+   "name": "platform/system/usb",
+   "path": "system/usb",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/usb_info_tools",
+   "path": "system/usb_info_tools",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/weaver",
+   "path": "system/weaver",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/zygote",
+   "path": "system/zygote",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/test/suite_harness",
+   "path": "test/suite_harness",
+   "groups": [
+    "cts",
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/tools/content_addressed_storage/prebuilts",
+   "path": "tools/content_addressed_storage/prebuilts",
+   "groups": [
+    "pdk",
+    "tools"
+   ]
+  },
+  {
+   "name": "platform/tools/deviceinfra/prebuilts",
+   "path": "tools/deviceinfra/prebuilts",
+   "groups": [
+    "pdk",
+    "tools"
+   ]
+  },
+  {
+   "name": "platform/tools/lint_checks",
+   "path": "tools/lint_checks",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/tools/mainline",
+   "path": "tools/mainline",
+   "groups": [
+    "tools"
+   ]
+  },
+  {
+   "name": "platform/tools/rootcanal",
+   "path": "tools/rootcanal",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/tools/rr_prebuilt",
+   "path": "tools/rr_prebuilt",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/tools/strictdeps",
+   "path": "tools/strictdeps",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/tools/test/desktop/mobly",
+   "path": "tools/test/desktop/mobly",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/tools/tradefederation/contrib",
+   "path": "tools/tradefederation/contrib",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "platform/tools/tradefederation",
+   "path": "tools/tradefederation/core",
+   "groups": [
+    "pdk",
+    "tradefed"
+   ]
+  },
+  {
+   "name": "trusty/device/arm/generic-arm64",
+   "path": "trusty/device/arm/generic-arm64",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/device/arm/vexpress-a15",
+   "path": "trusty/device/arm/vexpress-a15",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/device/common",
+   "path": "trusty/device/common",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/device/desktop",
+   "path": "trusty/device/desktop",
+   "groups": [
+    "android-desktop",
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/device/nxp/imx7d",
+   "path": "trusty/device/nxp/imx7d",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/device/x86/generic-x86_64",
+   "path": "trusty/device/x86/generic-x86_64",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/lk/nxp",
+   "path": "trusty/hardware/nxp",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/host/common",
+   "path": "trusty/host/common",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/lk/trusty",
+   "path": "trusty/kernel",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/authmgr",
+   "path": "trusty/user/app/authmgr",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/avb",
+   "path": "trusty/user/app/avb",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/cast-auth",
+   "path": "trusty/user/app/cast-auth",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/confirmationui",
+   "path": "trusty/user/app/confirmationui",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/gatekeeper",
+   "path": "trusty/user/app/gatekeeper",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/keymaster",
+   "path": "trusty/user/app/keymaster",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/keymint",
+   "path": "trusty/user/app/keymint",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/sample",
+   "path": "trusty/user/app/sample",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/secretkeeper",
+   "path": "trusty/user/app/secretkeeper",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/app/storage",
+   "path": "trusty/user/app/storage",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/lib",
+   "path": "trusty/user/base",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/user/desktop",
+   "path": "trusty/user/desktop",
+   "groups": [
+    "android-desktop",
+    "pdk",
+    "trusty"
+   ]
+  },
+  {
+   "name": "trusty/vendor/google/aosp",
+   "path": "trusty/vendor/google/aosp",
+   "groups": [
+    "pdk",
+    "trusty"
+   ]
+  }
+ ],
+ "removed": [
+  {
+   "name": "platform/build/bazel",
+   "path": "build/bazel",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/build/bazel_common_rules",
+   "path": "build/bazel_common_rules",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/build/orchestrator",
+   "path": "build/orchestrator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/developers/demos",
+   "path": "developers/demos",
+   "groups": [
+    "developers"
+   ]
+  },
+  {
+   "name": "device/generic/goldfish-opengl",
+   "path": "device/generic/goldfish-opengl",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/mini-emulator-arm64",
+   "path": "device/generic/mini-emulator-arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/mini-emulator-armv7-a-neon",
+   "path": "device/generic/mini-emulator-armv7-a-neon",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/mini-emulator-x86",
+   "path": "device/generic/mini-emulator-x86",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/mini-emulator-x86_64",
+   "path": "device/generic/mini-emulator-x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/opengl-transport",
+   "path": "device/generic/opengl-transport",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/qemu",
+   "path": "device/generic/qemu",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/uml",
+   "path": "device/generic/uml",
+   "groups": [
+    "device",
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/generic/vulkan-cereal",
+   "path": "device/generic/vulkan-cereal",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/google/barbet",
+   "path": "device/google/barbet",
+   "groups": [
+    "barbet",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/barbet-sepolicy",
+   "path": "device/google/barbet-sepolicy",
+   "groups": [
+    "barbet",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/bluejay",
+   "path": "device/google/bluejay",
+   "groups": [
+    "bluejay",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/bluejay-kernel",
+   "path": "device/google/bluejay-kernel",
+   "groups": [
+    "bluejay",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/bluejay-sepolicy",
+   "path": "device/google/bluejay-sepolicy",
+   "groups": [
+    "bluejay",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/bramble",
+   "path": "device/google/bramble",
+   "groups": [
+    "bramble",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/bramble-sepolicy",
+   "path": "device/google/bramble-sepolicy",
+   "groups": [
+    "bramble",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/coral",
+   "path": "device/google/coral",
+   "groups": [
+    "coral",
+    "device",
+    "generic_fs"
+   ]
+  },
+  {
+   "name": "device/google/coral-kernel",
+   "path": "device/google/coral-kernel",
+   "groups": [
+    "coral",
+    "device",
+    "generic_fs"
+   ]
+  },
+  {
+   "name": "device/google/coral-sepolicy",
+   "path": "device/google/coral-sepolicy",
+   "groups": [
+    "coral",
+    "device",
+    "generic_fs"
+   ]
+  },
+  {
+   "name": "device/google/felix",
+   "path": "device/google/felix",
+   "groups": [
+    "device",
+    "felix"
+   ]
+  },
+  {
+   "name": "device/google/felix-kernel",
+   "path": "device/google/felix-kernel",
+   "groups": [
+    "device",
+    "felix"
+   ]
+  },
+  {
+   "name": "device/google/felix-sepolicy",
+   "path": "device/google/felix-sepolicy",
+   "groups": [
+    "device",
+    "felix"
+   ]
+  },
+  {
+   "name": "device/google/gs-common",
+   "path": "device/google/gs-common",
+   "groups": [
+    "bluejay",
+    "cloudripper",
+    "device",
+    "pdk-gs-arm",
+    "slider"
+   ]
+  },
+  {
+   "name": "device/google/gs101",
+   "path": "device/google/gs101",
+   "groups": [
+    "bluejay",
+    "device",
+    "pdk-gs-arm",
+    "slider"
+   ]
+  },
+  {
+   "name": "device/google/gs101-sepolicy",
+   "path": "device/google/gs101-sepolicy",
+   "groups": [
+    "bluejay",
+    "device",
+    "pdk-gs-arm",
+    "slider"
+   ]
+  },
+  {
+   "name": "device/google/gs201",
+   "path": "device/google/gs201",
+   "groups": [
+    "cloudripper",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/gs201-sepolicy",
+   "path": "device/google/gs201-sepolicy",
+   "groups": [
+    "cloudripper",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/lynx",
+   "path": "device/google/lynx",
+   "groups": [
+    "device",
+    "lynx"
+   ]
+  },
+  {
+   "name": "device/google/lynx-kernel",
+   "path": "device/google/lynx-kernel",
+   "groups": [
+    "device",
+    "lynx"
+   ]
+  },
+  {
+   "name": "device/google/lynx-sepolicy",
+   "path": "device/google/lynx-sepolicy",
+   "groups": [
+    "device",
+    "lynx"
+   ]
+  },
+  {
+   "name": "device/google/pantah",
+   "path": "device/google/pantah",
+   "groups": [
+    "cloudripper",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/pantah-kernel",
+   "path": "device/google/pantah-kernel",
+   "groups": [
+    "cloudripper",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/pantah-sepolicy",
+   "path": "device/google/pantah-sepolicy",
+   "groups": [
+    "cloudripper",
+    "device"
+   ]
+  },
+  {
+   "name": "device/google/raviole",
+   "path": "device/google/raviole",
+   "groups": [
+    "device",
+    "pdk-gs-arm",
+    "slider"
+   ]
+  },
+  {
+   "name": "device/google/raviole-kernel",
+   "path": "device/google/raviole-kernel",
+   "groups": [
+    "device",
+    "pdk-gs-arm",
+    "slider"
+   ]
+  },
+  {
+   "name": "device/google/redbull",
+   "path": "device/google/redbull",
+   "groups": [
+    "device",
+    "redbull"
+   ]
+  },
+  {
+   "name": "device/google/redbull-kernel",
+   "path": "device/google/redbull-kernel",
+   "groups": [
+    "bramble",
+    "device",
+    "redfin"
+   ]
+  },
+  {
+   "name": "device/google/redbull-sepolicy",
+   "path": "device/google/redbull-sepolicy",
+   "groups": [
+    "device",
+    "redbull"
+   ]
+  },
+  {
+   "name": "device/google/redfin",
+   "path": "device/google/redfin",
+   "groups": [
+    "device",
+    "redfin"
+   ]
+  },
+  {
+   "name": "device/google/redfin-sepolicy",
+   "path": "device/google/redfin-sepolicy",
+   "groups": [
+    "device",
+    "redfin"
+   ]
+  },
+  {
+   "name": "device/google/shusky",
+   "path": "device/google/shusky",
+   "groups": [
+    "device",
+    "ripcurrent"
+   ]
+  },
+  {
+   "name": "device/google/shusky-kernel",
+   "path": "device/google/shusky-kernel",
+   "groups": [
+    "device",
+    "ripcurrent"
+   ]
+  },
+  {
+   "name": "device/google/shusky-sepolicy",
+   "path": "device/google/shusky-sepolicy",
+   "groups": [
+    "device",
+    "ripcurrent"
+   ]
+  },
+  {
+   "name": "device/google/sunfish",
+   "path": "device/google/sunfish",
+   "groups": [
+    "device",
+    "sunfish"
+   ]
+  },
+  {
+   "name": "device/google/sunfish-kernel",
+   "path": "device/google/sunfish-kernel",
+   "groups": [
+    "device",
+    "sunfish"
+   ]
+  },
+  {
+   "name": "device/google/sunfish-sepolicy",
+   "path": "device/google/sunfish-sepolicy",
+   "groups": [
+    "device",
+    "sunfish"
+   ]
+  },
+  {
+   "name": "device/google/tangorpro",
+   "path": "device/google/tangorpro",
+   "groups": [
+    "device",
+    "tangorpro"
+   ]
+  },
+  {
+   "name": "device/google/tangorpro-kernel",
+   "path": "device/google/tangorpro-kernel",
+   "groups": [
+    "device",
+    "tangorpro"
+   ]
+  },
+  {
+   "name": "device/google/tangorpro-sepolicy",
+   "path": "device/google/tangorpro-sepolicy",
+   "groups": [
+    "device",
+    "tangorpro"
+   ]
+  },
+  {
+   "name": "device/google/vrservices",
+   "path": "device/google/vrservices",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/google/zuma",
+   "path": "device/google/zuma",
+   "groups": [
+    "device",
+    "ripcurrent"
+   ]
+  },
+  {
+   "name": "device/google/zuma-sepolicy",
+   "path": "device/google/zuma-sepolicy",
+   "groups": [
+    "device",
+    "ripcurrent"
+   ]
+  },
+  {
+   "name": "device/linaro/poplar",
+   "path": "device/linaro/poplar",
+   "groups": [
+    "device",
+    "pdk",
+    "poplar"
+   ]
+  },
+  {
+   "name": "device/linaro/poplar-kernel",
+   "path": "device/linaro/poplar-kernel",
+   "groups": [
+    "device",
+    "pdk",
+    "poplar"
+   ]
+  },
+  {
+   "name": "device/ti/beagle-x15",
+   "path": "device/ti/beagle_x15",
+   "groups": [
+    "beagle_x15",
+    "device",
+    "pdk"
+   ]
+  },
+  {
+   "name": "device/ti/beagle-x15-kernel",
+   "path": "device/ti/beagle_x15-kernel",
+   "groups": [
+    "beagle_x15",
+    "device",
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/ImageMagick",
+   "path": "external/ImageMagick",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/android-clat",
+   "path": "external/android-clat",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/ant-glob",
+   "path": "external/ant-glob",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/autotest",
+   "path": "external/autotest",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/external/bazel-skylib",
+   "path": "external/bazel-skylib",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/bazelbuild-kotlin-rules",
+   "path": "external/bazelbuild-kotlin-rules",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/bazelbuild-rules_android",
+   "path": "external/bazelbuild-rules_android",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/bazelbuild-rules_license",
+   "path": "external/bazelbuild-rules_license",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/catch2",
+   "path": "external/catch2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/crcalc",
+   "path": "external/crcalc",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/desugar",
+   "path": "external/desugar",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/gfxstream-protocols",
+   "path": "external/gfxstream-protocols",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/google-styleguide",
+   "path": "external/google-styleguide",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/ipsec-tools",
+   "path": "external/ipsec-tools",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/jdiff",
+   "path": "external/jdiff",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libabigail",
+   "path": "external/libabigail",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libchromeos-rs",
+   "path": "external/libchromeos-rs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libepoxy",
+   "path": "external/libepoxy",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/libiio",
+   "path": "external/libiio",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/lmfit",
+   "path": "external/lmfit",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/markdown",
+   "path": "external/markdown",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/mtpd",
+   "path": "external/mtpd",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/oss-fuzz",
+   "path": "external/oss-fuzz",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/pandora/avatar",
+   "path": "external/pandora/avatar",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/pandora/bt-test-interfaces",
+   "path": "external/pandora/bt-test-interfaces",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/ppp",
+   "path": "external/ppp",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/proguard",
+   "path": "external/proguard",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/psimd",
+   "path": "external/psimd",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/cffi",
+   "path": "external/python/cffi",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/cpython2",
+   "path": "external/python/cpython2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/cryptography",
+   "path": "external/python/cryptography",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/pybind11",
+   "path": "external/python/pybind11",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/python/setuptools",
+   "path": "external/python/setuptools",
+   "groups": [
+    "pdk",
+    "vts"
+   ]
+  },
+  {
+   "name": "platform/external/robolectric-shadows",
+   "path": "external/robolectric-shadows",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/aarch64-paging",
+   "path": "external/rust/crates/aarch64-paging",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ahash",
+   "path": "external/rust/crates/ahash",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/aho-corasick",
+   "path": "external/rust/crates/aho-corasick",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/android_log-sys",
+   "path": "external/rust/crates/android_log-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/android_logger",
+   "path": "external/rust/crates/android_logger",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/anes",
+   "path": "external/rust/crates/anes",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/anyhow",
+   "path": "external/rust/crates/anyhow",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/arbitrary",
+   "path": "external/rust/crates/arbitrary",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/argh",
+   "path": "external/rust/crates/argh",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/argh_derive",
+   "path": "external/rust/crates/argh_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/argh_shared",
+   "path": "external/rust/crates/argh_shared",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ash",
+   "path": "external/rust/crates/ash",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/async-stream",
+   "path": "external/rust/crates/async-stream",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/async-stream-impl",
+   "path": "external/rust/crates/async-stream-impl",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/async-task",
+   "path": "external/rust/crates/async-task",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/async-trait",
+   "path": "external/rust/crates/async-trait",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/atomic",
+   "path": "external/rust/crates/atomic",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/atty",
+   "path": "external/rust/crates/atty",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/base64",
+   "path": "external/rust/crates/base64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bencher",
+   "path": "external/rust/crates/bencher",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bindgen",
+   "path": "external/rust/crates/bindgen",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bindgen-cli",
+   "path": "external/rust/crates/bindgen-cli",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bitflags",
+   "path": "external/rust/crates/bitflags",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bitreader",
+   "path": "external/rust/crates/bitreader",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bstr",
+   "path": "external/rust/crates/bstr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/buddy_system_allocator",
+   "path": "external/rust/crates/buddy_system_allocator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/byteorder",
+   "path": "external/rust/crates/byteorder",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/bytes",
+   "path": "external/rust/crates/bytes",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/cast",
+   "path": "external/rust/crates/cast",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/cesu8",
+   "path": "external/rust/crates/cesu8",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/cexpr",
+   "path": "external/rust/crates/cexpr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/cfg-if",
+   "path": "external/rust/crates/cfg-if",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/chrono",
+   "path": "external/rust/crates/chrono",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ciborium",
+   "path": "external/rust/crates/ciborium",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ciborium-io",
+   "path": "external/rust/crates/ciborium-io",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ciborium-ll",
+   "path": "external/rust/crates/ciborium-ll",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/clang-sys",
+   "path": "external/rust/crates/clang-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/clap",
+   "path": "external/rust/crates/clap",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/clap_derive",
+   "path": "external/rust/crates/clap_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/clap_lex",
+   "path": "external/rust/crates/clap_lex",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/codespan-reporting",
+   "path": "external/rust/crates/codespan-reporting",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/combine",
+   "path": "external/rust/crates/combine",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/command-fds",
+   "path": "external/rust/crates/command-fds",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/const-oid",
+   "path": "external/rust/crates/const-oid",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/coset",
+   "path": "external/rust/crates/coset",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/crc32fast",
+   "path": "external/rust/crates/crc32fast",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/criterion",
+   "path": "external/rust/crates/criterion",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/criterion-plot",
+   "path": "external/rust/crates/criterion-plot",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/crossbeam-channel",
+   "path": "external/rust/crates/crossbeam-channel",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/crossbeam-deque",
+   "path": "external/rust/crates/crossbeam-deque",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/crossbeam-epoch",
+   "path": "external/rust/crates/crossbeam-epoch",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/crossbeam-queue",
+   "path": "external/rust/crates/crossbeam-queue",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/crossbeam-utils",
+   "path": "external/rust/crates/crossbeam-utils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/csv",
+   "path": "external/rust/crates/csv",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/csv-core",
+   "path": "external/rust/crates/csv-core",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/der",
+   "path": "external/rust/crates/der",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/der-oid-macro",
+   "path": "external/rust/crates/der-oid-macro",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/der-parser",
+   "path": "external/rust/crates/der-parser",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/der_derive",
+   "path": "external/rust/crates/der_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/derive-getters",
+   "path": "external/rust/crates/derive-getters",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/derive_arbitrary",
+   "path": "external/rust/crates/derive_arbitrary",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/document-features",
+   "path": "external/rust/crates/document-features",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/downcast-rs",
+   "path": "external/rust/crates/downcast-rs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/either",
+   "path": "external/rust/crates/either",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/enumn",
+   "path": "external/rust/crates/enumn",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/env_logger",
+   "path": "external/rust/crates/env_logger",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/fallible-iterator",
+   "path": "external/rust/crates/fallible-iterator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/fallible-streaming-iterator",
+   "path": "external/rust/crates/fallible-streaming-iterator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/fastrand",
+   "path": "external/rust/crates/fastrand",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/flagset",
+   "path": "external/rust/crates/flagset",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/flate2",
+   "path": "external/rust/crates/flate2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/fnv",
+   "path": "external/rust/crates/fnv",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/foreign-types",
+   "path": "external/rust/crates/foreign-types",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/foreign-types-shared",
+   "path": "external/rust/crates/foreign-types-shared",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/form_urlencoded",
+   "path": "external/rust/crates/form_urlencoded",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures",
+   "path": "external/rust/crates/futures",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-channel",
+   "path": "external/rust/crates/futures-channel",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-core",
+   "path": "external/rust/crates/futures-core",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-executor",
+   "path": "external/rust/crates/futures-executor",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-io",
+   "path": "external/rust/crates/futures-io",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-macro",
+   "path": "external/rust/crates/futures-macro",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-sink",
+   "path": "external/rust/crates/futures-sink",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-task",
+   "path": "external/rust/crates/futures-task",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-test",
+   "path": "external/rust/crates/futures-test",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/futures-util",
+   "path": "external/rust/crates/futures-util",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/fxhash",
+   "path": "external/rust/crates/fxhash",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/gdbstub",
+   "path": "external/rust/crates/gdbstub",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/gdbstub_arch",
+   "path": "external/rust/crates/gdbstub_arch",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/getrandom",
+   "path": "external/rust/crates/getrandom",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/glam",
+   "path": "external/rust/crates/glam",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/glob",
+   "path": "external/rust/crates/glob",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/grpcio",
+   "path": "external/rust/crates/grpcio",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/grpcio-compiler",
+   "path": "external/rust/crates/grpcio-compiler",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/grpcio-sys",
+   "path": "external/rust/crates/grpcio-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/half",
+   "path": "external/rust/crates/half",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/hashbrown",
+   "path": "external/rust/crates/hashbrown",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/hashlink",
+   "path": "external/rust/crates/hashlink",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/heck",
+   "path": "external/rust/crates/heck",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/hex",
+   "path": "external/rust/crates/hex",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/idna",
+   "path": "external/rust/crates/idna",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/indexmap",
+   "path": "external/rust/crates/indexmap",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/instant",
+   "path": "external/rust/crates/instant",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/intrusive-collections",
+   "path": "external/rust/crates/intrusive-collections",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/itertools",
+   "path": "external/rust/crates/itertools",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/itoa",
+   "path": "external/rust/crates/itoa",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/jni",
+   "path": "external/rust/crates/jni",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/jni-sys",
+   "path": "external/rust/crates/jni-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/kernlog",
+   "path": "external/rust/crates/kernlog",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/lazy_static",
+   "path": "external/rust/crates/lazy_static",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/lazycell",
+   "path": "external/rust/crates/lazycell",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libc",
+   "path": "external/rust/crates/libc",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libfuzzer-sys",
+   "path": "external/rust/crates/libfuzzer-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libloading",
+   "path": "external/rust/crates/libloading",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libm",
+   "path": "external/rust/crates/libm",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libsqlite3-sys",
+   "path": "external/rust/crates/libsqlite3-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libtest-mimic",
+   "path": "external/rust/crates/libtest-mimic",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/libz-sys",
+   "path": "external/rust/crates/libz-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/linked-hash-map",
+   "path": "external/rust/crates/linked-hash-map",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/litrs",
+   "path": "external/rust/crates/litrs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/lock_api",
+   "path": "external/rust/crates/lock_api",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/log",
+   "path": "external/rust/crates/log",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/lru-cache",
+   "path": "external/rust/crates/lru-cache",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/macaddr",
+   "path": "external/rust/crates/macaddr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/managed",
+   "path": "external/rust/crates/managed",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/memchr",
+   "path": "external/rust/crates/memchr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/memoffset",
+   "path": "external/rust/crates/memoffset",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/merge",
+   "path": "external/rust/crates/merge",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/merge_derive",
+   "path": "external/rust/crates/merge_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/minimal-lexical",
+   "path": "external/rust/crates/minimal-lexical",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/mio",
+   "path": "external/rust/crates/mio",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/nix",
+   "path": "external/rust/crates/nix",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/no-panic",
+   "path": "external/rust/crates/no-panic",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/nom",
+   "path": "external/rust/crates/nom",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/num-bigint",
+   "path": "external/rust/crates/num-bigint",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/num-derive",
+   "path": "external/rust/crates/num-derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/num-integer",
+   "path": "external/rust/crates/num-integer",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/num-traits",
+   "path": "external/rust/crates/num-traits",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/num_cpus",
+   "path": "external/rust/crates/num_cpus",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/octets",
+   "path": "external/rust/crates/octets",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/oid-registry",
+   "path": "external/rust/crates/oid-registry",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/once_cell",
+   "path": "external/rust/crates/once_cell",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/oorandom",
+   "path": "external/rust/crates/oorandom",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/openssl-macros",
+   "path": "external/rust/crates/openssl-macros",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/os_str_bytes",
+   "path": "external/rust/crates/os_str_bytes",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/parking_lot",
+   "path": "external/rust/crates/parking_lot",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/parking_lot_core",
+   "path": "external/rust/crates/parking_lot_core",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/paste",
+   "path": "external/rust/crates/paste",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/peeking_take_while",
+   "path": "external/rust/crates/peeking_take_while",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/percent-encoding",
+   "path": "external/rust/crates/percent-encoding",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pest",
+   "path": "external/rust/crates/pest",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pest_derive",
+   "path": "external/rust/crates/pest_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pest_generator",
+   "path": "external/rust/crates/pest_generator",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pest_meta",
+   "path": "external/rust/crates/pest_meta",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pin-project",
+   "path": "external/rust/crates/pin-project",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pin-project-internal",
+   "path": "external/rust/crates/pin-project-internal",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pin-project-lite",
+   "path": "external/rust/crates/pin-project-lite",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pin-utils",
+   "path": "external/rust/crates/pin-utils",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pkcs1",
+   "path": "external/rust/crates/pkcs1",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/pkcs8",
+   "path": "external/rust/crates/pkcs8",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/plotters",
+   "path": "external/rust/crates/plotters",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/plotters-backend",
+   "path": "external/rust/crates/plotters-backend",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/plotters-svg",
+   "path": "external/rust/crates/plotters-svg",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ppv-lite86",
+   "path": "external/rust/crates/ppv-lite86",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/proc-macro-error",
+   "path": "external/rust/crates/proc-macro-error",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/proc-macro-error-attr",
+   "path": "external/rust/crates/proc-macro-error-attr",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/proc-macro-nested",
+   "path": "external/rust/crates/proc-macro-nested",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/proc-macro2",
+   "path": "external/rust/crates/proc-macro2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/protobuf",
+   "path": "external/rust/crates/protobuf",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/protobuf-codegen",
+   "path": "external/rust/crates/protobuf-codegen",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/protobuf-json-mapping",
+   "path": "external/rust/crates/protobuf-json-mapping",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/protobuf-parse",
+   "path": "external/rust/crates/protobuf-parse",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/protobuf-support",
+   "path": "external/rust/crates/protobuf-support",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/psci",
+   "path": "external/rust/crates/psci",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/quiche",
+   "path": "external/rust/crates/quiche",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/quickcheck",
+   "path": "external/rust/crates/quickcheck",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/quote",
+   "path": "external/rust/crates/quote",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rand",
+   "path": "external/rust/crates/rand",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rand_chacha",
+   "path": "external/rust/crates/rand_chacha",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rand_core",
+   "path": "external/rust/crates/rand_core",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rand_xorshift",
+   "path": "external/rust/crates/rand_xorshift",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rayon",
+   "path": "external/rust/crates/rayon",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rayon-core",
+   "path": "external/rust/crates/rayon-core",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/regex",
+   "path": "external/rust/crates/regex",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/regex-automata",
+   "path": "external/rust/crates/regex-automata",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/regex-syntax",
+   "path": "external/rust/crates/regex-syntax",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/remain",
+   "path": "external/rust/crates/remain",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/remove_dir_all",
+   "path": "external/rust/crates/remove_dir_all",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ring",
+   "path": "external/rust/crates/ring",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rusqlite",
+   "path": "external/rust/crates/rusqlite",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rustc-demangle",
+   "path": "external/rust/crates/rustc-demangle",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rustc-demangle-capi",
+   "path": "external/rust/crates/rustc-demangle-capi",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rustc-hash",
+   "path": "external/rust/crates/rustc-hash",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rusticata-macros",
+   "path": "external/rust/crates/rusticata-macros",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/rustversion",
+   "path": "external/rust/crates/rustversion",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ryu",
+   "path": "external/rust/crates/ryu",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/same-file",
+   "path": "external/rust/crates/same-file",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/scopeguard",
+   "path": "external/rust/crates/scopeguard",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/sec1",
+   "path": "external/rust/crates/sec1",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/semver",
+   "path": "external/rust/crates/semver",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/serde",
+   "path": "external/rust/crates/serde",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/serde-xml-rs",
+   "path": "external/rust/crates/serde-xml-rs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/serde_cbor",
+   "path": "external/rust/crates/serde_cbor",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/serde_derive",
+   "path": "external/rust/crates/serde_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/serde_json",
+   "path": "external/rust/crates/serde_json",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/serde_test",
+   "path": "external/rust/crates/serde_test",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/shared_child",
+   "path": "external/rust/crates/shared_child",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/shared_library",
+   "path": "external/rust/crates/shared_library",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/shlex",
+   "path": "external/rust/crates/shlex",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/slab",
+   "path": "external/rust/crates/slab",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/smallvec",
+   "path": "external/rust/crates/smallvec",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/socket2",
+   "path": "external/rust/crates/socket2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/spin",
+   "path": "external/rust/crates/spin",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/spki",
+   "path": "external/rust/crates/spki",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/static_assertions",
+   "path": "external/rust/crates/static_assertions",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/syn",
+   "path": "external/rust/crates/syn",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/syn-mid",
+   "path": "external/rust/crates/syn-mid",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/synstructure",
+   "path": "external/rust/crates/synstructure",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tempfile",
+   "path": "external/rust/crates/tempfile",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/termcolor",
+   "path": "external/rust/crates/termcolor",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/textwrap",
+   "path": "external/rust/crates/textwrap",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/thiserror",
+   "path": "external/rust/crates/thiserror",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/thiserror-impl",
+   "path": "external/rust/crates/thiserror-impl",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/thread_local",
+   "path": "external/rust/crates/thread_local",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tinytemplate",
+   "path": "external/rust/crates/tinytemplate",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tinyvec",
+   "path": "external/rust/crates/tinyvec",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tinyvec_macros",
+   "path": "external/rust/crates/tinyvec_macros",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tokio",
+   "path": "external/rust/crates/tokio",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tokio-macros",
+   "path": "external/rust/crates/tokio-macros",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tokio-stream",
+   "path": "external/rust/crates/tokio-stream",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tokio-test",
+   "path": "external/rust/crates/tokio-test",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tokio-util",
+   "path": "external/rust/crates/tokio-util",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tracing",
+   "path": "external/rust/crates/tracing",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tracing-attributes",
+   "path": "external/rust/crates/tracing-attributes",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/tracing-core",
+   "path": "external/rust/crates/tracing-core",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/ucd-trie",
+   "path": "external/rust/crates/ucd-trie",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/unicode-bidi",
+   "path": "external/rust/crates/unicode-bidi",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/unicode-ident",
+   "path": "external/rust/crates/unicode-ident",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/unicode-normalization",
+   "path": "external/rust/crates/unicode-normalization",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/unicode-segmentation",
+   "path": "external/rust/crates/unicode-segmentation",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/unicode-width",
+   "path": "external/rust/crates/unicode-width",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/unicode-xid",
+   "path": "external/rust/crates/unicode-xid",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/untrusted",
+   "path": "external/rust/crates/untrusted",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/url",
+   "path": "external/rust/crates/url",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/userfaultfd",
+   "path": "external/rust/crates/userfaultfd",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/userfaultfd-sys",
+   "path": "external/rust/crates/userfaultfd-sys",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/uuid",
+   "path": "external/rust/crates/uuid",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/virtio-drivers",
+   "path": "external/rust/crates/virtio-drivers",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/vsock",
+   "path": "external/rust/crates/vsock",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/vulkano",
+   "path": "external/rust/crates/vulkano",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/walkdir",
+   "path": "external/rust/crates/walkdir",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/weak-table",
+   "path": "external/rust/crates/weak-table",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/webpki",
+   "path": "external/rust/crates/webpki",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/which",
+   "path": "external/rust/crates/which",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/x509-cert",
+   "path": "external/rust/crates/x509-cert",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/x509-parser",
+   "path": "external/rust/crates/x509-parser",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/xml-rs",
+   "path": "external/rust/crates/xml-rs",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/zerocopy",
+   "path": "external/rust/crates/zerocopy",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/zerocopy-derive",
+   "path": "external/rust/crates/zerocopy-derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/zeroize",
+   "path": "external/rust/crates/zeroize",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/zeroize_derive",
+   "path": "external/rust/crates/zeroize_derive",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/rust/crates/zip",
+   "path": "external/rust/crates/zip",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/sfntly",
+   "path": "external/sfntly",
+   "groups": [
+    "pdk",
+    "qcom_msm8x26"
+   ]
+  },
+  {
+   "name": "platform/external/smali",
+   "path": "external/smali",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/stardoc",
+   "path": "external/stardoc",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/ukey2",
+   "path": "external/ukey2",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/external/universal-tween-engine",
+   "path": "external/universal-tween-engine",
+   "groups": []
+  },
+  {
+   "name": "platform/external/virglrenderer",
+   "path": "external/virglrenderer",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/frameworks/libs/net",
+   "path": "frameworks/libs/net",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/frameworks/opt/net/ethernet",
+   "path": "frameworks/opt/net/ethernet",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/aemu",
+   "path": "hardware/google/aemu",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/easel",
+   "path": "hardware/google/easel",
+   "groups": [
+    "easel",
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/gchips",
+   "path": "hardware/google/gchips",
+   "groups": [
+    "pdk-gs-arm",
+    "pdk-lassen"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/graphics/common",
+   "path": "hardware/google/graphics/common",
+   "groups": [
+    "pdk-gs-arm",
+    "pdk-lassen"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/graphics/gs101",
+   "path": "hardware/google/graphics/gs101",
+   "groups": [
+    "pdk-gs-arm",
+    "pdk-lassen"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/graphics/gs201",
+   "path": "hardware/google/graphics/gs201",
+   "groups": [
+    "cloudripper"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/graphics/zuma",
+   "path": "hardware/google/graphics/zuma",
+   "groups": [
+    "ripcurrent"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/pixel",
+   "path": "hardware/google/pixel",
+   "groups": [
+    "generic_fs",
+    "pixel"
+   ]
+  },
+  {
+   "name": "platform/hardware/google/pixel-sepolicy",
+   "path": "hardware/google/pixel-sepolicy",
+   "groups": [
+    "generic_fs",
+    "pixel"
+   ]
+  },
+  {
+   "name": "platform/hardware/knowles/athletico/sound_trigger_hal",
+   "path": "hardware/knowles/athletico/sound_trigger_hal",
+   "groups": [
+    "coral",
+    "generic_fs"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/audio",
+   "path": "hardware/qcom/audio",
+   "groups": [
+    "pdk-qcom",
+    "qcom",
+    "qcom_audio"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/bootctrl",
+   "path": "hardware/qcom/bootctrl",
+   "groups": [
+    "pdk-qcom"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/bt",
+   "path": "hardware/qcom/bt",
+   "groups": [
+    "pdk-qcom",
+    "qcom"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/camera",
+   "path": "hardware/qcom/camera",
+   "groups": [
+    "pdk-qcom",
+    "qcom_camera"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/data/ipacfg-mgr",
+   "path": "hardware/qcom/data/ipacfg-mgr",
+   "groups": [
+    "pdk-qcom",
+    "qcom"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/display",
+   "path": "hardware/qcom/display",
+   "groups": [
+    "pdk-qcom",
+    "qcom",
+    "qcom_display"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/gps",
+   "path": "hardware/qcom/gps",
+   "groups": [
+    "pdk-qcom",
+    "qcom",
+    "qcom_gps"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/keymaster",
+   "path": "hardware/qcom/keymaster",
+   "groups": [
+    "pdk-qcom",
+    "qcom",
+    "qcom_keymaster"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/media",
+   "path": "hardware/qcom/media",
+   "groups": [
+    "pdk-qcom",
+    "qcom"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/power",
+   "path": "hardware/qcom/power",
+   "groups": [
+    "pdk-qcom",
+    "qcom"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm7150/gps",
+   "path": "hardware/qcom/sm7150/gps",
+   "groups": [
+    "qcom_sm7150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm7250/display",
+   "path": "hardware/qcom/sm7250/display",
+   "groups": [
+    "qcom_sm7250"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm7250/gps",
+   "path": "hardware/qcom/sm7250/gps",
+   "groups": [
+    "qcom_sm7250"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm7250/media",
+   "path": "hardware/qcom/sm7250/media",
+   "groups": [
+    "qcom_sm7250"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150/data/ipacfg-mgr",
+   "path": "hardware/qcom/sm8150/data/ipacfg-mgr",
+   "groups": [
+    "qcom_sm8150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150/display",
+   "path": "hardware/qcom/sm8150/display",
+   "groups": [
+    "qcom_sm8150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150/gps",
+   "path": "hardware/qcom/sm8150/gps",
+   "groups": [
+    "qcom_sm8150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150/media",
+   "path": "hardware/qcom/sm8150/media",
+   "groups": [
+    "qcom_sm8150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150/thermal",
+   "path": "hardware/qcom/sm8150/thermal",
+   "groups": [
+    "qcom_sm8150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150/vr",
+   "path": "hardware/qcom/sm8150/vr",
+   "groups": [
+    "qcom_sm8150"
+   ]
+  },
+  {
+   "name": "platform/hardware/qcom/sm8150p/gps",
+   "path": "hardware/qcom/sm8150p/gps",
+   "groups": [
+    "qcom_sm8150p"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/4.19/arm64",
+   "path": "kernel/prebuilts/4.19/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/5.10/arm64",
+   "path": "kernel/prebuilts/5.10/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/5.10/x86-64",
+   "path": "kernel/prebuilts/5.10/x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/5.15/arm64",
+   "path": "kernel/prebuilts/5.15/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/5.15/x86-64",
+   "path": "kernel/prebuilts/5.15/x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/5.4/arm64",
+   "path": "kernel/prebuilts/5.4/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/5.4/x86-64",
+   "path": "kernel/prebuilts/5.4/x86_64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/4.19/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/4.19/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/4.19/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/4.19/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/5.10/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/5.10/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/5.10/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/5.10/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/5.15/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/5.15/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/5.15/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/5.15/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/5.4/arm64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/5.4/arm64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "kernel/prebuilts/common-modules/virtual-device/5.4/x86-64",
+   "path": "kernel/prebuilts/common-modules/virtual-device/5.4/x86-64",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/Nfc",
+   "path": "packages/apps/Nfc",
+   "groups": [
+    "apps_nfc",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/apps/WallpaperPicker",
+   "path": "packages/apps/WallpaperPicker",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/Cronet",
+   "path": "packages/modules/Cronet",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/NetworkPermissionConfig",
+   "path": "packages/modules/NetworkPermissionConfig",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/SEPolicy",
+   "path": "packages/modules/SEPolicy",
+   "groups": [
+    "pdk-cw-fs",
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/packages/modules/TestModule",
+   "path": "packages/modules/TestModule",
+   "groups": []
+  },
+  {
+   "name": "platform/packages/wallpapers/ImageWallpaper",
+   "path": "packages/wallpapers/ImageWallpaper",
+   "groups": [
+    "pdk-fs"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/bazel/darwin-x86_64",
+   "path": "prebuilts/bazel/darwin-x86_64",
+   "groups": [
+    "darwin",
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/bazel/linux-x86_64",
+   "path": "prebuilts/bazel/linux-x86_64",
+   "groups": [
+    "linux",
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/jdk/jdk11",
+   "path": "prebuilts/jdk/jdk11",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/jdk/jdk17",
+   "path": "prebuilts/jdk/jdk17",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/jdk/jdk9",
+   "path": "prebuilts/jdk/jdk9",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/vndk/v29",
+   "path": "prebuilts/vndk/v29",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/prebuilts/vndk/v30",
+   "path": "prebuilts/vndk/v30",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/iorap",
+   "path": "system/iorap",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/system/nfc",
+   "path": "system/nfc",
+   "groups": [
+    "pdk"
+   ]
+  },
+  {
+   "name": "platform/test/framework",
+   "path": "test/framework",
+   "groups": [
+    "pdk",
+    "projectarch",
+    "vts"
+   ]
+  },
+  {
+   "name": "platform/test/mts",
+   "path": "test/mts",
+   "groups": []
+  },
+  {
+   "name": "platform/test/vts-testcase/hal-trace",
+   "path": "test/vts-testcase/hal-trace",
+   "groups": [
+    "pdk",
+    "vts"
+   ]
+  },
+  {
+   "name": "toolchain/benchmark",
+   "path": "toolchain/benchmark",
+   "groups": []
+  },
+  {
+   "name": "platform/tools/test/graphicsbenchmark",
+   "path": "tools/test/graphicsbenchmark",
+   "groups": [
+    "pdk"
+   ]
+  }
+ ],
+ "moved": [],
+ "replaced": [],
+ "attribute_changes": [
+  {
+   "path": "build/make",
+   "name": "platform/build",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "build/soong",
+   "name": "platform/build/soong",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "development",
+   "name": "platform/development",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "device/google/trout",
+   "name": "device/google/trout",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "gull",
+      "trout"
+     ]
+    },
+    "clone_depth": {
+     "old": "",
+     "new": "1"
+    }
+   }
+  },
+  {
+   "path": "external/ComputeLibrary",
+   "name": "platform/external/ComputeLibrary",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk-gs-arm"
+     ]
+    }
+   }
+  },
+  {
+   "path": "external/OpenCL-CTS",
+   "name": "platform/external/OpenCL-CTS",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/android-nn-driver",
+   "name": "platform/external/android-nn-driver",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk-gs-arm"
+     ]
+    }
+   }
+  },
+  {
+   "path": "external/arm-neon-tests",
+   "name": "platform/external/arm-neon-tests",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/armnn",
+   "name": "platform/external/armnn",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk-gs-arm"
+     ]
+    }
+   }
+  },
+  {
+   "path": "external/deqp",
+   "name": "platform/external/deqp",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/deqp-deps/SPIRV-Headers",
+   "name": "platform/external/deqp-deps/SPIRV-Headers",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/deqp-deps/SPIRV-Tools",
+   "name": "platform/external/deqp-deps/SPIRV-Tools",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/deqp-deps/amber",
+   "name": "platform/external/deqp-deps/amber",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/deqp-deps/glslang",
+   "name": "platform/external/deqp-deps/glslang",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/google-breakpad",
+   "name": "platform/external/google-breakpad",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/ktfmt",
+   "name": "platform/external/ktfmt",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/openwrt-prebuilts",
+   "name": "platform/external/openwrt-prebuilts",
+   "changes": {
+    "clone_depth": {
+     "old": "",
+     "new": "1"
+    }
+   }
+  },
+  {
+   "path": "external/perfetto",
+   "name": "platform/external/perfetto",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/protobuf",
+   "name": "platform/external/protobuf",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/renderscript-intrinsics-replacement-toolkit",
+   "name": "platform/external/renderscript-intrinsics-replacement-toolkit",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/robolectric",
+   "name": "platform/external/robolectric",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/scapy",
+   "name": "platform/external/scapy",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/setupcompat",
+   "name": "platform/external/setupcompat",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/setupdesign",
+   "name": "platform/external/setupdesign",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/toolchain-utils",
+   "name": "platform/external/toolchain-utils",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "external/vboot_reference",
+   "name": "platform/external/vboot_reference",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk"
+     ],
+     "removed": [
+      "pdk-fs",
+      "vboot"
+     ]
+    }
+   }
+  },
+  {
+   "path": "frameworks/av",
+   "name": "platform/frameworks/av",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/base",
+   "name": "platform/frameworks/base",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/hardware/interfaces",
+   "name": "platform/frameworks/hardware/interfaces",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/libs/modules-utils",
+   "name": "platform/frameworks/libs/modules-utils",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/libs/systemui",
+   "name": "platform/frameworks/libs/systemui",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/native",
+   "name": "platform/frameworks/native",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/opt/car/services",
+   "name": "platform/frameworks/opt/car/services",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/opt/localepicker",
+   "name": "platform/frameworks/opt/localepicker",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/opt/net/wifi",
+   "name": "platform/frameworks/opt/net/wifi",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/opt/telephony",
+   "name": "platform/frameworks/opt/telephony",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "frameworks/proto_logging",
+   "name": "platform/frameworks/proto_logging",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "hardware/google/interfaces",
+   "name": "platform/hardware/google/interfaces",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "hardware/interfaces",
+   "name": "platform/hardware/interfaces",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "hardware/nxp/uwb",
+   "name": "platform/hardware/nxp/uwb",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "libcore",
+   "name": "platform/libcore",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Car/RotaryController",
+   "name": "platform/packages/apps/Car/RotaryController",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Car/Settings",
+   "name": "platform/packages/apps/Car/Settings",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Car/SystemUI",
+   "name": "platform/packages/apps/Car/SystemUI",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Car/systemlibs",
+   "name": "platform/packages/apps/Car/systemlibs",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Launcher3",
+   "name": "platform/packages/apps/Launcher3",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc",
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/SecureElement",
+   "name": "platform/packages/apps/SecureElement",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Settings",
+   "name": "platform/packages/apps/Settings",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc",
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/ThemePicker",
+   "name": "platform/packages/apps/ThemePicker",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/Traceur",
+   "name": "platform/packages/apps/Traceur",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc",
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/TvSettings",
+   "name": "platform/packages/apps/TvSettings",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-tvc"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/apps/WallpaperPicker2",
+   "name": "platform/packages/apps/WallpaperPicker2",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/modules/AdServices",
+   "name": "platform/packages/modules/AdServices",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs",
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/modules/HealthFitness",
+   "name": "platform/packages/modules/HealthFitness",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/modules/IntentResolver",
+   "name": "platform/packages/modules/IntentResolver",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/modules/OnDevicePersonalization",
+   "name": "platform/packages/modules/OnDevicePersonalization",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/modules/ThreadNetwork",
+   "name": "platform/packages/modules/ThreadNetwork",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs",
+      "pdk-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/modules/Wifi",
+   "name": "platform/packages/modules/Wifi",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "packages/providers/MediaProvider",
+   "name": "platform/packages/providers/MediaProvider",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "platform_testing",
+   "name": "platform/platform_testing",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/abi-dumps/ndk",
+   "name": "platform/prebuilts/abi-dumps/ndk",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/abi-dumps/platform",
+   "name": "platform/prebuilts/abi-dumps/platform",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/abi-dumps/vndk",
+   "name": "platform/prebuilts/abi-dumps/vndk",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/build-tools",
+   "name": "platform/prebuilts/build-tools",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/checkcolor",
+   "name": "platform/prebuilts/checkcolor",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/checkstyle",
+   "name": "platform/prebuilts/checkstyle",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/clang/host/darwin-x86",
+   "name": "platform/prebuilts/clang/host/darwin-x86",
+   "changes": {
+    "groups": {
+     "added": [
+      "notdefault",
+      "platform-darwin",
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/clang/host/linux-x86",
+   "name": "platform/prebuilts/clang/host/linux-x86",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/cmdline-tools",
+   "name": "platform/prebuilts/cmdline-tools",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs",
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8",
+   "name": "platform/prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/go/darwin-x86",
+   "name": "platform/prebuilts/go/darwin-x86",
+   "changes": {
+    "groups": {
+     "added": [
+      "notdefault",
+      "platform-darwin"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/ktlint",
+   "name": "platform/prebuilts/ktlint",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/misc",
+   "name": "platform/prebuilts/misc",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/AdServices",
+   "name": "platform/prebuilts/module_sdk/AdServices",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/AppSearch",
+   "name": "platform/prebuilts/module_sdk/AppSearch",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Bluetooth",
+   "name": "platform/prebuilts/module_sdk/Bluetooth",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/ConfigInfrastructure",
+   "name": "platform/prebuilts/module_sdk/ConfigInfrastructure",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Connectivity",
+   "name": "platform/prebuilts/module_sdk/Connectivity",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/DeviceLock",
+   "name": "platform/prebuilts/module_sdk/DeviceLock",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/HealthFitness",
+   "name": "platform/prebuilts/module_sdk/HealthFitness",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/IPsec",
+   "name": "platform/prebuilts/module_sdk/IPsec",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Media",
+   "name": "platform/prebuilts/module_sdk/Media",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/MediaProvider",
+   "name": "platform/prebuilts/module_sdk/MediaProvider",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/OnDevicePersonalization",
+   "name": "platform/prebuilts/module_sdk/OnDevicePersonalization",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Permission",
+   "name": "platform/prebuilts/module_sdk/Permission",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/RemoteKeyProvisioning",
+   "name": "platform/prebuilts/module_sdk/RemoteKeyProvisioning",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Scheduling",
+   "name": "platform/prebuilts/module_sdk/Scheduling",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/SdkExtensions",
+   "name": "platform/prebuilts/module_sdk/SdkExtensions",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/StatsD",
+   "name": "platform/prebuilts/module_sdk/StatsD",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Uwb",
+   "name": "platform/prebuilts/module_sdk/Uwb",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/Wifi",
+   "name": "platform/prebuilts/module_sdk/Wifi",
+   "changes": {
+    "groups": {
+     "added": [],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/art",
+   "name": "platform/prebuilts/module_sdk/art",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/module_sdk/conscrypt",
+   "name": "platform/prebuilts/module_sdk/conscrypt",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": [
+      "pdk"
+     ]
+    }
+   }
+  },
+  {
+   "path": "prebuilts/r8",
+   "name": "platform/prebuilts/r8",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/sdk",
+   "name": "platform/prebuilts/sdk",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "prebuilts/tools",
+   "name": "platform/prebuilts/tools",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "system/hardware/interfaces",
+   "name": "platform/system/hardware/interfaces",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "system/libhidl",
+   "name": "platform/system/libhidl",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "test/catbox",
+   "name": "platform/test/catbox",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "test/cts-root",
+   "name": "platform/test/cts-root",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-arsp-ag-sot",
+      "pdk-arsp-common"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "test/robolectric-extensions",
+   "name": "platform/test/robolectric-extensions",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "toolchain/pgo-profiles",
+   "name": "toolchain/pgo-profiles",
+   "changes": {
+    "clone_depth": {
+     "old": "",
+     "new": "1"
+    }
+   }
+  },
+  {
+   "path": "tools/asuite",
+   "name": "platform/tools/asuite",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "tools/dexter",
+   "name": "platform/tools/dexter",
+   "changes": {
+    "groups": {
+     "added": [
+      "pdk-cw-fs"
+     ],
+     "removed": []
+    }
+   }
+  },
+  {
+   "path": "tools/platform-compat",
+   "name": "tools/platform-compat",
+   "changes": {
+    "groups": {
+     "added": [
+      "sysui-studio"
+     ],
+     "removed": []
+    }
+   }
+  }
+ ],
+ "common_paths": [
+  "art",
+  "bionic",
+  "bootable/libbootloader",
+  "bootable/recovery",
+  "build/blueprint",
+  "build/make",
+  "build/pesto",
+  "build/soong",
+  "cts",
+  "dalvik",
+  "developers/build",
+  "developers/samples/android",
+  "development",
+  "device/amlogic/yukawa",
+  "device/amlogic/yukawa-kernel",
+  "device/common",
+  "device/generic/arm64",
+  "device/generic/armv7-a-neon",
+  "device/generic/art",
+  "device/generic/car",
+  "device/generic/common",
+  "device/generic/goldfish",
+  "device/generic/trusty",
+  "device/generic/x86",
+  "device/generic/x86_64",
+  "device/google/atv",
+  "device/google/contexthub",
+  "device/google/cuttlefish",
+  "device/google/cuttlefish_prebuilts",
+  "device/google/trout",
+  "device/google_car",
+  "device/linaro/dragonboard",
+  "device/linaro/dragonboard-kernel",
+  "device/linaro/hikey",
+  "device/linaro/hikey-kernel",
+  "device/sample",
+  "external/AFLplusplus",
+  "external/ComputeLibrary",
+  "external/FP16",
+  "external/FXdiv",
+  "external/MPAndroidChart",
+  "external/OpenCL-CTS",
+  "external/OpenCSD",
+  "external/TestParameterInjector",
+  "external/XNNPACK",
+  "external/aac",
+  "external/abseil-cpp",
+  "external/android-key-attestation",
+  "external/android-nn-driver",
+  "external/androidplot",
+  "external/angle",
+  "external/antlr",
+  "external/apache-commons-bcel",
+  "external/apache-commons-compress",
+  "external/apache-commons-io",
+  "external/apache-commons-lang",
+  "external/apache-commons-math",
+  "external/apache-harmony",
+  "external/apache-http",
+  "external/apache-velocity-engine",
+  "external/apache-xml",
+  "external/arm-neon-tests",
+  "external/arm-optimized-routines",
+  "external/arm-trusted-firmware",
+  "external/armnn",
+  "external/auto",
+  "external/avb",
+  "external/bc",
+  "external/bcc",
+  "external/blktrace",
+  "external/boringssl",
+  "external/bouncycastle",
+  "external/bpftool",
+  "external/brotli",
+  "external/bsdiff",
+  "external/bzip2",
+  "external/caliper",
+  "external/capstone",
+  "external/cblas",
+  "external/cbor-java",
+  "external/chromium-trace",
+  "external/chromium-webview",
+  "external/clang",
+  "external/cldr",
+  "external/cn-cbor",
+  "external/compiler-rt",
+  "external/connectedappssdk",
+  "external/conscrypt",
+  "external/cpu_features",
+  "external/cpuinfo",
+  "external/cronet",
+  "external/crosvm",
+  "external/curl",
+  "external/dagger2",
+  "external/deqp",
+  "external/deqp-deps/SPIRV-Headers",
+  "external/deqp-deps/SPIRV-Tools",
+  "external/deqp-deps/amber",
+  "external/deqp-deps/glslang",
+  "external/dexmaker",
+  "external/dlmalloc",
+  "external/dng_sdk",
+  "external/dnsmasq",
+  "external/doclava",
+  "external/dokka",
+  "external/double-conversion",
+  "external/downloader",
+  "external/drm_hwcomposer",
+  "external/dtc",
+  "external/dynamic_depth",
+  "external/e2fsprogs",
+  "external/easymock",
+  "external/eigen",
+  "external/elfutils",
+  "external/emma",
+  "external/erofs-utils",
+  "external/error_prone",
+  "external/escapevelocity",
+  "external/ethtool",
+  "external/exfatprogs",
+  "external/exoplayer",
+  "external/expat",
+  "external/f2fs-tools",
+  "external/fastrpc",
+  "external/fdlibm",
+  "external/fec",
+  "external/fft2d",
+  "external/firebase-messaging",
+  "external/flac",
+  "external/flatbuffers",
+  "external/fmtlib",
+  "external/fonttools",
+  "external/freetype",
+  "external/fsck_msdos",
+  "external/fsverity-utils",
+  "external/gemmlowp",
+  "external/geojson-jackson",
+  "external/geonames",
+  "external/gflags",
+  "external/giflib",
+  "external/glide",
+  "external/go-cmp",
+  "external/golang-protobuf",
+  "external/google-benchmark",
+  "external/google-breakpad",
+  "external/google-fonts/arbutus-slab",
+  "external/google-fonts/arvo",
+  "external/google-fonts/barlow",
+  "external/google-fonts/big-shoulders-text",
+  "external/google-fonts/carrois-gothic-sc",
+  "external/google-fonts/coming-soon",
+  "external/google-fonts/cutive-mono",
+  "external/google-fonts/dancing-script",
+  "external/google-fonts/fraunces",
+  "external/google-fonts/karla",
+  "external/google-fonts/lato",
+  "external/google-fonts/lustria",
+  "external/google-fonts/rubik",
+  "external/google-fonts/source-sans-pro",
+  "external/google-fonts/zilla-slab",
+  "external/google-fruit",
+  "external/google-java-format",
+  "external/google-smali",
+  "external/googletest",
+  "external/gptfdisk",
+  "external/grpc-grpc",
+  "external/grpc-grpc-java",
+  "external/gson",
+  "external/guava",
+  "external/guice",
+  "external/gwp_asan",
+  "external/hamcrest",
+  "external/harfbuzz_ng",
+  "external/hyphenation-patterns",
+  "external/icing",
+  "external/icu",
+  "external/igt-gpu-tools",
+  "external/image_io",
+  "external/ims",
+  "external/iperf3",
+  "external/iproute2",
+  "external/iptables",
+  "external/iputils",
+  "external/iw",
+  "external/jackson-annotations",
+  "external/jackson-core",
+  "external/jackson-databind",
+  "external/jacoco",
+  "external/jarjar",
+  "external/javaparser",
+  "external/javapoet",
+  "external/javasqlite",
+  "external/javassist",
+  "external/jazzer-api",
+  "external/jcommander",
+  "external/jemalloc_new",
+  "external/jimfs",
+  "external/jline",
+  "external/jsilver",
+  "external/jsmn",
+  "external/jsoncpp",
+  "external/jsr305",
+  "external/jsr330",
+  "external/junit",
+  "external/junit-params",
+  "external/kernel-headers",
+  "external/kmod",
+  "external/kotlinc",
+  "external/kotlinpoet",
+  "external/kotlinx.atomicfu",
+  "external/kotlinx.coroutines",
+  "external/kotlinx.metadata",
+  "external/ksoap2",
+  "external/ksp",
+  "external/ktfmt",
+  "external/leveldb",
+  "external/libaom",
+  "external/libavc",
+  "external/libbackup",
+  "external/libbpf",
+  "external/libbrillo",
+  "external/libcap",
+  "external/libcap-ng",
+  "external/libchrome",
+  "external/libchrome-gestures",
+  "external/libconfig",
+  "external/libcups",
+  "external/libcxx",
+  "external/libcxxabi",
+  "external/libdivsufsort",
+  "external/libdrm",
+  "external/libese",
+  "external/libevent",
+  "external/libexif",
+  "external/libffi",
+  "external/libfuse",
+  "external/libgav1",
+  "external/libgsm",
+  "external/libhevc",
+  "external/libjpeg-turbo",
+  "external/libkmsxx",
+  "external/libldac",
+  "external/libmonet",
+  "external/libmpeg2",
+  "external/libnetfilter_conntrack",
+  "external/libnfnetlink",
+  "external/libnl",
+  "external/libogg",
+  "external/libopus",
+  "external/libpalmrejection",
+  "external/libpcap",
+  "external/libphonenumber",
+  "external/libpng",
+  "external/libprotobuf-mutator",
+  "external/libsrtp2",
+  "external/libtextclassifier",
+  "external/libtraceevent",
+  "external/libtracefs",
+  "external/liburing",
+  "external/libusb",
+  "external/libutf",
+  "external/libvpx",
+  "external/libwebm",
+  "external/libwebsockets",
+  "external/libxaac",
+  "external/libxkbcommon",
+  "external/libxml2",
+  "external/libyuv",
+  "external/licenseclassifier",
+  "external/linux-kselftest",
+  "external/llvm",
+  "external/lottie",
+  "external/ltp",
+  "external/lua",
+  "external/lz4",
+  "external/lzma",
+  "external/marisa-trie",
+  "external/mbedtls",
+  "external/mdnsresponder",
+  "external/mesa3d",
+  "external/mime-support",
+  "external/minigbm",
+  "external/minijail",
+  "external/mksh",
+  "external/mobile-data-download",
+  "external/mobly-bundled-snippets",
+  "external/mobly-snippet-lib",
+  "external/mockftpserver",
+  "external/mockito",
+  "external/mockito-kotlin",
+  "external/mockwebserver",
+  "external/modp_b64",
+  "external/mp4parser",
+  "external/ms-tpm-20-ref",
+  "external/mtools",
+  "external/musl",
+  "external/nanohttpd",
+  "external/nanopb-c",
+  "external/naver-fonts",
+  "external/neon_2_sse",
+  "external/neven",
+  "external/newfs_msdos",
+  "external/nist-pkits",
+  "external/nist-sip",
+  "external/nos/host/generic",
+  "external/noto-fonts",
+  "external/nullaway",
+  "external/oauth",
+  "external/obex",
+  "external/objenesis",
+  "external/oboe",
+  "external/obstack",
+  "external/oj-libjdwp",
+  "external/okhttp",
+  "external/okio",
+  "external/one-true-awk",
+  "external/open-dice",
+  "external/opencensus-java",
+  "external/openscreen",
+  "external/openthread",
+  "external/openwrt-prebuilts",
+  "external/ot-br-posix",
+  "external/ow2-asm",
+  "external/owasp/java-encoder",
+  "external/owasp/sanitizer",
+  "external/pandora/mmi2grpc",
+  "external/parameter-framework",
+  "external/pcre",
+  "external/pdfium",
+  "external/perfetto",
+  "external/pffft",
+  "external/piex",
+  "external/pigweed",
+  "external/ply",
+  "external/protobuf",
+  "external/pthreadpool",
+  "external/puffin",
+  "external/python/absl-py",
+  "external/python/apitools",
+  "external/python/asn1crypto",
+  "external/python/bumble",
+  "external/python/cachetools",
+  "external/python/cpython3",
+  "external/python/dateutil",
+  "external/python/enum34",
+  "external/python/google-api-python-client",
+  "external/python/google-auth-library-python",
+  "external/python/httplib2",
+  "external/python/ipaddress",
+  "external/python/jinja",
+  "external/python/markupsafe",
+  "external/python/mobly",
+  "external/python/oauth2client",
+  "external/python/parse_type",
+  "external/python/portpicker",
+  "external/python/pyasn1",
+  "external/python/pyasn1-modules",
+  "external/python/pycparser",
+  "external/python/pyee",
+  "external/python/pyfakefs",
+  "external/python/pyserial",
+  "external/python/python-api-core",
+  "external/python/pyyaml",
+  "external/python/rsa",
+  "external/python/six",
+  "external/python/timeout-decorator",
+  "external/python/typing",
+  "external/python/uritemplates",
+  "external/rappor",
+  "external/renderscript-intrinsics-replacement-toolkit",
+  "external/replicaisland",
+  "external/rmi4utils",
+  "external/rnnoise",
+  "external/robolectric",
+  "external/roboto-flex-fonts",
+  "external/roboto-fonts",
+  "external/rootdev",
+  "external/rust/beto-rust",
+  "external/rust/crates/openssl",
+  "external/rust/cxx",
+  "external/rust/pica",
+  "external/ruy",
+  "external/s2-geometry-library-java",
+  "external/scapy",
+  "external/scrypt",
+  "external/scudo",
+  "external/seccomp-tests",
+  "external/selinux",
+  "external/setfilters",
+  "external/setupcompat",
+  "external/setupdesign",
+  "external/sg3_utils",
+  "external/shaderc/spirv-headers",
+  "external/shflags",
+  "external/skia",
+  "external/sl4a",
+  "external/slf4j",
+  "external/snakeyaml",
+  "external/sonic",
+  "external/sonivox",
+  "external/spdx-tools",
+  "external/speex",
+  "external/sqlite",
+  "external/squashfs-tools",
+  "external/starlark-go",
+  "external/strace",
+  "external/stressapptest",
+  "external/subsampling-scale-image-view",
+  "external/swiftshader",
+  "external/tagsoup",
+  "external/tcpdump",
+  "external/tensorflow",
+  "external/testng",
+  "external/tflite-support",
+  "external/timezone-boundary-builder",
+  "external/tinyalsa",
+  "external/tinyalsa_new",
+  "external/tinycompress",
+  "external/tinyxml2",
+  "external/toolchain-utils",
+  "external/toybox",
+  "external/tpm2-tss",
+  "external/trace-cmd",
+  "external/tremolo",
+  "external/truth",
+  "external/turbine",
+  "external/unicode",
+  "external/uwb",
+  "external/v4l2_codec2",
+  "external/vboot_reference",
+  "external/vixl",
+  "external/vogar",
+  "external/volley",
+  "external/vulkan-headers",
+  "external/vulkan-validation-layers",
+  "external/walt",
+  "external/wayland",
+  "external/wayland-protocols",
+  "external/webp",
+  "external/webrtc",
+  "external/wmediumd",
+  "external/wpa_supplicant_8",
+  "external/wuffs-mirror-release-c",
+  "external/wycheproof",
+  "external/xmp_toolkit",
+  "external/xz-embedded",
+  "external/xz-java",
+  "external/yapf",
+  "external/zlib",
+  "external/zopfli",
+  "external/zstd",
+  "external/zucchini",
+  "external/zxing",
+  "frameworks/av",
+  "frameworks/base",
+  "frameworks/compile/libbcc",
+  "frameworks/compile/mclinker",
+  "frameworks/compile/slang",
+  "frameworks/ex",
+  "frameworks/hardware/interfaces",
+  "frameworks/layoutlib",
+  "frameworks/libs/binary_translation",
+  "frameworks/libs/gsma_services",
+  "frameworks/libs/modules-utils",
+  "frameworks/libs/native_bridge_support",
+  "frameworks/libs/service_entitlement",
+  "frameworks/libs/systemui",
+  "frameworks/minikin",
+  "frameworks/multidex",
+  "frameworks/native",
+  "frameworks/opt/bitmap",
+  "frameworks/opt/calendar",
+  "frameworks/opt/car/services",
+  "frameworks/opt/car/setupwizard",
+  "frameworks/opt/chips",
+  "frameworks/opt/colorpicker",
+  "frameworks/opt/localepicker",
+  "frameworks/opt/net/ims",
+  "frameworks/opt/net/voip",
+  "frameworks/opt/net/wifi",
+  "frameworks/opt/photoviewer",
+  "frameworks/opt/setupwizard",
+  "frameworks/opt/telephony",
+  "frameworks/opt/timezonepicker",
+  "frameworks/opt/tv/tvsystem",
+  "frameworks/opt/vcard",
+  "frameworks/proto_logging",
+  "frameworks/rs",
+  "frameworks/wilhelm",
+  "hardware/broadcom/libbt",
+  "hardware/broadcom/wlan",
+  "hardware/google/apf",
+  "hardware/google/av",
+  "hardware/google/camera",
+  "hardware/google/gfxstream",
+  "hardware/google/interfaces",
+  "hardware/interfaces",
+  "hardware/invensense",
+  "hardware/libhardware",
+  "hardware/libhardware_legacy",
+  "hardware/nxp/nfc",
+  "hardware/nxp/secure_element",
+  "hardware/nxp/uwb",
+  "hardware/qcom/wlan",
+  "hardware/ril",
+  "hardware/samsung/nfc",
+  "hardware/st/nfc",
+  "hardware/st/secure_element",
+  "hardware/st/secure_element2",
+  "hardware/synaptics/wlan",
+  "hardware/ti/am57x",
+  "kernel/configs",
+  "kernel/prebuilts/6.1/arm64",
+  "kernel/prebuilts/6.1/x86_64",
+  "kernel/prebuilts/common-modules/virtual-device/6.1/arm64",
+  "kernel/prebuilts/common-modules/virtual-device/6.1/x86-64",
+  "kernel/prebuilts/common-modules/virtual-device/mainline/arm64",
+  "kernel/prebuilts/common-modules/virtual-device/mainline/x86-64",
+  "kernel/prebuilts/mainline/arm64",
+  "kernel/prebuilts/mainline/x86_64",
+  "kernel/tests",
+  "libcore",
+  "libnativehelper",
+  "packages/apps/BasicSmsReceiver",
+  "packages/apps/Browser2",
+  "packages/apps/Calendar",
+  "packages/apps/Camera2",
+  "packages/apps/Car/CalendarPrebuilt",
+  "packages/apps/Car/Cluster",
+  "packages/apps/Car/DataSubscriptionReference",
+  "packages/apps/Car/DebuggingRestrictionController",
+  "packages/apps/Car/DialerPrebuilt",
+  "packages/apps/Car/LatinIME",
+  "packages/apps/Car/Launcher",
+  "packages/apps/Car/LinkViewer",
+  "packages/apps/Car/LocalMediaPlayer",
+  "packages/apps/Car/MediaPrebuilt",
+  "packages/apps/Car/MessengerPrebuilt",
+  "packages/apps/Car/Notification",
+  "packages/apps/Car/Provision",
+  "packages/apps/Car/RadioPrebuilt",
+  "packages/apps/Car/RotaryController",
+  "packages/apps/Car/Settings",
+  "packages/apps/Car/SettingsIntelligence",
+  "packages/apps/Car/SystemUI",
+  "packages/apps/Car/SystemUpdater",
+  "packages/apps/Car/Templates",
+  "packages/apps/Car/VoiceControl",
+  "packages/apps/Car/systemlibs",
+  "packages/apps/CarrierConfig",
+  "packages/apps/CellBroadcastReceiver",
+  "packages/apps/CertInstaller",
+  "packages/apps/Contacts",
+  "packages/apps/DeskClock",
+  "packages/apps/DevCamera",
+  "packages/apps/Dialer",
+  "packages/apps/DocumentsUI",
+  "packages/apps/EmergencyInfo",
+  "packages/apps/Gallery",
+  "packages/apps/Gallery2",
+  "packages/apps/HTMLViewer",
+  "packages/apps/ImsServiceEntitlement",
+  "packages/apps/KeyChain",
+  "packages/apps/Launcher3",
+  "packages/apps/LegacyCamera",
+  "packages/apps/ManagedProvisioning",
+  "packages/apps/Messaging",
+  "packages/apps/Music",
+  "packages/apps/MusicFX",
+  "packages/apps/OnDeviceAppPrediction",
+  "packages/apps/PhoneCommon",
+  "packages/apps/Protips",
+  "packages/apps/Provision",
+  "packages/apps/QuickAccessWallet",
+  "packages/apps/QuickSearchBox",
+  "packages/apps/SafetyRegulatoryInfo",
+  "packages/apps/SampleLocationAttribution",
+  "packages/apps/SecureElement",
+  "packages/apps/Settings",
+  "packages/apps/SettingsIntelligence",
+  "packages/apps/SpareParts",
+  "packages/apps/Stk",
+  "packages/apps/StorageManager",
+  "packages/apps/SystemUIGo",
+  "packages/apps/TV",
+  "packages/apps/Tag",
+  "packages/apps/Test/connectivity",
+  "packages/apps/ThemePicker",
+  "packages/apps/Traceur",
+  "packages/apps/TvSettings",
+  "packages/apps/TvSystemUI",
+  "packages/apps/UniversalMediaPlayer",
+  "packages/apps/WallpaperPicker2",
+  "packages/inputmethods/LatinIME",
+  "packages/inputmethods/LeanbackIME",
+  "packages/modules/AdServices",
+  "packages/modules/AppSearch",
+  "packages/modules/ArtPrebuilt",
+  "packages/modules/Bluetooth",
+  "packages/modules/CaptivePortalLogin",
+  "packages/modules/CellBroadcastService",
+  "packages/modules/ConfigInfrastructure",
+  "packages/modules/Connectivity",
+  "packages/modules/DeviceLock",
+  "packages/modules/DnsResolver",
+  "packages/modules/ExtServices",
+  "packages/modules/GeoTZ",
+  "packages/modules/Gki",
+  "packages/modules/HealthFitness",
+  "packages/modules/IPsec",
+  "packages/modules/ImsMedia",
+  "packages/modules/IntentResolver",
+  "packages/modules/Media",
+  "packages/modules/ModuleMetadata",
+  "packages/modules/NetworkStack",
+  "packages/modules/NeuralNetworks",
+  "packages/modules/OnDevicePersonalization",
+  "packages/modules/Permission",
+  "packages/modules/RemoteKeyProvisioning",
+  "packages/modules/RuntimeI18n",
+  "packages/modules/Scheduling",
+  "packages/modules/SdkExtensions",
+  "packages/modules/StatsD",
+  "packages/modules/Telephony",
+  "packages/modules/ThreadNetwork",
+  "packages/modules/Uwb",
+  "packages/modules/Virtualization",
+  "packages/modules/Wifi",
+  "packages/modules/adb",
+  "packages/modules/common",
+  "packages/modules/vndk",
+  "packages/providers/BlockedNumberProvider",
+  "packages/providers/BookmarkProvider",
+  "packages/providers/CalendarProvider",
+  "packages/providers/CallLogProvider",
+  "packages/providers/ContactsProvider",
+  "packages/providers/DownloadProvider",
+  "packages/providers/MediaProvider",
+  "packages/providers/PartnerBookmarksProvider",
+  "packages/providers/TelephonyProvider",
+  "packages/providers/TvProvider",
+  "packages/providers/UserDictionaryProvider",
+  "packages/screensavers/Basic",
+  "packages/screensavers/PhotoTable",
+  "packages/services/AlternativeNetworkAccess",
+  "packages/services/BuiltInPrintService",
+  "packages/services/Car",
+  "packages/services/DeviceAsWebcam",
+  "packages/services/Iwlan",
+  "packages/services/Mms",
+  "packages/services/Mtp",
+  "packages/services/Telecomm",
+  "packages/services/Telephony",
+  "packages/wallpapers/LivePicker",
+  "pdk",
+  "platform_testing",
+  "prebuilts/abi-dumps/ndk",
+  "prebuilts/abi-dumps/platform",
+  "prebuilts/abi-dumps/vndk",
+  "prebuilts/android-emulator",
+  "prebuilts/asuite",
+  "prebuilts/bazel/common",
+  "prebuilts/build-tools",
+  "prebuilts/bundletool",
+  "prebuilts/checkcolor",
+  "prebuilts/checkstyle",
+  "prebuilts/clang-tools",
+  "prebuilts/clang/host/darwin-x86",
+  "prebuilts/clang/host/linux-x86",
+  "prebuilts/cmdline-tools",
+  "prebuilts/devtools",
+  "prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8",
+  "prebuilts/gcc/linux-x86/host/x86_64-w64-mingw32-4.8",
+  "prebuilts/go/darwin-x86",
+  "prebuilts/go/linux-x86",
+  "prebuilts/gradle-plugin",
+  "prebuilts/jdk/jdk8",
+  "prebuilts/ktlint",
+  "prebuilts/manifest-merger",
+  "prebuilts/maven_repo/bumptech",
+  "prebuilts/misc",
+  "prebuilts/module_sdk/AdServices",
+  "prebuilts/module_sdk/AppSearch",
+  "prebuilts/module_sdk/Bluetooth",
+  "prebuilts/module_sdk/ConfigInfrastructure",
+  "prebuilts/module_sdk/Connectivity",
+  "prebuilts/module_sdk/DeviceLock",
+  "prebuilts/module_sdk/HealthFitness",
+  "prebuilts/module_sdk/IPsec",
+  "prebuilts/module_sdk/Media",
+  "prebuilts/module_sdk/MediaProvider",
+  "prebuilts/module_sdk/OnDevicePersonalization",
+  "prebuilts/module_sdk/Permission",
+  "prebuilts/module_sdk/RemoteKeyProvisioning",
+  "prebuilts/module_sdk/Scheduling",
+  "prebuilts/module_sdk/SdkExtensions",
+  "prebuilts/module_sdk/StatsD",
+  "prebuilts/module_sdk/Uwb",
+  "prebuilts/module_sdk/Wifi",
+  "prebuilts/module_sdk/art",
+  "prebuilts/module_sdk/conscrypt",
+  "prebuilts/ndk",
+  "prebuilts/qemu-kernel",
+  "prebuilts/r8",
+  "prebuilts/remoteexecution-client",
+  "prebuilts/runtime",
+  "prebuilts/rust",
+  "prebuilts/sdk",
+  "prebuilts/tools",
+  "prebuilts/vndk/v31",
+  "prebuilts/vndk/v32",
+  "prebuilts/vndk/v33",
+  "sdk",
+  "system/apex",
+  "system/bpf",
+  "system/bpfprogs",
+  "system/ca-certificates",
+  "system/chre",
+  "system/connectivity/wificond",
+  "system/core",
+  "system/dmesgd",
+  "system/extras",
+  "system/gatekeeper",
+  "system/gsid",
+  "system/hardware/interfaces",
+  "system/hwservicemanager",
+  "system/incremental_delivery",
+  "system/keymaster",
+  "system/keymint",
+  "system/libartpalette",
+  "system/libbase",
+  "system/libcppbor",
+  "system/libfmq",
+  "system/libhidl",
+  "system/libhwbinder",
+  "system/libprocinfo",
+  "system/librustutils",
+  "system/libsysprop",
+  "system/libufdt",
+  "system/libvintf",
+  "system/libziparchive",
+  "system/linkerconfig",
+  "system/logging",
+  "system/media",
+  "system/memory/libdmabufheap",
+  "system/memory/libion",
+  "system/memory/libmeminfo",
+  "system/memory/libmemtrack",
+  "system/memory/libmemunreachable",
+  "system/memory/lmkd",
+  "system/netd",
+  "system/nvram",
+  "system/security",
+  "system/sepolicy",
+  "system/server_configurable_flags",
+  "system/teeui",
+  "system/testing/gtest_extras",
+  "system/timezone",
+  "system/tools/aidl",
+  "system/tools/hidl",
+  "system/tools/mkbootimg",
+  "system/tools/sysprop",
+  "system/tools/xsdc",
+  "system/unwinding",
+  "system/update_engine",
+  "system/vold",
+  "test/app_compat/csuite",
+  "test/catbox",
+  "test/cts-root",
+  "test/dittosuite",
+  "test/mlts/benchmark",
+  "test/mlts/models",
+  "test/robolectric-extensions",
+  "test/vts",
+  "test/vts-testcase/hal",
+  "test/vts-testcase/kernel",
+  "test/vts-testcase/nbu",
+  "test/vts-testcase/performance",
+  "test/vts-testcase/security",
+  "test/vts-testcase/vndk",
+  "toolchain/pgo-profiles",
+  "tools/aadevtools",
+  "tools/acloud",
+  "tools/apifinder",
+  "tools/apksig",
+  "tools/apkzlib",
+  "tools/asuite",
+  "tools/carrier_settings",
+  "tools/currysrc",
+  "tools/dexter",
+  "tools/doc_generation",
+  "tools/external/fat32lib",
+  "tools/external_updater",
+  "tools/loganalysis",
+  "tools/metalava",
+  "tools/ndkports",
+  "tools/netsim",
+  "tools/platform-compat",
+  "tools/repohooks",
+  "tools/security",
+  "tools/test/connectivity",
+  "tools/test/mobly_extensions",
+  "tools/test/mobly_snippets",
+  "tools/test/openhst",
+  "tools/tradefederation/prebuilts",
+  "tools/treble",
+  "tools/trebuchet"
+ ]
+}
