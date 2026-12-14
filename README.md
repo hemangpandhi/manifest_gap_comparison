@@ -26,7 +26,8 @@ Each report directory contains:
 
 | File | Contents |
 |---|---|
-| `report.md` | Summary, added/removed projects by area, moved/replaced projects, attribute changes, top projects by new commits, gap commits by project |
+| `report.html` | **Interactive report** (open it in a browser, works offline): plain-language summary, "where the missing changes are" chart by area, a project-by-project explorer of missing commits with search, Gitiles links, copy-SHAs for cherry-picking and per-project CSV, plus project and manifest tabs. The web service shows the same page. |
+| `report.md` | The same content as Markdown, for GitHub and code review |
 | `projects.csv` | One row per project: status, paths, area, new / old-only / gap commit counts |
 | `gaps.csv` | Every gap commit (project, SHA, Change-Id, author, time, automation flag, subject) |
 | `diff.json` / `commits.json` | Machine-readable output |
@@ -49,8 +50,13 @@ On the page you pick an old and a new manifest. Each can be:
 * an **uploaded or pasted XML** file, such as your vendor/BSP manifest. Use a flattened
   manifest, for example from `repo manifest -r`.
 
-Comparisons run in a background queue with a live progress bar. Each result has a stable
-link at `/r/<id>`, with sortable and filterable tables and CSV/JSON downloads. Identical
+Comparisons run in a background queue with a live progress bar and time estimate. Each
+result has a stable link at `/r/<id>`. The report opens with a plain-language verdict and a
+chart showing which source areas the missing changes are in, followed by a two-pane explorer:
+projects on the left, that project's missing commits on the right. Each commit links to
+Gitiles, and you can search, include release automation, copy SHAs (oldest first, ready for
+`git cherry-pick`) and export CSV. Deep links such as `/r/<id>#gaps=frameworks/base` open
+straight to one project. Identical
 requests on the same day reuse the earlier result.
 
 The API is documented at `/api`. A minimal request:

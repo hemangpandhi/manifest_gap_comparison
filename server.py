@@ -17,6 +17,7 @@ Stdlib only. Python 3.8+.
 from __future__ import annotations
 
 import concurrent.futures as cf
+import gzip
 import hashlib
 import html
 import json
@@ -202,7 +203,7 @@ def run_job(jid: str) -> None:
                                       req["ignore"], req["only"] or None, progress)
         write_job(jid, progress={"phase": "Writing report", "done": 0, "total": 0})
         mg.write_reports(d, diff, commits)
-        write_job(jid, status="done", finished=time.time(), elapsed=round(time.time() - t0, 1),
+        write_job(jid, status="done", finished=time.time(), elapsed=round(time.time() - t0, 1), headline=None,
                   summary=mg.summarize(diff, commits),
                   progress={"phase": "done", "done": 1, "total": 1})
     except mg.GapError as e:
@@ -258,104 +259,124 @@ def _ref_sort_key(r: str):
 E = html.escape
 
 CSS = """
-:root{--bg:#f7f7f5;--fg:#1d1d1b;--muted:#6b6b66;--card:#fff;--line:#e3e2dc;--accent:#2f6f4f;
---accent-fg:#fff;--add:#2f7d4a;--rm:#b3412f;--warn:#9a6a00;--code:#f0efe9;--bar:#dfe9e3}
-@media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe6;--muted:#a3a29b;--card:#1d1d1b;
---line:#33322e;--accent:#6fbf93;--accent-fg:#0f1f17;--add:#7cc997;--rm:#e8907e;--warn:#e0b55a;
---code:#262623;--bar:#24382d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
-font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--accent)}code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
-code{background:var(--code);padding:1px 5px;border-radius:4px}
-header{border-bottom:1px solid var(--line);background:var(--card)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-header .wrap{display:flex;align-items:center;gap:16px;height:56px}
-header a.brand{font-weight:650;text-decoration:none;color:var(--fg);font-size:17px}
-header nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:14px}
-main{padding:24px 0 64px}h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 10px}
-.sub{color:var(--muted);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:760px){.grid2{grid-template-columns:1fr}}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input[type=text],input[type=url],input[type=number],select,textarea{width:100%;padding:8px 10px;
-border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:inherit}
-textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:12px}
-.tabs{display:flex;gap:4px;margin:6px 0 4px}.tabs button{flex:1;padding:6px;border:1px solid var(--line);
-background:transparent;color:var(--muted);border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
-.tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-.btn{display:inline-block;padding:9px 18px;border-radius:8px;border:1px solid var(--accent);
-background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--accent)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-details summary{cursor:pointer;color:var(--muted);font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;
-border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;
-position:sticky;top:0;background:var(--card);cursor:pointer;user-select:none}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{max-height:520px;overflow:auto}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.stat span{color:var(--muted);font-size:12.5px}
-.add{color:var(--add)}.rm{color:var(--rm)}.warn{color:var(--warn)}.muted{color:var(--muted)}
-.bar{height:10px;background:var(--bar);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;
-background:var(--accent);transition:width .4s}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid var(--line)}
-.filter{max-width:320px;margin:0 0 8px}.err{border-color:var(--rm);color:var(--rm)}
-.toc a{margin-right:12px;font-size:14px}
+:root{color-scheme:light dark;--bg:#f6f6f3;--panel:#fff;--panel-2:#fbfbf9;--fg:#1c1c1a;--fg-2:#4a4a45;--muted:#77776f;
+--line:#e4e3dd;--line-2:#efeee9;--hover:#f2f1ec;--sel-line:#b9d3c3;--accent:#2c6e4f;--accent-soft:#e3efe8;--accent-fg:#fff;
+--gap:#b45309;--gap-soft:#fdf0e1;--add:#2f7d4a;--rm:#b3412f;--rm-soft:#f8e6e2;--code:#f0efea;
+--shadow:0 1px 2px rgba(20,20,10,.05),0 2px 8px rgba(20,20,10,.04);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--panel:#1b1b19;--panel-2:#191917;--fg:#ecebe5;--fg-2:#c9c8c1;
+--muted:#9a9990;--line:#2e2d29;--line-2:#262522;--hover:#23231f;--sel-line:#3c6b52;--accent:#74c69b;--accent-soft:#1e3127;
+--accent-fg:#0e1a13;--gap:#f0a65a;--gap-soft:#33251a;--add:#7fcf9b;--rm:#ee9583;--rm-soft:#35201c;--code:#262522;--shadow:none}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code,.mono{font-family:var(--mono);font-size:.9em}code{background:var(--code);padding:1px 5px;border-radius:4px}
+.muted{color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}@media (max-width:640px){.wrap{padding:0 14px}}
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:54px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;color:var(--fg);font-size:16px;white-space:nowrap}
+.brand:hover{text-decoration:none}.logo{width:22px;height:22px;border-radius:6px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:14px;height:14px}
+.top nav{display:flex;gap:16px;margin-left:auto}.top nav a{color:var(--muted);font-size:13.5px;white-space:nowrap}
+@media (max-width:640px){.top nav a:not(:first-child){display:none}}
+main{padding:30px 0 70px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:16px;margin:34px 0 12px}
+.sub{color:var(--fg-2);margin:0 0 22px;max-width:760px;font-size:15.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.pad{padding:18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:0;align-items:stretch}
+.pair .mid{display:grid;place-items:center;color:var(--muted);font-size:22px}
+@media (max-width:820px){.pair{grid-template-columns:1fr}.pair .mid{transform:rotate(90deg);padding:6px}}
+.side-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.side-h small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.side-h b{font-size:15px}
+label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px;font-weight:550}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);
+border-radius:8px;background:var(--panel-2);color:var(--fg);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sel-line);outline-offset:-1px}
+input.big{font-family:var(--mono);font-size:15px;padding:11px 12px}
+textarea{min-height:120px;font-family:var(--mono);font-size:12px}
+.seg{display:inline-flex;background:var(--line-2);border-radius:9px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--fg-2);padding:5px 11px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--panel);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:9px;border:1px solid var(--accent);
+background:var(--accent);color:var(--accent-fg);font:inherit;font-weight:650;cursor:pointer;text-decoration:none}
+.btn:hover{text-decoration:none;filter:brightness(1.05)}
+.chipbtn{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;
+cursor:pointer;color:var(--fg-2)}
+.chipbtn:hover{border-color:var(--sel-line);color:var(--fg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:820px){.opts{grid-template-columns:1fr}}
+.switch{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.switch input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
+.switch b{display:block;color:var(--fg);font-weight:600}.switch span{color:var(--muted);font-size:13px;font-weight:400}
+.runbar{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.jobs{display:grid;gap:8px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:12px 16px;align-items:center}
+.job:hover{border-color:var(--sel-line);text-decoration:none}
+.job .t{font-family:var(--mono);font-size:13.5px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .m{font-size:12.5px;color:var(--muted)}
+.job .nums{display:flex;gap:14px;font-size:13px;font-variant-numeric:tabular-nums;justify-content:flex-end;grid-row:span 2}
+.job .nums b{display:block;font-size:16px}.job .nums span{color:var(--muted);font-size:11.5px}
+.gap{color:var(--gap)}.add{color:var(--add)}.rm{color:var(--rm)}
+.status{font-size:11.5px;font-weight:650;padding:1px 8px;border-radius:99px;background:var(--line-2);color:var(--fg-2);margin-left:6px}
+.status.failed{background:var(--rm-soft);color:var(--rm)}.status.running,.status.queued{background:var(--gap-soft);color:var(--gap)}
+.progress{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden;margin:14px 0 8px}
+.progress i{display:block;height:100%;background:var(--accent);transition:width .5s}
+.progress.ind i{width:30%;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+.steps{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:6px}
+.steps .on{color:var(--fg);font-weight:600}.steps .ok{color:var(--add)}
+.err{border-color:var(--rm);background:var(--rm-soft);color:var(--rm)}
+pre{white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line-2)}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 """
 
-SORT_JS = """
-document.querySelectorAll('table.sortable th').forEach((th,i)=>th.addEventListener('click',()=>{
- const t=th.closest('table'),tb=t.tBodies[0],rows=[...tb.rows],asc=th.dataset.asc!=='1';
- t.querySelectorAll('th').forEach(x=>delete x.dataset.asc);th.dataset.asc=asc?'1':'0';
- const v=r=>{const s=r.cells[i]?r.cells[i].innerText.replace(/[,+]/g,''):'';const n=parseFloat(s);
-  return isNaN(n)?s.toLowerCase():n};
- rows.sort((a,b)=>{const x=v(a),y=v(b);return (x>y?1:x<y?-1:0)*(asc?1:-1)});rows.forEach(r=>tb.appendChild(r))}));
-document.querySelectorAll('input.filter').forEach(inp=>inp.addEventListener('input',()=>{
- const q=inp.value.toLowerCase(),t=document.getElementById(inp.dataset.for);
- [...t.tBodies[0].rows].forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')}));
-"""
+LOGO = ('<span class="logo"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2">'
+        '<path d="M2 5h8M6 1l4 4-4 4M14 11H6M10 7l-4 4 4 4"/></svg></span>')
 
 
 def page(title: str, body: str, extra_head: str = "") -> bytes:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><style>{CSS}</style>{extra_head}</head><body>
-<header><div class="wrap"><a class="brand" href="/">Manifest gap</a>
+<header class="top"><div class="wrap"><a class="brand" href="/">{LOGO}Manifest gap</a>
 <nav><a href="/">New comparison</a><a href="/jobs">Recent</a><a href="/api">API</a>
 <a href="https://github.com/hemangpandhi/manifest_gap_comparison">Source</a></nav></div></header>
-<main><div class="wrap">{body}</div></main><script>{SORT_JS}</script></body></html>""".encode()
+<main><div class="wrap">{body}</div></main></body></html>""".encode()
 
 
-def side_form(which: str, title: str) -> str:
+def side_form(which: str, title: str, kicker: str) -> str:
     host_opts = "".join(f'<option value="{E(h)}">{E(h)}</option>' for h in HOSTS.names())
-    url_tab = '<button type="button" data-t="url">URL</button>' if ALLOW_URLS else \
-        '<button type="button" data-t="url">Gitiles URL</button>'
+    url_label = "Gitiles file URL" + (" or any raw XML URL" if ALLOW_URLS else "")
     return f"""
-<div class="card side" data-side="{which}">
- <b>{title}</b>
- <div class="tabs"><button type="button" class="on" data-t="ref">Tag / branch</button>{url_tab}
- <button type="button" data-t="xml">Upload / paste XML</button></div>
+<div class="card pad side" data-side="{which}">
+ <div class="side-h"><small>{kicker}</small><b>{title}</b></div>
+ <div class="seg"><button type="button" class="on" data-t="ref">Tag / branch</button><button type="button" data-t="url">URL</button>
+ <button type="button" data-t="xml">Upload XML</button></div>
  <div class="pane" data-t="ref">
-  <label>Tag or branch</label>
-  <input type="text" name="ref" list="refs-{which}" placeholder="android-17.0.0_r1" autocomplete="off">
+  <label>Release tag or branch</label>
+  <input class="big" type="text" name="ref" list="refs-{which}" placeholder="{'android-17.0.0_r1' if which == 'old' else 'android-17.0.0_r2'}" autocomplete="off" spellcheck="false">
   <datalist id="refs-{which}"></datalist>
-  <details><summary>Manifest repository</summary>
+  <details><summary>Manifest repository: <span class="mono" data-repo>aosp · platform/manifest · default.xml</span></summary>
    <label>Host</label><select name="host">{host_opts}</select>
    <label>Manifest project</label><input type="text" name="project" value="platform/manifest">
    <label>Manifest file</label><input type="text" name="file" value="default.xml">
   </details>
  </div>
  <div class="pane" data-t="url" hidden>
-  <label>Manifest URL (Gitiles file URL{', or any raw XML URL' if ALLOW_URLS else ''})</label>
+  <label>{url_label}</label>
   <input type="url" name="url" placeholder="https://android.googlesource.com/platform/manifest/+/refs/tags/android-17.0.0_r2/default.xml">
   <label>Base for relative &lt;remote fetch&gt; (optional)</label>
   <input type="text" name="remote_base" placeholder="https://android.googlesource.com/platform/manifest">
  </div>
  <div class="pane" data-t="xml" hidden>
   <label>Name</label><input type="text" name="name" placeholder="vendor-bsp">
-  <label>Manifest file (or paste below; use a fully flattened manifest, e.g. <code>repo manifest -r</code>)</label>
+  <label>Flattened manifest (<code>repo manifest -r</code>): choose a file or paste</label>
   <input type="file" accept=".xml,text/xml">
-  <textarea name="xml" placeholder="&lt;manifest&gt;…"></textarea>
+  <textarea name="xml" placeholder="&lt;manifest&gt;…" style="margin-top:8px"></textarea>
   <label>Base for relative &lt;remote fetch&gt; (optional)</label>
   <input type="text" name="remote_base_xml" placeholder="https://android.googlesource.com/platform/manifest">
  </div>
@@ -367,8 +388,8 @@ const refsLoaded={};
 function sideEl(w){return document.querySelector('.side[data-side="'+w+'"]')}
 document.querySelectorAll('.side').forEach(s=>{
  s.dataset.type='ref';
- s.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-  s.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ s.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  s.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));
   s.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.t!==b.dataset.t);s.dataset.type=b.dataset.t});
  const f=s.querySelector('input[type=file]');f.onchange=()=>{const r=new FileReader();
   r.onload=()=>{s.querySelector('[name=xml]').value=r.result;
@@ -379,7 +400,8 @@ document.querySelectorAll('.side').forEach(s=>{
   fetch('/api/refs?host='+encodeURIComponent(h)+'&project='+encodeURIComponent(p)).then(r=>r.json())
   .then(j=>{refsLoaded[k]=j.refs||[];fill(s,refsLoaded[k])}).catch(()=>{})};
  s.querySelector('[name=ref]').addEventListener('focus',load,{once:false});
- s.querySelector('[name=host]').onchange=load;s.querySelector('[name=project]').onchange=load;
+ const repo=()=>{s.querySelector('[data-repo]').textContent=[s.querySelector('[name=host]').value,s.querySelector('[name=project]').value,s.querySelector('[name=file]').value].join(' · ')};
+ ['host','project','file'].forEach(n=>s.querySelector('[name='+n+']').addEventListener('change',()=>{repo();load()}));
 });
 function fill(s,refs){const dl=s.querySelector('datalist');if(dl.dataset.n==refs.length)return;
  dl.innerHTML=refs.slice(0,3000).map(r=>'<option value="'+r.replace(/"/g,'&quot;')+'">').join('');dl.dataset.n=refs.length}
@@ -388,7 +410,7 @@ function sideVal(w){const s=sideEl(w),q=n=>s.querySelector('[name='+n+']').value
  if(t==='url')return{type:'url',url:q('url'),remote_base:q('remote_base')};
  return{type:'xml',xml:s.querySelector('[name=xml]').value,name:q('name'),remote_base:q('remote_base_xml')}}
 function preset(a,b){[['old',a],['new',b]].forEach(([w,v])=>{const s=sideEl(w);
- s.querySelector('.tabs button[data-t=ref]').click();s.querySelector('[name=ref]').value=v;
+ s.querySelector('.seg button[data-t=ref]').click();s.querySelector('[name=ref]').value=v;
  s.querySelector('[name=host]').value='aosp';s.querySelector('[name=project]').value='platform/manifest';
  s.querySelector('[name=file]').value='default.xml'})}
 document.getElementById('go').onclick=async()=>{
@@ -400,74 +422,86 @@ document.getElementById('go').onclick=async()=>{
   cap:+document.getElementById('cap').value||20000,refresh:document.getElementById('refresh').checked};
  try{const r=await fetch('/api/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json();if(!r.ok)throw new Error(j.error||r.statusText);location.href=j.url}
- catch(e){msg.textContent=e.message;msg.className='rm'}};
+ catch(e){msg.textContent=e.message;msg.className='rm';document.getElementById('go').disabled=false}};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.preset.split('|');preset(a,c)});
 """
 
 
+PRESETS = [("17 r1 → 17 r2", "android-17.0.0_r1", "android-17.0.0_r2"),
+           ("AAOS 14 LTS 7 → 17 r1", "android-automotiveos-14.0.0_lts7", "android-17.0.0_r1"),
+           ("AAOS 15 LTS 5 → 17 r2", "android-automotiveos-15.0.0_lts5", "android-17.0.0_r2"),
+           ("AAOS 14 LTS 7 → 15 LTS 5", "android-automotiveos-14.0.0_lts7", "android-automotiveos-15.0.0_lts5")]
+
+
 def index_page() -> bytes:
+    presets = "".join(f'<button class="chipbtn" type="button" title="{E(a)} → {E(b)}" data-preset="{E(a)}|{E(b)}">{E(n)}</button>'
+                      for n, a, b in PRESETS)
     body = f"""
-<h1>Compare two Android manifests</h1>
-<p class="sub">Find which projects were added, removed or moved between two <code>repo</code> manifests,
-how many commits each project gained, and which commits on the old side never reached the new side.</p>
-<div class="row" style="margin-bottom:14px">
- <span class="muted" style="font-size:14px">Presets:</span>
- <button class="btn ghost" type="button" onclick="preset('android-17.0.0_r1','android-17.0.0_r2')">17 r1 → 17 r2</button>
- <button class="btn ghost" type="button" onclick="preset('android-automotiveos-14.0.0_lts7','android-17.0.0_r1')">14 AAOS LTS 7 → 17 r1</button>
- <button class="btn ghost" type="button" onclick="preset('android-automotiveos-15.0.0_lts5','android-17.0.0_r2')">15 AAOS LTS 5 → 17 r2</button>
-</div>
-<div class="grid2">{side_form('old', 'Old (baseline)')}{side_form('new', 'New (target)')}</div>
-<div class="card" style="margin-top:16px">
- <label style="display:flex;gap:8px;align-items:center;color:var(--fg);font-size:15px;margin:0">
-  <input type="checkbox" id="commits" checked> Compare commits and find gap commits
-  <span class="muted" style="font-size:13px">(minutes on first run, cached afterwards)</span></label>
- <details style="margin-top:10px"><summary>Options</summary>
-  <div class="grid2">
-   <div><label>Only these paths (globs, one per line)</label><textarea id="only" style="min-height:70px"
-     placeholder="packages/services/Car*&#10;hardware/interfaces"></textarea></div>
-   <div><label>Skip paths (default: prebuilts/*, */prebuilts/*, toolchain/*)</label><textarea id="ignore"
-     style="min-height:70px"></textarea></div>
+<h1>What changed between two Android releases?</h1>
+<p class="sub">Compare any two <code>repo</code> manifests: projects added and removed, commits gained, and the
+<b>changes in the old release that never made it into the new one</b>.</p>
+<div class="row" style="margin-bottom:16px"><span class="muted" style="font-size:13px">Try:</span>{presets}</div>
+<div class="pair">{side_form('old', 'Old release', 'Baseline')}<div class="mid">→</div>{side_form('new', 'New release', 'Target')}</div>
+<div class="card pad" style="margin-top:14px">
+ <label class="switch" style="margin:0"><input type="checkbox" id="commits" checked>
+  <div><b>Find missing changes</b><span>Compare commit history project by project. Takes minutes on a first run; repeat runs use the cache.</span></div></label>
+ <details><summary>Advanced options</summary>
+  <div class="opts">
+   <div><label>Only these paths (globs, one per line)</label><textarea id="only" style="min-height:70px" placeholder="packages/services/Car*&#10;hardware/interfaces"></textarea></div>
+   <div><label>Skip these paths (default: prebuilts, toolchain)</label><textarea id="ignore" style="min-height:70px"></textarea></div>
   </div>
-  <label>Max commits counted per project and direction</label><input type="number" id="cap" value="20000" min="100" max="200000" style="max-width:200px">
-  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="refresh"> Re-run even if today's result exists</label>
+  <div class="opts">
+   <div><label>Max commits counted per project and direction</label><input type="number" id="cap" value="20000" min="100" max="200000"></div>
+   <div><label>&nbsp;</label><label class="switch" style="margin:0"><input type="checkbox" id="refresh"><div><b style="font-weight:500">Re-run even if today's result exists</b></div></label></div>
+  </div>
  </details>
- <div class="row" style="margin-top:14px"><button class="btn" id="go" type="button">Compare</button><span id="msg"></span></div>
+ <div class="runbar"><span id="msg" class="muted"></span><button class="btn" id="go" type="button">Compare releases →</button></div>
 </div>
-<h2>Recent comparisons</h2>{jobs_table(recent_jobs(10))}
+<h2>Recent comparisons</h2>{jobs_list(recent_jobs(8))}
+<p style="margin-top:10px"><a href="/jobs">All comparisons →</a></p>
 <script>{FORM_JS}</script>"""
     return page("Manifest gap comparison", body)
 
 
-def jobs_table(jobs: list) -> str:
+def headline(job: dict) -> dict:
+    """Key numbers for job lists, computed once and stored on the job."""
+    if job.get("headline") or job.get("status") != "done":
+        return job.get("headline") or {}
+    d = job_dir(job["id"])
+    try:
+        diff = json.loads((d / "diff.json").read_text())
+        commits = json.loads((d / "commits.json").read_text()) if (d / "commits.json").exists() else None
+    except (OSError, ValueError):
+        return {}
+    mg.classify_noise(commits)
+    ok = [c for c in (commits or {}).get("projects", {}).values() if "error" not in c]
+    h = {"added": diff["summary"]["added"], "removed": diff["summary"]["removed"],
+         "missing": sum(mg._actionable(c) for c in ok) if commits else None,
+         "projects": sum(1 for c in ok if mg._actionable(c)) if commits else None}
+    write_job(job["id"], headline=h)
+    return h
+
+
+def jobs_list(jobs: list) -> str:
     if not jobs:
-        return '<p class="muted">None yet.</p>'
-    rows = []
+        return '<p class="muted">None yet. Pick a preset above to start.</p>'
+    out = []
     for j in jobs:
         st = j.get("status", "")
-        cls = {"done": "add", "failed": "rm"}.get(st, "warn")
-        rows.append(f"<tr><td><a href='/r/{E(j['id'])}'>{E(j.get('old_label', ''))} → "
-                    f"{E(j.get('new_label', ''))}</a></td><td class='{cls}'>{E(st)}</td>"
-                    f"<td class='muted'>{time.strftime('%Y-%m-%d %H:%M', time.localtime(j.get('created', 0)))}</td></tr>")
-    return ("<div class='card scroll'><table><thead><tr><th>Comparison</th><th>Status</th><th>Created</th>"
-            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table></div>")
-
-
-def _table(tid: str, cols: list, rows: list, numeric: set = frozenset(), filt: bool = True) -> str:
-    if not rows:
-        return '<p class="muted">None.</p>'
-    head = "".join(f"<th class='{'n' if i in numeric else ''}'>{E(c)}</th>" for i, c in enumerate(cols))
-    body = "".join("<tr>" + "".join(f"<td class='{'n' if i in numeric else ''}'>{c}</td>"
-                                    for i, c in enumerate(r)) + "</tr>" for r in rows)
-    f = f"<input class='filter' type='text' placeholder='Filter…' data-for='{tid}'>" if filt and len(rows) > 8 else ""
-    return (f"{f}<div class='card scroll' style='padding:0'><table id='{tid}' class='sortable'>"
-            f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>")
-
-
-def commit_link(c: dict, proj: dict) -> str:
-    host = proj.get("host", "")
-    sha = c["commit"]
-    if host:
-        return f"<a class='mono' href='{E(host)}/{E(proj['name'])}/+/{E(sha)}'>{E(sha[:10])}</a>"
-    return f"<span class='mono'>{E(sha[:10])}</span>"
+        h = headline(j)
+        nums = ""
+        if st == "done":
+            if h.get("missing") is not None:
+                nums += f"<div><b class='gap'>{h['missing']:,}</b><span>missing</span></div>"
+            nums += (f"<div><b><span class='add'>+{h.get('added', 0)}</span> <span class='rm'>−{h.get('removed', 0)}</span></b>"
+                     f"<span>projects</span></div>")
+        when = time.strftime("%Y-%m-%d %H:%M", time.localtime(j.get("created", 0)))
+        badge = "" if st == "done" else f"<span class='status {E(st)}'>{E(st)}</span>"
+        out.append(f"<a class='card job' href='/r/{E(j['id'])}'><div class='t'>{E(j.get('old_label', ''))} → "
+                   f"{E(j.get('new_label', ''))}{badge}</div><div class='nums'>{nums}</div>"
+                   f"<div class='m'>{when}{' · project diff only' if not j.get('request', {}).get('commits', True) else ''}"
+                   f"{(' · ' + E(j.get('error') or '')[:120]) if st == 'failed' else ''}</div></a>")
+    return "<div class='jobs'>" + "".join(out) + "</div>"
 
 
 def job_page(jid: str) -> bytes:
@@ -478,110 +512,56 @@ def job_page(jid: str) -> bytes:
     head = f"<h1>{E(title)}</h1>"
     st = job.get("status")
     if st in ("queued", "running"):
-        pr = job.get("progress", {})
-        pct = int(100 * pr.get("done", 0) / pr["total"]) if pr.get("total") else (3 if st == "running" else 0)
-        body = f"""{head}<p class="sub">Running. This page updates by itself; you can also bookmark it and come back.</p>
-<div class="card"><div class="row" style="justify-content:space-between"><b id="phase">{E(pr.get('phase', st))}</b>
-<span id="cnt" class="muted">{pr.get('done', 0)} / {pr.get('total', 0)} projects</span></div>
-<div class="bar" style="margin-top:10px"><i id="fill" style="width:{pct}%"></i></div></div>
-<script>setInterval(async()=>{{const j=await (await fetch('/api/jobs/{jid}')).json();
-if(j.status==='done'||j.status==='failed'){{location.reload();return}}
-const p=j.progress||{{}};document.getElementById('phase').textContent=p.phase||j.status;
-document.getElementById('cnt').textContent=(p.done||0)+' / '+(p.total||0)+' projects';
-document.getElementById('fill').style.width=(p.total?Math.round(100*p.done/p.total):3)+'%'}},2000)</script>"""
-        return page(title, body)
+        body = f"""<div class="card pad" style="max-width:760px;margin:30px auto 0">
+<div class="side-h"><small>Comparing</small></div>
+<h1 style="font-family:var(--mono);font-size:20px;word-break:break-all">{E(job.get('old_label'))} <span class="muted">→</span> {E(job.get('new_label'))}</h1>
+<div class="progress ind" id="bar"><i id="fill"></i></div>
+<div class="row" style="justify-content:space-between"><b id="phase">Starting…</b><span id="cnt" class="muted"></span></div>
+<div class="steps" id="steps"><span data-s="Fetching manifests">1 · Fetch manifests</span><span data-s="Comparing commits">2 · Compare commits</span><span data-s="Writing report">3 · Build report</span></div>
+<p class="muted" style="font-size:13px;margin:16px 0 0">This page updates by itself. You can close it and come back to this link later; the comparison keeps running on the server.</p>
+</div>
+<script>
+const order=['Fetching manifests','Comparing commits','Writing report'];let first=null;
+async function tick(){{
+ const j=await (await fetch('/api/jobs/{jid}')).json();
+ if(j.status==='done'||j.status==='failed'){{location.reload();return}}
+ const p=j.progress||{{}},ph=p.phase||j.status;
+ document.getElementById('phase').textContent=j.status==='queued'?'Waiting for a free worker…':ph;
+ const idx=order.indexOf(ph);
+ document.querySelectorAll('#steps span').forEach((e,i)=>{{e.className=i<idx?'ok':i===idx?'on':''}});
+ const bar=document.getElementById('bar'),fill=document.getElementById('fill');
+ if(p.total){{bar.classList.remove('ind');fill.style.width=Math.max(2,Math.round(100*p.done/p.total))+'%';
+  const now=Date.now()/1000;if(!first||p.done<first.d)first={{t:now,d:p.done}};
+  let eta='';const rate=(p.done-first.d)/(now-first.t);
+  if(rate>0&&p.done<p.total){{const s=(p.total-p.done)/rate;eta=s>90?` · about ${{Math.round(s/60)}} min left`:` · under 2 min left`}}
+  document.getElementById('cnt').textContent=`${{p.done.toLocaleString()}} of ${{p.total.toLocaleString()}} projects${{eta}}`;
+ }}else{{bar.classList.add('ind');document.getElementById('cnt').textContent=''}}
+}}
+tick();setInterval(tick,2000);
+</script>"""
+        return page(f"Comparing {job.get('old_label')} → {job.get('new_label')}", body)
     if st == "failed":
-        return page(title, f"{head}<div class='card err'><b>Failed:</b> {E(job.get('error') or '')}</div>"
-                           f"<p><a href='/'>Try another comparison</a></p>")
+        return page("Comparison failed", f"""<div class="card pad err" style="max-width:760px;margin:30px auto 0">
+<b>Comparison failed</b><p style="margin:6px 0 0">{E(job.get('error') or 'Unknown error')}</p></div>
+<p style="text-align:center"><a href="/">← Try another comparison</a></p>""")
 
     d = job_dir(jid)
     diff = json.loads((d / "diff.json").read_text())
     commits = json.loads((d / "commits.json").read_text()) if (d / "commits.json").exists() else None
-    cp = (commits or {}).get("projects", {})
-    o, n, s = diff["old"], diff["new"], diff["summary"]
-
-    stats = [("Projects", f"{o['project_count']:,} → {n['project_count']:,}", ""),
-             ("Added", f"+{s['added']:,}", "add"), ("Removed", f"−{s['removed']:,}", "rm"),
-             ("Moved / replaced", f"{s['moved']:,} / {s['replaced']:,}", ""),
-             ("Attribute changes", f"{s['attribute_changes']:,}", "")]
-    if commits:
-        ok = [c for c in cp.values() if "error" not in c]
-        stats += [("New commits", f"{sum(c['new_commits'] for c in ok):,}", ""),
-                  ("Actionable gap commits", f"{sum(mg._actionable(c) for c in ok):,}", "warn"),
-                  ("Projects with errors", f"{len(cp) - len(ok):,}", "rm" if len(cp) != len(ok) else "")]
-    stat_html = "".join(f"<div class='stat'><b class='{c}'>{E(v)}</b><span>{E(k)}</span></div>" for k, v, c in stats)
-    dl = " ".join(f"<a class='pill' href='/r/{jid}/{f}'>{f}</a>" for f in DOWNLOADS if (d / f).exists())
-
-    secs = []
-    toc = []
-
-    def sec(anchor, title, html_):
-        toc.append(f"<a href='#{anchor}'>{E(title)}</a>")
-        secs.append(f"<h2 id='{anchor}'>{E(title)}</h2>{html_}")
-
-    if commits:
-        gaps = sorted(((p, c) for p, c in cp.items() if c.get("gap_commits")),
-                      key=lambda kv: (-mg._actionable(kv[1]), -len(kv[1]["gap_commits"]), kv[0]))
-        blocks = []
-        for p, c in gaps:
-            act = [g for g in c["gap_commits"] if not g.get("noise")]
-            noise = len(c["gap_commits"]) - len(act)
-            if not act:
-                continue
-            items = "".join(f"<tr><td>{commit_link(g, c)}</td><td>{E(g['subject'])}</td>"
-                            f"<td class='muted'>{E(g['author'])}</td><td class='muted'>{E(g['time'][4:16])}</td></tr>"
-                            for g in act[:300])
-            more = f"<p class='muted'>…and {len(act) - 300} more in gaps.csv</p>" if len(act) > 300 else ""
-            trunc = " <span class='pill warn'>match pool truncated</span>" if c.get("gap_match_pool_truncated") else ""
-            blocks.append(f"<details class='card' style='margin-bottom:8px'><summary><code>{E(p)}</code> — "
-                          f"<b>{len(act):,}</b> actionable"
-                          f"{f', {noise:,} release-automation' if noise else ''}{trunc}</summary>"
-                          f"<div class='scroll' style='margin-top:8px'><table>{items}</table></div>{more}</details>")
-        sec("gaps", "Gap commits (old side only)",
-            "<p class='muted'>Commits reachable from the old revision but not the new one, with no new-side commit "
-            "carrying the same Change-Id or subject. These are candidates to port forward, or to confirm as "
-            "intentionally dropped. Release-automation commits (version bumps, merge bookkeeping) are hidden "
-            "here and included in <code>gaps.csv</code>.</p>" + ("".join(blocks) or "<p class='muted'>None.</p>"))
-        ok = {p: c for p, c in cp.items() if "error" not in c}
-        rows = [[f"<code>{E(p)}</code>", f"{c['new_commits']:,}{'+' if c['new_truncated'] else ''}",
-                 f"{c['old_only_commits']:,}", f"{mg._actionable(c):,}"]
-                for p, c in sorted(ok.items(), key=lambda kv: -kv[1]["new_commits"]) if c["new_commits"] or c["old_only_commits"]]
-        sec("commits", "Commit delta per project",
-            _table("t-commits", ["Path", "New commits", "Old-only", "Actionable gap"], rows, {1, 2, 3}))
-    sec("added", f"Added projects ({s['added']})",
-        _table("t-added", ["Path", "Name", "Groups"],
-               [[f"<code>{E(x['path'])}</code>", E(x["name"]), E(", ".join(x["groups"]))] for x in diff["added"]]))
-    sec("removed", f"Removed projects ({s['removed']})",
-        _table("t-removed", ["Path", "Name", "Groups"],
-               [[f"<code>{E(x['path'])}</code>", E(x["name"]), E(", ".join(x["groups"]))] for x in diff["removed"]]))
-    if diff["moved"] or diff["replaced"]:
-        sec("moved", "Moved and replaced projects",
-            _table("t-moved", ["Kind", "Name(s)", "Old path", "New path"],
-                   [["moved", E(x["name"]), f"<code>{E(x['old_path'])}</code>", f"<code>{E(x['new_path'])}</code>"]
-                    for x in diff["moved"]] +
-                   [["replaced", E(f"{x['old_name']} → {x['new_name']}"), f"<code>{E(x['path'])}</code>",
-                     f"<code>{E(x['path'])}</code>"] for x in diff["replaced"]]))
-    sec("attrs", f"Attribute changes ({s['attribute_changes']})",
-        _table("t-attrs", ["Path", "Changes"],
-               [[f"<code>{E(x['path'])}</code>", E(mg._fmt_changes(x["changes"]))] for x in diff["attribute_changes"]]))
-    if commits:
-        errs = [[f"<code>{E(p)}</code>", E(c["error"])] for p, c in sorted(cp.items()) if "error" in c]
-        if errs:
-            sec("errors", f"Projects with errors ({len(errs)})", _table("t-errs", ["Path", "Error"], errs))
-
-    meta = (f"<code>{E(o['default_revision'])}</code> → <code>{E(n['default_revision'])}</code>"
-            f" · finished {time.strftime('%Y-%m-%d %H:%M', time.localtime(job.get('finished', 0)))}"
-            f" in {job.get('elapsed', 0):.0f}s")
-    body = (f"{head}<p class='sub'>{meta}</p><div class='stats'>{stat_html}</div>"
-            f"<p style='margin-top:14px'>Download: {dl}</p><p class='toc'>{' '.join(toc)}</p>{''.join(secs)}")
-    return page(title, body)
+    view = mg.build_view(diff, commits, {
+        "old": job.get("old_label") or diff["old"]["label"],
+        "new": job.get("new_label") or diff["new"]["label"],
+        "elapsed": job.get("elapsed", 0),
+        "generated": time.strftime("%Y-%m-%d %H:%M", time.localtime(job.get("finished", 0)))})
+    files = [f for f in DOWNLOADS if (d / f).exists()]
+    return mg.render_html(view, files, base=f"/r/{jid}/", server=True).encode()
 
 
 API_DOC = """
 <h1>API</h1>
 <p class="sub">JSON over HTTP. No authentication.</p>
 <h2>Start a comparison</h2>
-<pre class="card mono" style="overflow:auto">curl -s -X POST http://HOST/api/compare -H 'Content-Type: application/json' -d '{
+<pre class="card pad mono" style="overflow:auto">curl -s -X POST http://HOST/api/compare -H 'Content-Type: application/json' -d '{
   "old": {"type": "ref", "ref": "android-automotiveos-14.0.0_lts7"},
   "new": {"type": "ref", "ref": "android-17.0.0_r1"},
   "commits": true,
@@ -592,7 +572,7 @@ API_DOC = """
 <code>{"type":"url","url":"…","remote_base":""}</code>, <code>{"type":"xml","xml":"&lt;manifest…","name":"vendor"}</code>.
 Other fields: <code>ignore</code> (globs), <code>cap</code>, <code>refresh</code>.</p>
 <h2>Poll and download</h2>
-<pre class="card mono">GET /api/jobs/&lt;id&gt;            status, progress, summary
+<pre class="card pad mono">GET /api/jobs/&lt;id&gt;            status, progress, summary
 GET /r/&lt;id&gt;/report.md | projects.csv | gaps.csv | diff.json | commits.json | old.xml | new.xml
 GET /api/refs?host=aosp&amp;project=platform/manifest   tags and branches
 GET /api/hosts                  configured hosts</pre>
@@ -610,6 +590,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def send(self, code: int, body: bytes, ctype: str = "text/html; charset=utf-8",
              headers: Optional[dict] = None) -> None:
+        if len(body) > 2048 and "gzip" in (self.headers.get("Accept-Encoding") or ""):
+            body = gzip.compress(body, 6)
+            headers = dict(headers or {}, **{"Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
@@ -635,7 +618,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/healthz":
                 return self.send(200, b"ok", "text/plain")
             if path == "/jobs":
-                return self.send(200, page("Recent comparisons", "<h1>Recent comparisons</h1>" + jobs_table(recent_jobs(200))))
+                return self.send(200, page("Recent comparisons", "<h1>Recent comparisons</h1><p class='sub'>Results are kept on the server; each link is permanent.</p>" + jobs_list(recent_jobs(200))))
             if path == "/api":
                 return self.send(200, page("API", API_DOC))
             if path == "/api/hosts":

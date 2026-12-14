@@ -32,6 +32,7 @@ import argparse
 import base64
 import concurrent.futures as cf
 import csv
+import datetime as dt
 import fnmatch
 import hashlib
 import json
@@ -59,7 +60,7 @@ DEFAULT_IGNORE = ["prebuilts/*", "*/prebuilts/*", "toolchain/*"]
 NOISE_AUTHORS = ("android-build-coastguard-worker@", "android-build-merge-worker",
                  "android-build-prod", "android-build-team-robot@", "treehugger-gerrit@")
 NOISE_SUBJECT_RE = re.compile(
-    r"^(Version bump to |\[coastguard skipped\]|Merge |Snap for |Automerger merge|"
+    r"^(Version bump to |\[coastguard skipped\]|\[automerger( skipped)?\]|Merge |Snap for |Automerger merge|"
     r"Revert \"Merge |Merge cherrypicks|Merge sparse cherrypicks|"
     r"(Update|Bump) (build|platform) (id|version))", re.I)
 
@@ -638,6 +639,16 @@ def _actionable(c: dict) -> int:
     return c.get("actionable_gaps", len(c.get("gap_commits", [])))
 
 
+def classify_noise(commits: Optional[dict]) -> None:
+    """(Re)classify gap commits with the current noise rules, so cached results
+    pick up rule changes."""
+    for c in (commits or {}).get("projects", {}).values():
+        if "gap_commits" in c:
+            for g in c["gap_commits"]:
+                g["noise"] = is_noise(g)
+            c["actionable_gaps"] = sum(1 for g in c["gap_commits"] if not g["noise"])
+
+
 def summarize(diff: dict, commits: Optional[dict]) -> List[Tuple[str, str]]:
     s = diff["summary"]
     rows = [("Added projects", f"{s['added']:,}"), ("Removed projects", f"{s['removed']:,}"),
@@ -665,8 +676,75 @@ def summarize(diff: dict, commits: Optional[dict]) -> List[Tuple[str, str]]:
     return rows
 
 
+UI_TEMPLATE = Path(__file__).resolve().parent / "ui" / "report.html"
+
+
+def _iso_day(t: str) -> str:
+    try:
+        return dt.datetime.strptime(t, "%a %b %d %H:%M:%S %Y %z").strftime("%Y-%m-%d")
+    except (ValueError, TypeError):
+        return ""
+
+
+def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None) -> dict:
+    """Compact data model for the interactive report UI (ui/report.html)."""
+    classify_noise(commits)
+    cp = (commits or {}).get("projects", {})
+    moved = {m["new_path"]: m["old_path"] for m in diff["moved"]}
+    projects, gaps = [], {}
+    for p in diff["common_paths"]:
+        c = cp.get(p)
+        row = {"p": p, "a": area_of(p), "mv": moved.get(p, "")}
+        if c:
+            row.update({"n": c.get("name", ""), "h": c.get("host", ""),
+                        "or": c.get("old_rev", ""), "nr": c.get("new_rev", "")})
+            if "error" in c:
+                row["e"] = c["error"]
+            else:
+                row.update({"nc": c["new_commits"], "nt": int(bool(c["new_truncated"])),
+                            "oo": c["old_only_commits"], "ga": _actionable(c),
+                            "gn": len(c["gap_commits"]) - _actionable(c),
+                            "mt": int(bool(c.get("gap_match_pool_truncated")))})
+                if c["gap_commits"]:
+                    gaps[p] = [[g["commit"], g["subject"], g["author"], _iso_day(g["time"]),
+                                g["change_id"], int(bool(g.get("noise")))] for g in c["gap_commits"]]
+        projects.append(row)
+    s = diff["summary"]
+    return {
+        "meta": dict({"old": diff["old"]["label"], "new": diff["new"]["label"],
+                      "old_rev": diff["old"]["default_revision"],
+                      "new_rev": diff["new"]["default_revision"],
+                      "old_count": diff["old"]["project_count"],
+                      "new_count": diff["new"]["project_count"],
+                      "commits": commits is not None,
+                      "cap": (commits or {}).get("cap_per_direction", 0),
+                      "generated": time.strftime("%Y-%m-%d %H:%M")}, **(meta or {})),
+        "summary": s,
+        "projects": projects,
+        "gaps": gaps,
+        "added": [[x["path"], x["name"], " ".join(x["groups"])] for x in diff["added"]],
+        "removed": [[x["path"], x["name"], " ".join(x["groups"])] for x in diff["removed"]],
+        "moved": [[x["name"], x["old_path"], x["new_path"]] for x in diff["moved"]],
+        "replaced": [[x["path"], x["old_name"], x["new_name"]] for x in diff["replaced"]],
+        "attrs": [[x["path"], _fmt_changes(x["changes"])] for x in diff["attribute_changes"]],
+        "skipped": len((commits or {}).get("skipped", [])),
+    }
+
+
+def render_html(view: dict, downloads: Optional[List[str]] = None, base: str = "",
+                server: bool = False) -> str:
+    """Self-contained interactive report (data inlined)."""
+    tpl = UI_TEMPLATE.read_text()
+    data = json.dumps({"view": view, "downloads": downloads or [], "base": base, "server": server},
+                      separators=(",", ":")).replace("</", "<\\/")
+    title = f"{view['meta']['old']} → {view['meta']['new']} · Manifest gap"
+    return (tpl.replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;"))
+               .replace("/*__DATA__*/null", data))
+
+
 def write_reports(out: Path, diff: dict, commits: Optional[dict]) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    classify_noise(commits)
     (out / "diff.json").write_text(json.dumps(diff, indent=1) + "\n")
     if commits:
         (out / "commits.json").write_text(json.dumps(commits, indent=1) + "\n")
@@ -772,6 +850,10 @@ def write_reports(out: Path, diff: dict, commits: Optional[dict]) -> None:
         table("Projects with errors", errs, ["Path", "Error"],
               lambda pe: [f"`{pe[0]}`", md_escape(pe[1])])
     (out / "report.md").write_text("\n".join(L) + "\n")
+    if UI_TEMPLATE.exists():
+        files = [f for f in ("report.md", "projects.csv", "gaps.csv", "diff.json", "commits.json")
+                 if (out / f).exists()]
+        (out / "report.html").write_text(render_html(build_view(diff, commits), files))
 
 
 # --------------------------------------------------------------------------- #

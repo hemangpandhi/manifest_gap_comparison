@@ -2,6 +2,7 @@ FROM python:3.12-slim
 RUN useradd --system --uid 10001 --home /app gap
 WORKDIR /app
 COPY manifest_gap.py server.py ./
+COPY ui ./ui
 ENV GAP_DATA=/data GAP_CONFIG=/config/hosts.json GAP_PORT=8000 PYTHONUNBUFFERED=1
 RUN mkdir -p /data /config && chown gap /data
 USER gap

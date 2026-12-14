@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:#f6f6f3;--panel:#ffffff;--panel-2:#fbfbf9;--fg:#1c1c1a;--fg-2:#4a4a45;--muted:#77776f;
+  --line:#e4e3dd;--line-2:#efeee9;--hover:#f2f1ec;--sel:#eef4f0;--sel-line:#b9d3c3;
+  --accent:#2c6e4f;--accent-soft:#e3efe8;--accent-fg:#ffffff;
+  --gap:#b45309;--gap-soft:#fdf0e1;--gap-bar:#e69a46;
+  --add:#2f7d4a;--add-soft:#e4f2e8;--rm:#b3412f;--rm-soft:#f8e6e2;
+  --auto:#8a8a82;--auto-soft:#efefeb;--warn:#8a6100;--warn-soft:#fff6db;
+  --code:#f0efea;--shadow:0 1px 2px rgba(20,20,10,.05),0 2px 8px rgba(20,20,10,.04);
+  --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121211;--panel:#1b1b19;--panel-2:#191917;--fg:#ecebe5;--fg-2:#c9c8c1;--muted:#9a9990;
+  --line:#2e2d29;--line-2:#262522;--hover:#23231f;--sel:#1f2a24;--sel-line:#3c6b52;
+  --accent:#74c69b;--accent-soft:#1e3127;--accent-fg:#0e1a13;
+  --gap:#f0a65a;--gap-soft:#33251a;--gap-bar:#c9782f;
+  --add:#7fcf9b;--add-soft:#1c2e22;--rm:#ee9583;--rm-soft:#35201c;
+  --auto:#8f8e86;--auto-soft:#262622;--warn:#e7c15f;--warn-soft:#2f2816;
+  --code:#262522;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-size:.9em}
+.muted{color:var(--muted)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
+@media (max-width:640px){.wrap{padding:0 14px}}
+
+/* top bar */
+.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:54px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:650;color:var(--fg);font-size:16px}
+.brand:hover{text-decoration:none}
+.logo{width:22px;height:22px;border-radius:6px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:14px;height:14px}
+.top nav{display:flex;gap:16px;margin-left:auto}
+.top nav a{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.brand{white-space:nowrap}
+@media (max-width:640px){.top nav a:not(:first-child){display:none}}
+
+/* hero */
+.hero{padding:26px 0 8px}
+.versus{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rel{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--line);
+  background:var(--panel);border-radius:10px;min-width:0;box-shadow:var(--shadow)}
+.rel small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.rel b{font-family:var(--mono);font-size:17px;font-weight:600;word-break:break-all}
+.rel span{font-size:12px;color:var(--muted)}
+.arrow{color:var(--muted);font-size:22px}
+@media (max-width:640px){.versus{flex-direction:column;align-items:stretch}.arrow{transform:rotate(90deg);align-self:center;line-height:1}.verdict{font-size:15px}}
+.verdict{margin:18px 0 4px;font-size:16.5px;line-height:1.55;color:var(--fg-2);max-width:980px}
+.verdict b{color:var(--fg)}.verdict .g{color:var(--gap);font-weight:650}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.kpi .v{font-size:28px;font-weight:680;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .l{font-size:13px;color:var(--fg-2);margin-top:2px;font-weight:550}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+.kpi.hot{border-color:color-mix(in srgb,var(--gap) 35%,var(--line));background:linear-gradient(0deg,var(--gap-soft),var(--panel) 70%)}
+.kpi.hot .v{color:var(--gap)}
+.v .p{color:var(--add)}.v .m{color:var(--rm)}
+
+/* tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:22px 0 18px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:10px 14px;cursor:pointer;color:var(--muted);font-weight:560;
+  border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tab:hover{color:var(--fg)}
+.tab.on{color:var(--fg);border-bottom-color:var(--accent)}
+.tab .c{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:var(--line-2);font-size:12px;color:var(--fg-2)}
+.tab.on .c{background:var(--accent-soft);color:var(--accent)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:baseline;gap:10px;padding:14px 16px 6px;flex-wrap:wrap}
+.card-h h3{margin:0;font-size:14.5px}
+.card-h .muted{font-size:12.5px}
+.card-b{padding:8px 16px 16px}
+
+/* area chart */
+.areas{display:grid;grid-template-columns:minmax(110px,240px) 1fr auto;gap:2px 12px;align-items:center}
+.areas.cols{grid-template-columns:minmax(110px,220px) 1fr auto minmax(110px,220px) 1fr auto;column-gap:14px}
+@media (max-width:980px){.areas.cols{grid-template-columns:minmax(110px,240px) 1fr auto}}
+@media (max-width:640px){.areas,.areas.cols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}}
+.area-row{display:contents;cursor:pointer}
+.area-row>*{padding:2px 0}
+.area-name{font-family:var(--mono);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg-2)}
+.area-track{height:12px;border-radius:4px;background:var(--line-2);overflow:hidden;display:flex}
+.area-track i{display:block;height:100%;background:var(--gap-bar)}
+.area-track i.auto{background:var(--auto-soft);background-image:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--auto) 25%,transparent) 4px 5px)}
+.area-num{font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right;min-width:48px}
+.area-row:hover .area-name{color:var(--fg)}
+.area-row.on .area-name{color:var(--gap);font-weight:650}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* explorer */
+.explorer{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.explorer>*{min-width:0}
+@media (max-width:980px){.explorer{grid-template-columns:1fr}}
+.plist{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+@media (max-width:980px){.plist{position:static;max-height:420px}}
+.tools{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;align-items:center}
+input.search,select{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px}
+input.search{flex:1;min-width:140px}
+input.search:focus,select:focus{outline:2px solid var(--sel-line);outline-offset:-1px}
+.items{overflow:auto;flex:1}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 12px;border-bottom:1px solid var(--line-2);cursor:pointer;border-left:3px solid transparent}
+.item:hover{background:var(--hover)}
+.item.on{background:var(--sel);border-left-color:var(--accent)}
+.item .path{font-family:var(--mono);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.item .cnt{font-weight:650;color:var(--gap);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.item .cnt.zero{color:var(--auto);font-weight:500}
+.item .meta{font-size:11.5px;color:var(--muted)}
+.item .mini{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line-2);overflow:hidden}
+.item .mini i{display:block;height:100%;background:var(--gap-bar)}
+.item.all .path{direction:ltr;font-family:inherit;font-weight:650;font-size:13px}
+.chk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--fg-2);cursor:pointer;user-select:none;white-space:nowrap}
+
+.detail{min-height:300px;overflow:hidden}
+.commits{table-layout:fixed}
+.commits col.c-date{width:100px}.commits col.c-who{width:150px}.commits col.c-sha{width:104px}
+.commits td{overflow-wrap:anywhere}
+.d-head{padding:16px 18px 10px;border-bottom:1px solid var(--line-2)}
+.d-head h2{margin:0;font-family:var(--mono);font-size:16px;font-weight:600;word-break:break-all}
+.d-head .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;background:var(--line-2);color:var(--fg-2);border:1px solid transparent}
+.chip b{font-variant-numeric:tabular-nums}
+.chip.gap{background:var(--gap-soft);color:var(--gap)}
+.chip.auto{background:var(--auto-soft);color:var(--auto)}
+.chip.link{background:transparent;border-color:var(--line);color:var(--accent)}
+.callout{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:12.5px}
+.d-tools{display:flex;gap:8px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line-2);flex-wrap:wrap;background:var(--panel-2)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--fg-2)}
+.btn:hover{border-color:var(--sel-line);color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:13.5px}
+th{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;background:var(--panel);position:sticky;top:0;z-index:1}
+th.sort{cursor:pointer;user-select:none}th.sort:hover{color:var(--fg)}
+th.sort.asc::after{content:" ▲";font-size:9px}th.sort.desc::after{content:" ▼";font-size:9px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--hover)}
+.commits td:first-child{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums;width:96px}
+.commits .subj{color:var(--fg)}
+.commits .subj:hover{color:var(--accent)}
+.commits .cid{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:1px}
+.commits .who{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.commits .sha{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.commits tr.noise td{opacity:.55}
+.commits .proj{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:block}
+.tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:4px;background:var(--auto-soft);color:var(--auto);margin-left:6px;vertical-align:1px;font-weight:600;letter-spacing:.02em}
+.more{padding:14px;text-align:center}
+.empty{padding:48px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
+
+.inbar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.inbar i{display:block;height:6px;border-radius:3px;background:var(--accent);opacity:.55}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 11px;font-size:12.5px;cursor:pointer;color:var(--fg-2)}
+.fchip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.scroll{max-height:640px;overflow:auto}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.grp{border-top:1px solid var(--line-2)}
+.grp summary{list-style:none;display:flex;justify-content:space-between;padding:8px 16px;cursor:pointer;font-family:var(--mono);font-size:12.5px}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary:hover{background:var(--hover)}
+.grp summary::before{content:"▸";color:var(--muted);margin-right:8px;font-family:system-ui}
+.grp[open] summary::before{content:"▾"}
+.grp summary span:first-child{flex:1}
+.grp ul{margin:0;padding:2px 16px 10px 34px;list-style:none}
+.grp li{font-family:var(--mono);font-size:12px;padding:2px 0;color:var(--fg-2);word-break:break-all}
+.grp li small{color:var(--muted);font-family:system-ui;margin-left:6px}
+.pill-add{color:var(--add);font-weight:650}.pill-rm{color:var(--rm);font-weight:650}
+
+.help dl{margin:0;display:grid;grid-template-columns:200px 1fr;gap:10px 18px}
+@media (max-width:700px){.help dl{grid-template-columns:1fr}}
+.help dt{font-weight:650}.help dd{margin:0;color:var(--fg-2)}
+.dl{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer{padding:30px 0 40px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" id="home"><span class="logo"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2"><path d="M2 5h8M6 1l4 4-4 4M14 11H6M10 7l-4 4 4 4"/></svg></span>Manifest gap</a>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = /*__DATA__*/null;
+(function(){
+const V = DATA.view, M = V.meta, S = V.summary;
+const SERVER = !!DATA.server;
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (n ?? 0).toLocaleString("en-US");
+const plural = (n, w, p) => `${fmt(n)} ${n === 1 ? w : (p || w + "s")}`;
+const app = $("#app");
+
+$("#nav").innerHTML = SERVER
+  ? `<a href="/">New comparison</a><a href="/jobs">Recent</a><a href="/api">API</a><a href="https://github.com/hemangpandhi/manifest_gap_comparison">Source</a>`
+  : `<a href="https://github.com/hemangpandhi/manifest_gap_comparison">Source</a>`;
+if (!SERVER) $("#home").removeAttribute("href");
+
+// ---------- derived data ----------
+const P = V.projects;
+const byPath = Object.fromEntries(P.map(p => [p.p, p]));
+const withGaps = P.filter(p => p.ga || p.gn);
+const totalGa = P.reduce((a, p) => a + (p.ga || 0), 0);
+const totalGn = P.reduce((a, p) => a + (p.gn || 0), 0);
+const projGa = P.filter(p => p.ga).length;
+const totalNew = P.reduce((a, p) => a + (p.nc || 0), 0);
+const projNew = P.filter(p => p.nc).length;
+const errs = P.filter(p => p.e);
+const areas = {};
+for (const p of P) {
+  if (!(p.ga || p.gn)) continue;
+  const a = areas[p.a] || (areas[p.a] = {a: p.a, ga: 0, gn: 0, n: 0});
+  a.ga += p.ga || 0; a.gn += p.gn || 0; a.n++;
+}
+const areaList = Object.values(areas).sort((x, y) => y.ga - x.ga || y.gn - x.gn);
+const gitiles = (p, rest) => p.h && p.n ? `${p.h}/${p.n}/+${rest}` : "";
+
+// ---------- state ----------
+const st = {tab: M.commits ? "gaps" : "manifest", proj: null, area: null, showAuto: false,
+            q: "", cq: "", sort: "gaps", onlyAuto: false, pfilter: "gaps", pq: "", psort: ["ga", -1], limit: 400};
+function readHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return;
+  const [tab, rest] = h.split("=");
+  if (["gaps", "projects", "manifest", "help"].includes(tab)) st.tab = tab;
+  if (tab === "gaps" && rest && (byPath[rest] || rest === "*")) st.proj = rest;
+}
+function writeHash() {
+  const h = st.tab + (st.tab === "gaps" && st.proj ? "=" + st.proj : "");
+  history.replaceState(null, "", "#" + encodeURIComponent(h).replace(/%3D/, "=").replace(/%2F/g, "/"));
+}
+readHash();
+if (st.tab === "gaps" && !st.proj) {
+  const first = [...withGaps].sort((a, b) => (b.ga || 0) - (a.ga || 0))[0];
+  st.proj = totalGa > 1 && withGaps.length > 1 ? "*" : (first ? first.p : null);
+}
+
+// ---------- verdict ----------
+function verdict() {
+  const o = `<span class="mono">${esc(M.old)}</span>`, n = `<span class="mono">${esc(M.new)}</span>`;
+  const parts = [];
+  if (M.commits) {
+    if (totalGa) {
+      const top = areaList.slice(0, 3).filter(a => a.ga).map(a => `<b class="mono">${esc(a.a)}</b>`);
+      parts.push(`<b class="g">${plural(totalGa, "change")}</b> in ${o} ${totalGa === 1 ? "is" : "are"} missing from ${n}, across <b>${plural(projGa, "project")}</b>` +
+        (top.length ? `, mostly in ${top.join(top.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, ", and $1")}.` : "."));
+    } else {
+      parts.push(`Every change in ${o} is also present in ${n} <span class="muted">(by Change-Id or subject)</span>.`);
+    }
+    if (totalGn) parts.push(`Another ${fmt(totalGn)} old-only commits are release automation (version bumps, merge bookkeeping) and are hidden by default.`);
+    parts.push(`${n} adds <b>${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</b> commits in ${plural(projNew, "project")}.`);
+  }
+  const ch = [];
+  if (S.added) ch.push(`<b class="pill-add">${S.added} added</b>`);
+  if (S.removed) ch.push(`<b class="pill-rm">${S.removed} removed</b>`);
+  if (S.moved) ch.push(`${S.moved} moved`);
+  if (S.replaced) ch.push(`${S.replaced} replaced`);
+  parts.push(ch.length ? `The manifest has ${ch.join(", ")} projects (${fmt(M.old_count)} → ${fmt(M.new_count)}).`
+                       : `The project list is unchanged (${fmt(M.new_count)} projects).`);
+  return parts.join(" ");
+}
+
+// ---------- layout ----------
+function shell() {
+  const k = [];
+  if (M.commits) {
+    k.push(`<div class="kpi hot"><div class="v">${fmt(totalGa)}</div><div class="l">Missing changes</div><div class="s">old-side commits not in new, excluding automation</div></div>`);
+    k.push(`<div class="kpi"><div class="v">${fmt(projGa)}</div><div class="l">Projects with missing changes</div><div class="s">of ${fmt(P.length)} common projects</div></div>`);
+  }
+  k.push(`<div class="kpi"><div class="v"><span class="p">+${fmt(S.added)}</span> <span class="m">−${fmt(S.removed)}</span></div><div class="l">Projects added / removed</div><div class="s">${fmt(M.old_count)} → ${fmt(M.new_count)} projects${S.moved || S.replaced ? `, ${S.moved} moved, ${S.replaced} replaced` : ""}</div></div>`);
+  if (M.commits) k.push(`<div class="kpi"><div class="v">${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</div><div class="l">New commits in target</div><div class="s">in ${plural(projNew, "project")}${errs.length ? ` · <span style="color:var(--rm)">${errs.length} failed</span>` : ""}</div></div>`);
+  else k.push(`<div class="kpi"><div class="v">${fmt(S.attribute_changes)}</div><div class="l">Attribute changes</div><div class="s">groups, clone-depth, linkfile…</div></div>`);
+
+  const tabs = [];
+  if (M.commits) tabs.push(["gaps", "Missing changes", totalGa], ["projects", "Projects", P.length]);
+  tabs.push(["manifest", "Manifest changes", S.added + S.removed + S.moved + S.replaced + S.attribute_changes], ["help", "How to read", null]);
+
+  app.innerHTML = `
+  <section class="hero">
+    <div class="versus">
+      <div class="rel"><small>Old · baseline</small><b>${esc(M.old)}</b><span>${esc(M.old_rev)} · ${fmt(M.old_count)} projects</span></div>
+      <div class="arrow">→</div>
+      <div class="rel"><small>New · target</small><b>${esc(M.new)}</b><span>${esc(M.new_rev)} · ${fmt(M.new_count)} projects</span></div>
+    </div>
+    <p class="verdict">${verdict()}</p>
+    <div class="kpis">${k.join("")}</div>
+  </section>
+  <nav class="tabs">${tabs.map(([id, l, c]) => `<button class="tab" data-tab="${id}">${l}${c != null ? `<span class="c">${fmt(c)}</span>` : ""}</button>`).join("")}</nav>
+  <section id="view"></section>
+  <footer>Generated ${esc(M.generated)}${M.elapsed ? ` in ${Math.round(M.elapsed)}s` : ""} by <a href="https://github.com/hemangpandhi/manifest_gap_comparison">manifest_gap</a>.</footer>`;
+  app.querySelectorAll(".tab").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
+}
+
+function render() {
+  app.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.tab === st.tab));
+  const v = $("#view");
+  ({gaps: renderGaps, projects: renderProjects, manifest: renderManifest, help: renderHelp})[st.tab](v);
+  writeHash();
+}
+
+// ---------- gaps tab ----------
+function renderGaps(v) {
+  if (!withGaps.length) {
+    v.innerHTML = `<div class="card empty"><b>No missing changes</b>Every commit reachable from ${esc(M.old)} is in ${esc(M.new)}, or has a matching Change-Id or subject there.</div>`;
+    return;
+  }
+  const al = areaList.filter(a => a.ga || st.showAuto);
+  const maxA = Math.max(...al.map(a => a.ga + (st.showAuto ? a.gn : 0)), 1);
+  const shown = al.slice(0, 16);
+  v.innerHTML = `
+  <div class="card">
+    <div class="card-h"><h3>Where the missing changes are</h3><span class="muted">by source area · click a bar to filter the list below</span>
+      <span style="margin-left:auto" class="legend"><span><i class="sw" style="background:var(--gap-bar)"></i>Missing changes</span>
+      ${st.showAuto ? `<span><i class="sw" style="background:var(--auto-soft);border:1px solid var(--line)"></i>Release automation</span>` : ""}</span></div>
+    <div class="card-b"><div class="areas${shown.length > 8 ? " cols" : ""}">${shown.map(a => {
+      const w1 = 100 * a.ga / maxA, w2 = st.showAuto ? 100 * a.gn / maxA : 0;
+      return `<div class="area-row${st.area === a.a ? " on" : ""}" data-area="${esc(a.a)}" title="${esc(a.a)}: ${fmt(a.ga)} missing, ${fmt(a.gn)} automation in ${a.n} project(s)">
+        <div class="area-name">${esc(a.a)}</div>
+        <div class="area-track"><i style="width:${w1}%"></i>${w2 ? `<i class="auto" style="width:${w2}%"></i>` : ""}</div>
+        <div class="area-num"><b>${fmt(a.ga)}</b>${st.showAuto ? ` <span class="muted">+${fmt(a.gn)}</span>` : ""}</div></div>`;
+    }).join("")}</div>
+    ${al.length > shown.length ? `<div class="muted" style="font-size:12px;margin-top:8px">+ ${plural(al.length - shown.length, "smaller area")}, listed in the project list below</div>` : ""}
+    </div>
+  </div>
+  <div class="explorer">
+    <div class="card plist">
+      <div class="tools">
+        <input class="search" id="pq" placeholder="Filter projects…" value="${esc(st.q)}">
+        <select id="psort"><option value="gaps">Most missing</option><option value="name">Name</option><option value="new">Most new commits</option></select>
+        <label class="chk"><input type="checkbox" id="showAuto" ${st.showAuto ? "checked" : ""}> Include release automation</label>
+        ${st.area ? `<span class="chip gap">area: ${esc(st.area)} <a href="#" id="clrArea" style="color:inherit">✕</a></span>` : ""}
+      </div>
+      <div class="items" id="items"></div>
+    </div>
+    <div class="card detail" id="detail"></div>
+  </div>`;
+  $("#psort").value = st.sort;
+  v.querySelectorAll(".area-row").forEach(r => r.onclick = () => { st.area = st.area === r.dataset.area ? null : r.dataset.area; st.proj = "*"; st.limit = 400; renderGaps(v); writeHash(); });
+  $("#pq").oninput = e => { st.q = e.target.value; renderItems(); };
+  $("#psort").onchange = e => { st.sort = e.target.value; renderItems(); };
+  $("#showAuto").onchange = e => { st.showAuto = e.target.checked; st.limit = 400; renderGaps(v); };
+  const ca = $("#clrArea"); if (ca) ca.onclick = e => { e.preventDefault(); st.area = null; renderGaps(v); };
+  renderItems(); renderDetail();
+}
+
+function visibleProjects() {
+  const q = st.q.toLowerCase();
+  let list = withGaps.filter(p => (st.showAuto ? (p.ga || p.gn) : p.ga) && (!st.area || p.a === st.area) && (!q || p.p.toLowerCase().includes(q)));
+  const g = p => (p.ga || 0) + (st.showAuto ? p.gn || 0 : 0);
+  if (st.sort === "gaps") list.sort((a, b) => g(b) - g(a) || a.p.localeCompare(b.p));
+  else if (st.sort === "name") list.sort((a, b) => a.p.localeCompare(b.p));
+  else list.sort((a, b) => (b.nc || 0) - (a.nc || 0));
+  return list;
+}
+
+function renderItems() {
+  const list = visibleProjects();
+  const g = p => (p.ga || 0) + (st.showAuto ? p.gn || 0 : 0);
+  const max = Math.max(...list.map(g), 1);
+  const total = list.reduce((a, p) => a + g(p), 0);
+  const html = [`<div class="item all${st.proj === "*" ? " on" : ""}" data-p="*"><div class="path">All ${st.area ? esc(st.area) : "projects"}</div><div class="cnt">${fmt(total)}</div><div class="meta">${plural(list.length, "project")}</div></div>`];
+  for (const p of list) {
+    html.push(`<div class="item${st.proj === p.p ? " on" : ""}" data-p="${esc(p.p)}" title="${esc(p.p)}">
+      <div class="path">‎${esc(p.p)}</div><div class="cnt${g(p) ? "" : " zero"}">${fmt(g(p))}</div>
+      <div class="meta">${p.ga ? fmt(p.ga) + " missing" : "no missing"}${p.gn ? ` · ${fmt(p.gn)} automation` : ""}${p.mt ? " · ⚠ partial match" : ""}</div><div></div>
+      <div class="mini"><i style="width:${100 * g(p) / max}%"></i></div></div>`);
+  }
+  if (!list.length) html.push(`<div class="empty">No projects match.</div>`);
+  const box = $("#items");
+  box.innerHTML = html.join("");
+  box.querySelectorAll(".item").forEach(el => el.onclick = () => {
+    st.proj = el.dataset.p; st.cq = ""; st.limit = 400;
+    box.querySelectorAll(".item").forEach(x => x.classList.toggle("on", x === el));
+    renderDetail(); writeHash();
+    if (window.innerWidth < 980) $("#detail").scrollIntoView({behavior: "smooth"});
+  });
+}
+
+function gapRows() {
+  const rows = [];
+  const add = p => (V.gaps[p.p] || []).forEach(c => { if (st.showAuto || !c[5]) rows.push([p, c]); });
+  if (st.proj === "*") visibleProjects().forEach(add);
+  else if (byPath[st.proj]) add(byPath[st.proj]);
+  const q = st.cq.toLowerCase();
+  const out = q ? rows.filter(([p, c]) => (c[1] + " " + c[2] + " " + c[0] + " " + c[4] + " " + p.p).toLowerCase().includes(q)) : rows;
+  out.sort((a, b) => (b[1][3] || "").localeCompare(a[1][3] || ""));
+  return out;
+}
+
+function renderDetail() {
+  const d = $("#detail");
+  const all = st.proj === "*";
+  const p = all ? null : byPath[st.proj];
+  if (!all && !p) { d.innerHTML = `<div class="empty"><b>Select a project</b>Pick a project on the left to see its missing changes.</div>`; return; }
+  const rows = gapRows();
+  let head;
+  if (all) {
+    const list = visibleProjects();
+    head = `<h2 style="font-family:inherit">All missing changes${st.area ? ` in <span class="mono">${esc(st.area)}</span>` : ""}</h2>
+      <div class="sub">Newest first, across ${plural(list.length, "project")}.</div>`;
+  } else {
+    const links = [];
+    if (gitiles(p, "")) {
+      links.push(`<a class="chip link" target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.nr}..${p.or}`))}">Old-only log ↗</a>`);
+      links.push(`<a class="chip link" target="_blank" rel="noopener" href="${esc(gitiles(p, `log/${p.or}..${p.nr}`))}">New commits ↗</a>`);
+    }
+    head = `<h2>${esc(p.p)}</h2>
+      <div class="sub">${esc(p.n || "")}${p.mv ? ` · moved from <span class="mono">${esc(p.mv)}</span>` : ""}</div>
+      <div class="chips">
+        <span class="chip gap"><b>${fmt(p.ga)}</b> missing</span>
+        ${p.gn ? `<span class="chip auto"><b>${fmt(p.gn)}</b> release automation</span>` : ""}
+        <span class="chip"><b>${fmt(p.oo)}</b> old-only commits</span>
+        <span class="chip"><b>${fmt(p.nc)}${p.nt ? "+" : ""}</b> new commits</span>
+        ${links.join("")}
+      </div>
+      ${p.mt ? `<div class="callout">⚠ This project has more new-side history than was scanned (${fmt(M.cap)}+ commits), so some of these changes may already exist in ${esc(M.new)} further back. Check before porting.</div>` : ""}`;
+  }
+  const shown = rows.slice(0, st.limit);
+  d.innerHTML = `
+    <div class="d-head">${head}</div>
+    <div class="d-tools">
+      <input class="search" id="cq" placeholder="Search subject, author, SHA, Change-Id…" value="${esc(st.cq)}">
+      <button class="btn" id="copy" title="Copy SHAs (oldest first) for git cherry-pick">Copy SHAs</button>
+      <button class="btn" id="csv">Download CSV</button>
+    </div>
+    ${rows.length ? `<div class="scroll" style="max-height:none"><table class="commits"><colgroup><col class="c-date"><col><col class="c-who"><col class="c-sha"></colgroup><thead><tr><th>Date</th><th>Change</th><th>Author</th><th>Commit</th></tr></thead><tbody>
+      ${shown.map(([pp, c]) => {
+        const url = gitiles(pp, "/" + c[0]);
+        return `<tr class="${c[5] ? "noise" : ""}"><td>${esc(c[3])}</td>
+        <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${c[5] ? `<span class="tag">AUTOMATION</span>` : ""}
+          ${c[4] ? `<span class="cid">${esc(c[4])}</span>` : ""}</td>
+        <td class="who" title="${esc(c[2])}">${esc(c[2].replace(/@.*/, ""))}</td>
+        <td class="sha">${url ? `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(c[0].slice(0, 10))}</a>` : esc(c[0].slice(0, 10))}</td></tr>`;
+      }).join("")}</tbody></table></div>
+      ${rows.length > shown.length ? `<div class="more"><button class="btn" id="more">Show ${fmt(Math.min(400, rows.length - shown.length))} more of ${fmt(rows.length - shown.length)}</button></div>` : ""}`
+    : `<div class="empty"><b>Nothing to show</b>${st.cq ? "No changes match your search." : (st.showAuto ? "No old-only commits here." : "Only release-automation commits here; tick “Include release automation” to see them.")}</div>`}`;
+  const cq = $("#cq");
+  cq.oninput = e => { st.cq = e.target.value; const pos = e.target.selectionStart; renderDetail(); const n = $("#cq"); n.focus(); n.setSelectionRange(pos, pos); };
+  $("#copy").onclick = () => {
+    const shas = rows.filter(([, c]) => !c[5]).map(([, c]) => c).sort((a, b) => (a[3] || "").localeCompare(b[3] || "")).map(c => c[0]);
+    copy(shas.join("\n"), `Copied ${plural(shas.length, "SHA")} (oldest first)`);
+  };
+  $("#csv").onclick = () => {
+    const lines = [["project", "date", "commit", "change_id", "author", "automation", "subject"]].concat(
+      rows.map(([pp, c]) => [pp.p, c[3], c[0], c[4], c[2], c[5] ? "yes" : "", c[1]]));
+    download(lines.map(r => r.map(x => /[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : x).join(",")).join("\n"),
+      `missing-${all ? (st.area || "all") : st.proj}.csv`.replace(/[^\w.-]+/g, "_"), "text/csv");
+  };
+  const more = $("#more"); if (more) more.onclick = () => { st.limit += 400; renderDetail(); };
+}
+
+// ---------- projects tab ----------
+function renderProjects(v) {
+  const F = {gaps: ["Missing changes", p => p.ga], changed: ["New commits", p => p.nc], all: ["All", () => true],
+             moved: ["Moved", p => p.mv], errors: ["Errors", p => p.e]};
+  const counts = Object.fromEntries(Object.entries(F).map(([k, [, f]]) => [k, P.filter(f).length]));
+  v.innerHTML = `<div class="card">
+    <div class="tools" style="border:0">
+      <div class="filters">${Object.entries(F).filter(([k]) => counts[k] || k === "all").map(([k, [l]]) => `<button class="fchip${st.pfilter === k ? " on" : ""}" data-f="${k}">${l} · ${fmt(counts[k])}</button>`).join("")}</div>
+      <input class="search" id="pq2" placeholder="Filter by path or area…" value="${esc(st.pq)}" style="max-width:320px;margin-left:auto">
+    </div>
+    <div class="scroll"><table id="ptab"><thead><tr>
+      <th class="sort" data-k="p">Project</th><th class="sort" data-k="a">Area</th>
+      <th class="sort n" data-k="nc">New commits</th><th class="sort n" data-k="oo">Old-only</th>
+      <th class="sort n" data-k="ga">Missing</th><th class="sort n" data-k="gn">Automation</th><th>Note</th></tr></thead><tbody></tbody></table></div></div>`;
+  v.querySelectorAll(".fchip").forEach(b => b.onclick = () => { st.pfilter = b.dataset.f; renderProjects(v); });
+  $("#pq2").oninput = e => { st.pq = e.target.value; fillProjects(F); };
+  v.querySelectorAll("th.sort").forEach(th => th.onclick = () => {
+    const k = th.dataset.k; st.psort = [k, st.psort[0] === k ? -st.psort[1] : (k === "p" || k === "a" ? 1 : -1)]; fillProjects(F);
+  });
+  fillProjects(F);
+}
+function fillProjects(F) {
+  const q = st.pq.toLowerCase(), [k, dir] = st.psort;
+  const list = P.filter(F[st.pfilter][1]).filter(p => !q || (p.p + " " + p.a).toLowerCase().includes(q));
+  list.sort((a, b) => { const x = a[k] ?? -1, y = b[k] ?? -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || a.p.localeCompare(b.p); });
+  const maxNc = Math.max(...list.map(p => p.nc || 0), 1);
+  document.querySelectorAll("#ptab th.sort").forEach(th => { th.classList.toggle("asc", th.dataset.k === k && dir > 0); th.classList.toggle("desc", th.dataset.k === k && dir < 0); });
+  $("#ptab tbody").innerHTML = list.slice(0, 1500).map(p => `<tr class="${p.ga || p.gn ? "click" : ""}" data-p="${esc(p.p)}">
+    <td class="mono">${esc(p.p)}</td><td class="muted mono">${esc(p.a)}</td>
+    <td class="n"><div class="inbar"><span>${p.nc == null ? "–" : fmt(p.nc) + (p.nt ? "+" : "")}</span><i style="width:${60 * (p.nc || 0) / maxNc}px"></i></div></td>
+    <td class="n">${p.oo == null ? "–" : fmt(p.oo)}</td>
+    <td class="n" style="color:${p.ga ? "var(--gap)" : "inherit"};font-weight:${p.ga ? 650 : 400}">${p.ga == null ? "–" : fmt(p.ga)}</td>
+    <td class="n muted">${p.gn == null ? "–" : fmt(p.gn)}</td>
+    <td class="muted" style="font-size:12.5px">${p.e ? `<span style="color:var(--rm)">${esc(p.e)}</span>` : p.mv ? `moved from <span class="mono">${esc(p.mv)}</span>` : p.mt ? "partial match" : ""}</td></tr>`).join("")
+    || `<tr><td colspan="7" class="empty">No projects match.</td></tr>`;
+  document.querySelectorAll("#ptab tr.click").forEach(tr => tr.onclick = () => {
+    st.tab = "gaps"; st.proj = tr.dataset.p; st.area = null; st.q = ""; st.showAuto = !byPath[tr.dataset.p].ga; render(); window.scrollTo({top: 0});
+  });
+}
+
+// ---------- manifest tab ----------
+function grouped(rows, cls) {
+  if (!rows.length) return `<div class="empty" style="padding:24px">None</div>`;
+  const g = {};
+  rows.forEach(r => (g[areaOf(r[0])] = g[areaOf(r[0])] || []).push(r));
+  return Object.entries(g).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([a, rs]) =>
+    `<details class="grp"${Object.keys(g).length <= 6 ? " open" : ""}><summary><span>${esc(a)}</span><span class="${cls}">${rs.length}</span></summary>
+     <ul>${rs.map(r => `<li>${esc(r[0])}${r[1] !== r[0] ? `<small>${esc(r[1])}</small>` : ""}</li>`).join("")}</ul></details>`).join("");
+}
+function areaOf(p) {
+  const s = p.split("/");
+  return ["device", "hardware", "vendor", "packages", "frameworks", "system"].includes(s[0]) && s.length > 1 ? s.slice(0, 2).join("/") : s[0];
+}
+function renderManifest(v) {
+  v.innerHTML = `
+  <div class="two">
+    <div class="card"><div class="card-h"><h3>Added projects</h3><span class="pill-add">+${fmt(S.added)}</span><span class="muted">only in ${esc(M.new)}</span></div>${grouped(V.added, "pill-add")}</div>
+    <div class="card"><div class="card-h"><h3>Removed projects</h3><span class="pill-rm">−${fmt(S.removed)}</span><span class="muted">only in ${esc(M.old)}</span></div>${grouped(V.removed, "pill-rm")}</div>
+  </div>
+  ${V.moved.length || V.replaced.length ? `<div class="card" style="margin-top:14px"><div class="card-h"><h3>Moved and replaced</h3></div>
+    <div class="scroll"><table><thead><tr><th>Kind</th><th>Project</th><th>Old</th><th>New</th></tr></thead><tbody>
+    ${V.moved.map(r => `<tr><td>moved</td><td class="mono">${esc(r[0])}</td><td class="mono">${esc(r[1])}</td><td class="mono">${esc(r[2])}</td></tr>`).join("")}
+    ${V.replaced.map(r => `<tr><td>replaced</td><td class="mono">${esc(r[0])}</td><td class="mono">${esc(r[1])}</td><td class="mono">${esc(r[2])}</td></tr>`).join("")}
+    </tbody></table></div></div>` : ""}
+  <div class="card" style="margin-top:14px"><div class="card-h"><h3>Attribute changes</h3><span class="muted">${fmt(V.attrs.length)} projects · groups, clone-depth, remote, linkfile, copyfile</span>
+    ${V.attrs.length > 8 ? `<input class="search" id="aq" placeholder="Filter…" style="max-width:260px;margin-left:auto">` : ""}</div>
+    ${V.attrs.length ? `<div class="scroll"><table><tbody id="atab"></tbody></table></div>` : `<div class="empty" style="padding:24px">None</div>`}</div>`;
+  const fill = q => { const t = $("#atab"); if (!t) return; t.innerHTML = V.attrs.filter(r => !q || (r[0] + r[1]).toLowerCase().includes(q))
+    .map(r => `<tr><td class="mono" style="width:40%">${esc(r[0])}</td><td style="font-size:12.5px">${esc(r[1]).replace(/(^|, |: )\+([^,;]+)/g, '$1<span class="pill-add">+$2</span>').replace(/(^|, |: )-([^,;]+)/g, '$1<span class="pill-rm">-$2</span>')}</td></tr>`).join(""); };
+  fill("");
+  const aq = $("#aq"); if (aq) aq.oninput = e => fill(e.target.value.toLowerCase());
+}
+
+// ---------- help tab ----------
+function renderHelp(v) {
+  const base = DATA.base || "";
+  v.innerHTML = `<div class="card help"><div class="card-b" style="padding:18px">
+    <dl>
+      <dt>Missing change</dt><dd>A commit reachable from <span class="mono">${esc(M.old)}</span> but not from <span class="mono">${esc(M.new)}</span>, where no new-side commit has the same <span class="mono">Change-Id</span> or subject. These are the fixes and features you would lose by moving to the new release. Port each one forward, or confirm it was dropped on purpose.</dd>
+      <dt>Release automation</dt><dd>Old-only commits made by Google's release tooling: version bumps, <span class="mono">[coastguard skipped]</span> and <span class="mono">Merge …</span> bookkeeping. They are hidden by default and rarely need porting.</dd>
+      <dt>Old-only commits</dt><dd>Every commit in <span class="mono">new..old</span>, before Change-Id matching. Most are cherry-picks that also landed in the new release under a different SHA.</dd>
+      <dt>New commits</dt><dd>Commits in <span class="mono">old..new</span>: what the target adds. A <b>+</b> means the count stopped at the ${fmt(M.cap)}-commit cap.</dd>
+      <dt>Partial match ⚠</dt><dd>The project's new history is longer than the scan window, so some "missing" changes may exist further back. Verify them in Gitiles or OpenGrok before porting.</dd>
+      <dt>Added / removed / moved / replaced</dt><dd>Project-level differences between the two manifests: path only on one side, the same name at a new path, or a new name at the same path.</dd>
+      <dt>Skipped</dt><dd>${fmt(V.skipped)} projects (prebuilts, toolchains) were not compared commit by commit.</dd>
+    </dl>
+    ${DATA.downloads.length ? `<h3 style="margin:22px 0 8px;font-size:14px">Downloads</h3><div class="dl">${DATA.downloads.map(f => `<a class="btn" href="${esc(base + f)}">${esc(f)}</a>`).join("")}</div>` : ""}
+  </div></div>`;
+}
+
+// ---------- utils ----------
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); }
+function copy(text, msg) {
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg), () => {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(msg); } catch (e) { toast("Copy failed"); } ta.remove();
+  });
+}
+function download(text, name, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+window.addEventListener("hashchange", () => { readHash(); render(); });
+
+shell(); render();
+})();
+</script>
+</body>
+</html>
