@@ -8,13 +8,16 @@ services:
       GAP_WORKERS: "2"        # comparisons running at once
       GAP_THREADS: "8"        # Gitiles requests in flight per comparison
       GAP_ALLOW_URLS: "1"     # allow manifests from arbitrary URLs (set 0 to allow Gitiles only)
+      GAP_BLOCK_PRIVATE: "1"  # never fetch from private/LAN addresses (keep 1 when public)
+      GAP_RATE_PER_HOUR: "10" # new comparisons per client IP per hour
+      GAP_MAX_QUEUED: "20"
       # Passwords for private hosts referenced by password_env in hosts.json:
       # CORP_GERRIT_PASSWORD: "${CORP_GERRIT_PASSWORD}"
     volumes:
       - gap-data:/data
       - ./hosts.json:/config/hosts.json:ro
     ports:
-      - "${GAP_HTTP_PORT:-80}:8000"
+      - "${GAP_BIND:-0.0.0.0}:${GAP_HTTP_PORT:-80}:8000"
 
 volumes:
   gap-data:

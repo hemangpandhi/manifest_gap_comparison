@@ -85,7 +85,31 @@ configured Gitiles hosts will be used. Set `"allow_unknown_hosts": false` to sto
 contacting unlisted Gitiles hosts. Use both if you don't want the server making requests
 on users' behalf.
 
-## 5. Sizing and limits
+## 5. Public access through a Cloudflare tunnel
+
+`compare.aospstack.com` is published through the `minipc` tunnel on `192.168.3.67`:
+
+```yaml
+# ~/.cloudflared/minipc.yml, before the final http_status:404 rule
+  - hostname: compare.aospstack.com
+    service: http://192.168.3.67:8090
+```
+
+with the container bound to the LAN address only (`.env`: `GAP_BIND=192.168.3.67`,
+`GAP_HTTP_PORT=8090`) and a DNS route created once with
+`cloudflared tunnel route dns minipc compare.aospstack.com`.
+
+The defaults are safe for public use:
+
+* `GAP_BLOCK_PRIVATE=1`: manifest URLs, and any Gitiles host not listed in `hosts.json`, must
+  resolve to public addresses, and redirects are checked too. Nobody can use the service to
+  reach LAN services.
+* `GAP_RATE_PER_HOUR=10` new comparisons per client IP (from `CF-Connecting-IP`), and at most
+  `GAP_MAX_QUEUED=20` queued. Cached results and existing reports are never limited.
+* Keep `hosts.json` free of private Gerrit hosts while the service is public, or put
+  Cloudflare Access in front of it.
+
+## 6. Sizing and limits
 
 * A full cross-branch comparison, such as LTS 7 → 17 r1, makes several thousand Gitiles
   requests. It takes about 30–40 minutes on the first run against googlesource, mostly

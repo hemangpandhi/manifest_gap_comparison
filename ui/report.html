@@ -161,6 +161,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hover)}
 .commits tr.noise td{opacity:.55}
 .commits .proj{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:block}
 .tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:4px;background:var(--auto-soft);color:var(--auto);margin-left:6px;vertical-align:1px;font-weight:600;letter-spacing:.02em}
+.tag.dnm{background:var(--warn-soft);color:var(--warn)}
 .more{padding:14px;text-align:center}
 .empty{padding:48px 20px;text-align:center;color:var(--muted)}
 .empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:4px}
@@ -269,7 +270,9 @@ function verdict() {
     } else {
       parts.push(`Every change in ${o} is also present in ${n} <span class="muted">(by Change-Id or subject)</span>.`);
     }
-    if (totalGn) parts.push(`Another ${fmt(totalGn)} old-only commits are release automation (version bumps, merge bookkeeping) and are hidden by default.`);
+    const dnm = Object.values(V.gaps).reduce((a, l) => a + l.filter(c => c[6]).length, 0);
+    if (dnm) parts.push(`${fmt(dnm)} of them are marked <span class="mono">DO NOT MERGE</span> / <span class="mono">RESTRICT AUTOMERGE</span> (branch-only by intent).`);
+        if (totalGn) parts.push(`Another ${fmt(totalGn)} old-only commits are release automation (version bumps, merge bookkeeping) and are hidden by default.`);
     parts.push(`${n} adds <b>${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</b> commits in ${plural(projNew, "project")}.`);
   }
   const ch = [];
@@ -449,7 +452,7 @@ function renderDetail() {
       ${shown.map(([pp, c]) => {
         const url = gitiles(pp, "/" + c[0]);
         return `<tr class="${c[5] ? "noise" : ""}"><td>${esc(c[3])}</td>
-        <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${c[5] ? `<span class="tag">AUTOMATION</span>` : ""}
+        <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${c[5] ? `<span class="tag">AUTOMATION</span>` : ""}${c[6] ? `<span class="tag dnm" title="Marked DO NOT MERGE / RESTRICT AUTOMERGE: made for the old branch only, usually on purpose">BRANCH-ONLY</span>` : ""}
           ${c[4] ? `<span class="cid">${esc(c[4])}</span>` : ""}</td>
         <td class="who" title="${esc(c[2])}">${esc(c[2].replace(/@.*/, ""))}</td>
         <td class="sha">${url ? `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(c[0].slice(0, 10))}</a>` : esc(c[0].slice(0, 10))}</td></tr>`;
@@ -550,6 +553,8 @@ function renderHelp(v) {
   v.innerHTML = `<div class="card help"><div class="card-b" style="padding:18px">
     <dl>
       <dt>Missing change</dt><dd>A commit reachable from <span class="mono">${esc(M.old)}</span> but not from <span class="mono">${esc(M.new)}</span>, where no new-side commit has the same <span class="mono">Change-Id</span> or subject. These are the fixes and features you would lose by moving to the new release. Port each one forward, or confirm it was dropped on purpose.</dd>
+      <dt>Branch-only</dt><dd>Missing changes whose subject says <span class="mono">DO NOT MERGE</span> or <span class="mono">RESTRICT AUTOMERGE</span>. They were made for the old branch only and usually don't need porting; review them anyway, because some are security or device fixes.</dd>
+      <dt>What "missing" means</dt><dd>No commit in the new release has the same Change-Id or the same normalized subject. Code that was rewritten, squashed or fixed differently upstream still counts as missing, so treat this as a review list, not proof that the code is absent. Obsolete changes, such as an older security-patch-level bump, also appear here.</dd>
       <dt>Release automation</dt><dd>Old-only commits made by Google's release tooling: version bumps, <span class="mono">[coastguard skipped]</span> and <span class="mono">Merge …</span> bookkeeping. They are hidden by default and rarely need porting.</dd>
       <dt>Old-only commits</dt><dd>Every commit in <span class="mono">new..old</span>, before Change-Id matching. Most are cherry-picks that also landed in the new release under a different SHA.</dd>
       <dt>New commits</dt><dd>Commits in <span class="mono">old..new</span>: what the target adds. A <b>+</b> means the count stopped at the ${fmt(M.cap)}-commit cap.</dd>

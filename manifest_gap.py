@@ -65,12 +65,62 @@ NOISE_SUBJECT_RE = re.compile(
     r"(Update|Bump) (build|platform) (id|version))", re.I)
 
 
+BRANCH_ONLY_RE = re.compile(r"DO[ _-]NOT[ _-]MERGE|RESTRICT[ _-]AUTOMERGE", re.I)
+
+
+def norm_subject(s: str) -> str:
+    """Subject key for matching the same change across branches: drops the
+    automerger 'am: <sha>' chain, cherry-pick notes and leading tags such as
+    [automerger], [conflict], DO NOT MERGE:, RESTRICT AUTOMERGE:."""
+    s = re.sub(r"(\s+am:\s+[0-9a-f]{7,40})+\s*$", "", s)
+    s = re.sub(r"\s*\(cherry picked from.*\)$", "", s)
+    for _ in range(3):
+        s = re.sub(r"^\s*(\[[^\]]*\]|(DO NOT MERGE|RESTRICT AUTOMERGE|DNM)\s*[:\-]?)\s*", "", s, flags=re.I)
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def is_branch_only(c: dict) -> bool:
+    return bool(BRANCH_ONLY_RE.search(c["subject"]))
+
+
 def is_noise(c: dict) -> bool:
     return c["author"].startswith(NOISE_AUTHORS) or bool(NOISE_SUBJECT_RE.match(c["subject"]))
 
 
 class GapError(Exception):
     """User-facing error (bad ref, unreachable host, bad XML...)."""
+
+
+# When True (the web service sets it), never contact hosts that resolve to private,
+# loopback, link-local or otherwise non-public addresses, except configured hosts.
+BLOCK_PRIVATE = False
+
+
+def check_public_url(url: str) -> None:
+    import ipaddress
+    import socket
+    u = urllib.parse.urlparse(url)
+    if u.scheme not in ("http", "https") or not u.hostname:
+        raise GapError(f"unsupported URL {url!r}")
+    if not BLOCK_PRIVATE:
+        return
+    try:
+        infos = socket.getaddrinfo(u.hostname, u.port or (443 if u.scheme == "https" else 80))
+    except OSError as e:
+        raise GapError(f"can't resolve {u.hostname}: {e}") from e
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global:
+            raise GapError(f"{u.hostname} resolves to a non-public address; not allowed on this server")
+
+
+class _SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_public_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_safe_opener = urllib.request.build_opener(_SafeRedirect)
 
 
 # --------------------------------------------------------------------------- #
@@ -237,7 +287,7 @@ class Gitiles:
                 if self.auth:
                     headers["Authorization"] = self.auth
                 req = urllib.request.Request(url, headers=headers)
-                with urllib.request.urlopen(req, timeout=180) as r:
+                with _safe_opener.open(req, timeout=180) as r:
                     return r.read()
             except urllib.error.HTTPError as e:
                 if e.code in (400, 401, 403, 404) or attempt == self.retries:
@@ -378,6 +428,10 @@ class Hosts:
                     return self._client(cfg), u[len(pre) + 1:]
         parsed = urllib.parse.urlparse(u)
         if self.allow_unknown and parsed.scheme == "https":
+            try:
+                check_public_url(u)
+            except GapError:
+                return None, ""
             base = f"https://{parsed.netloc}"
             cfg = HostConfig(parsed.netloc, base, [base])
             with self._lock:
@@ -413,10 +467,16 @@ def load_manifest(spec: str, hosts: Hosts, host: str = "aosp",
     """Load a manifest from a spec (see module docstring) or from xml_text.
     Returns (raw xml, Manifest)."""
     def fetch_url(url: str) -> str:
+        check_public_url(url)
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return r.read().decode()
+            with _safe_opener.open(req, timeout=60) as r:
+                data = r.read(16 * 1024 * 1024 + 1)
+                if len(data) > 16 * 1024 * 1024:
+                    raise GapError(f"{url}: manifest larger than 16 MB")
+                return data.decode()
+        except GapError:
+            raise
         except Exception as e:  # noqa: BLE001
             raise GapError(f"can't fetch {url}: {e}") from e
 
@@ -542,7 +602,7 @@ def commit_job(g: Gitiles, name: str, old_rev: str, new_rev: str, cap: int,
     res = {"name": name, "host": g.base, "old_rev": old_rev, "new_rev": new_rev}
     cpath = None
     if g.cache_dir and _immutable(old_rev) and _immutable(new_rev):
-        key = json.dumps([g.base, name, old_rev, new_rev, cap, match_cap, 3])
+        key = json.dumps([g.base, name, old_rev, new_rev, cap, match_cap, 4])
         cpath = g.cache_dir / "commits" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
         if cpath.exists():
             return json.loads(cpath.read_text())
@@ -564,10 +624,10 @@ def commit_job(g: Gitiles, name: str, old_rev: str, new_rev: str, cap: int,
     res["old_only_commits"] = len(old_only)
     res["old_only_truncated"] = old_trunc
     ids = {c["change_id"] for c in pool if c["change_id"]}
-    subjects = {c["subject"] for c in pool}
+    subjects = {norm_subject(c["subject"]) for c in pool}
     res["gap_commits"] = [c for c in old_only
                           if not (c["change_id"] and c["change_id"] in ids)
-                          and c["subject"] not in subjects]
+                          and norm_subject(c["subject"]) not in subjects]
     for c in res["gap_commits"]:
         c["noise"] = is_noise(c)
     res["actionable_gaps"] = sum(1 for c in res["gap_commits"] if not c["noise"])
@@ -646,6 +706,7 @@ def classify_noise(commits: Optional[dict]) -> None:
         if "gap_commits" in c:
             for g in c["gap_commits"]:
                 g["noise"] = is_noise(g)
+                g["branch_only"] = (not g["noise"]) and is_branch_only(g)
             c["actionable_gaps"] = sum(1 for g in c["gap_commits"] if not g["noise"])
 
 
@@ -707,7 +768,8 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None)
                             "mt": int(bool(c.get("gap_match_pool_truncated")))})
                 if c["gap_commits"]:
                     gaps[p] = [[g["commit"], g["subject"], g["author"], _iso_day(g["time"]),
-                                g["change_id"], int(bool(g.get("noise")))] for g in c["gap_commits"]]
+                                g["change_id"], int(bool(g.get("noise"))), int(bool(g.get("branch_only")))]
+                               for g in c["gap_commits"]]
         projects.append(row)
     s = diff["summary"]
     return {

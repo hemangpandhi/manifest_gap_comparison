@@ -43,6 +43,10 @@ WORKERS = int(os.environ.get("GAP_WORKERS", "2"))
 THREADS = int(os.environ.get("GAP_THREADS", "8"))
 ALLOW_URLS = os.environ.get("GAP_ALLOW_URLS", "1") == "1"
 MAX_BODY = int(float(os.environ.get("GAP_MAX_UPLOAD_MB", "8")) * 1024 * 1024)
+mg.BLOCK_PRIVATE = os.environ.get("GAP_BLOCK_PRIVATE", "1") == "1"
+RATE_PER_HOUR = int(os.environ.get("GAP_RATE_PER_HOUR", "10"))   # new comparisons per client IP
+MAX_QUEUED = int(os.environ.get("GAP_MAX_QUEUED", "20"))
+_submits: Dict[str, list] = {}
 JOBS_DIR = DATA / "jobs"
 CACHE_DIR = DATA / "cache"
 JOB_ID_RE = re.compile(r"^[0-9a-f]{16}-\d{8}$")
@@ -144,12 +148,33 @@ def side_label(s: dict) -> str:
     return f"{s['name']} (uploaded)"
 
 
-def submit(req: dict, refresh: bool = False) -> str:
+class TooMany(Exception):
+    pass
+
+
+def _admit(client: str) -> None:
+    """Per-client hourly limit and a global queue cap for *new* comparisons."""
+    now = time.time()
+    with _glock:
+        hits = [t for t in _submits.get(client, []) if now - t < 3600]
+        if RATE_PER_HOUR and len(hits) >= RATE_PER_HOUR:
+            raise TooMany(f"limit of {RATE_PER_HOUR} new comparisons per hour reached; try again later "
+                          "(existing results stay available)")
+        queued = sum(1 for j in recent_jobs(500) if j.get("status") in ("queued", "running"))
+        if queued >= MAX_QUEUED:
+            raise TooMany("the server is busy; try again in a few minutes")
+        hits.append(now)
+        _submits[client] = hits
+
+
+def submit(req: dict, refresh: bool = False, client: str = "") -> str:
     norm = normalize(req)
     jid = job_id(norm)
     job = read_job(jid)
-    if job and not refresh and job.get("status") in ("queued", "running", "done"):
+    if job and (not refresh or job.get("status") in ("queued", "running")) and \
+            job.get("status") in ("queued", "running", "done"):
         return jid
+    _admit(client)
     d = job_dir(jid)
     d.mkdir(parents=True, exist_ok=True)
     stored = json.loads(json.dumps(norm))
@@ -586,7 +611,7 @@ class Handler(BaseHTTPRequestHandler):
     server_version = "manifest-gap/2.0"
 
     def log_message(self, fmt, *args):  # quieter, one line
-        sys.stderr.write("%s %s\n" % (self.address_string(), fmt % args))
+        sys.stderr.write("%s %s\n" % (self.headers.get("CF-Connecting-IP") if getattr(self, "headers", None) else self.address_string(), fmt % args))
 
     def send(self, code: int, body: bytes, ctype: str = "text/html; charset=utf-8",
              headers: Optional[dict] = None) -> None:
@@ -664,9 +689,12 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(413 if n > MAX_BODY else 400, {"error": "missing or oversized body"})
         try:
             req = json.loads(self.rfile.read(n))
-            jid = submit(req, refresh=bool(req.get("refresh")))
+            client = self.headers.get("CF-Connecting-IP") or self.client_address[0]
+            jid = submit(req, refresh=bool(req.get("refresh")), client=client)
             job = read_job(jid) or {}
             self.send_json(202, {"id": jid, "url": f"/r/{jid}", "status": job.get("status")})
+        except TooMany as e:
+            self.send_json(429, {"error": str(e)})
         except (BadRequest, ValueError, TypeError) as e:
             self.send_json(400, {"error": str(e)})
         except Exception as e:  # noqa: BLE001
