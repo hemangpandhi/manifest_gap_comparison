@@ -312,7 +312,7 @@ function shell() {
   </section>
   <nav class="tabs">${tabs.map(([id, l, c]) => `<button class="tab" data-tab="${id}">${l}${c != null ? `<span class="c">${fmt(c)}</span>` : ""}</button>`).join("")}</nav>
   <section id="view"></section>
-  <footer>Generated ${esc(M.generated)}${M.elapsed ? ` in ${Math.round(M.elapsed)}s` : ""} by <a href="https://github.com/hemangpandhi/manifest_gap_comparison">manifest_gap</a>.</footer>`;
+  <footer>${M.verified ? `Missing changes verified against the full local history of ${esc(M.new)} in ${fmt(M.verified.projects)} projects (${fmt(M.verified.removed)} false matches removed). ` : ""}Generated ${esc(M.generated)}${M.elapsed ? ` in ${Math.round(M.elapsed)}s` : ""} by <a href="https://github.com/hemangpandhi/manifest_gap_comparison">manifest_gap</a>.</footer>`;
   app.querySelectorAll(".tab").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; render(); });
 }
 

@@ -677,6 +677,52 @@ def commit_delta(hosts: Hosts, a: Manifest, b: Manifest, diff: dict, jobs: int =
             "projects": dict(sorted(results.items())), "skipped": skipped}
 
 
+def verify_local(commits: dict, new_tree: Path,
+                 progress: Optional[Callable[[str], None]] = None) -> dict:
+    """Re-check gap commits against the FULL history of the new revision in a
+    local repo checkout or mirror (no scan cap). Gaps whose Change-Id or
+    normalized subject appear there are dropped. Returns stats."""
+    import subprocess
+    stats = {"checked": 0, "removed": 0, "projects": 0, "no_local_repo": 0}
+    for path, c in commits.get("projects", {}).items():
+        gaps = c.get("gap_commits") or []
+        if not gaps:
+            continue
+        gd = None
+        for cand in (new_tree / ".repo" / "projects" / (path + ".git"),
+                     new_tree / ".repo" / "project-objects" / (c["name"] + ".git"),
+                     new_tree / (c["name"] + ".git")):
+            if cand.is_dir():
+                gd = cand
+                break
+        if gd is None:
+            stats["no_local_repo"] += 1
+            continue
+        r = subprocess.run(["git", "-C", str(gd), "log", "--format=%s%x01%b%x02", c["new_rev"]],
+                           capture_output=True, text=True, errors="replace")
+        if r.returncode:
+            stats["no_local_repo"] += 1
+            continue
+        ids, subs = set(), set()
+        for rec in r.stdout.split("\x02"):
+            subj, _, body = rec.strip("\n").partition("\x01")
+            if subj:
+                subs.add(norm_subject(subj))
+                ids.update(CHANGE_ID_RE.findall(body))
+        keep = [g for g in gaps if not ((g["change_id"] and g["change_id"] in ids)
+                                        or norm_subject(g["subject"]) in subs)]
+        stats["checked"] += len(gaps)
+        stats["removed"] += len(gaps) - len(keep)
+        stats["projects"] += 1
+        c["gap_commits"] = keep
+        c["verified_local"] = True
+        c["gap_match_pool_truncated"] = False
+        if progress:
+            progress(path)
+    commits["verified_local"] = stats
+    return stats
+
+
 # --------------------------------------------------------------------------- #
 # Reports
 # --------------------------------------------------------------------------- #
@@ -731,9 +777,15 @@ def summarize(diff: dict, commits: Optional[dict]) -> List[Tuple[str, str]]:
             ("Actionable gap commits (excluding release automation)",
              f"{sum(_actionable(c) for c in ok):,} in "
              f"{sum(1 for c in ok if _actionable(c)):,} projects"),
+            ("Branch-only gap commits (DO NOT MERGE / RESTRICT AUTOMERGE)",
+             f"{sum(1 for c in ok for g in c.get('gap_commits', []) if g.get('branch_only')):,}"),
             ("Projects with errors", f"{len(projs) - len(ok):,}"),
             ("Skipped (ignore globs)", f"{len(commits['skipped']):,}"),
         ]
+        if commits.get("verified_local"):
+            v = commits["verified_local"]
+            rows.append(("Verified against full local history",
+                         f"{v['projects']:,} projects; {v['removed']:,} false gaps removed"))
     return rows
 
 
@@ -780,6 +832,7 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None)
                       "new_count": diff["new"]["project_count"],
                       "commits": commits is not None,
                       "cap": (commits or {}).get("cap_per_direction", 0),
+                      "verified": (commits or {}).get("verified_local"),
                       "generated": time.strftime("%Y-%m-%d %H:%M")}, **(meta or {})),
         "summary": s,
         "projects": projects,
@@ -959,11 +1012,26 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help=f"skip paths for commit delta (default: {DEFAULT_IGNORE})")
     s.add_argument("--only", action="append", help="restrict commit delta to path globs")
 
+    v = sub.add_parser("verify", help="re-check a report's gap commits against full local git history")
+    v.add_argument("report_dir")
+    v.add_argument("--new-tree", required=True,
+                   help="repo checkout or mirror containing the NEW revision with full history")
+
     args = ap.parse_args(argv)
     cache = Path(args.cache_dir) if args.cache_dir else None
     hosts = Hosts.from_file(Path(args.config), cache)
     common = dict(hosts=hosts, host=args.host, manifest_project=args.manifest_project,
                   manifest_file=args.manifest_file, remote_base=args.remote_base)
+    if args.cmd == "verify":
+        d = Path(args.report_dir)
+        diff = json.loads((d / "diff.json").read_text())
+        commits = json.loads((d / "commits.json").read_text())
+        st = verify_local(commits, Path(args.new_tree))
+        write_reports(d, diff, commits)
+        print(f"verified {st['checked']} gap commits in {st['projects']} projects against "
+              f"{args.new_tree}: {st['removed']} found in the new release and removed; "
+              f"{st['no_local_repo']} projects had no local history")
+        return 0
     try:
         if args.cmd == "fetch":
             text, m = load_manifest(args.ref, **common)
