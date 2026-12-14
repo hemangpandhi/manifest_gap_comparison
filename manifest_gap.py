@@ -65,6 +65,7 @@ NOISE_SUBJECT_RE = re.compile(
     r"(Update|Bump) (build|platform) (id|version))", re.I)
 
 
+SQUASH_RE = re.compile(r"^Squash(ed)? history (as of|at|up to)\b", re.I)
 BRANCH_ONLY_RE = re.compile(r"DO[ _-]NOT[ _-]MERGE|RESTRICT[ _-]AUTOMERGE", re.I)
 
 
@@ -278,7 +279,7 @@ class Gitiles:
         prefix = "/a" if self.auth else ""
         return f"{self.base}{prefix}/{project.strip('/')}/{rest}"
 
-    def get(self, url: str) -> bytes:
+    def get(self, url: str, limit: int = 0) -> bytes:
         delay = 2.0
         for attempt in range(self.retries + 1):
             self.limiter.wait()
@@ -288,7 +289,7 @@ class Gitiles:
                     headers["Authorization"] = self.auth
                 req = urllib.request.Request(url, headers=headers)
                 with _safe_opener.open(req, timeout=180) as r:
-                    return r.read()
+                    return r.read(limit) if limit else r.read()
             except urllib.error.HTTPError as e:
                 if e.code in (400, 401, 403, 404) or attempt == self.retries:
                     raise
@@ -354,6 +355,137 @@ class Gitiles:
                 return out[:cap], bool(start) or len(out) > cap
             if not start:
                 return out, False
+
+
+DIFF_CAP_BYTES = 48 << 20     # per-diff download cap (decoded size)
+DIFF_TOP_FILES = 300
+
+
+def parse_diffstat(text: str, top: int = DIFF_TOP_FILES) -> dict:
+    """Line counts from a unified git diff. 'mod' estimates modified lines: in each
+    block of removed lines followed by added lines, min(removed, added) are counted
+    as modifications (git itself only knows additions and deletions)."""
+    files: List[list] = []
+    cur = None
+    in_hunk = False
+    add = dele = mod = binary = 0
+    rd = ra = 0
+
+    def flush():
+        nonlocal rd, ra, mod
+        if cur is not None:
+            m = min(rd, ra)
+            mod += m
+            cur[3] += m
+        rd = ra = 0
+
+    for line in text.split("\n"):
+        if line.startswith("diff --git "):
+            flush()
+            m = re.match(r'diff --git "?a/(.*?)"? "?b/(.*?)"?$', line)
+            cur = [m.group(2) if m else line[11:], 0, 0, 0, 0]
+            files.append(cur)
+            in_hunk = False
+            continue
+        if cur is None:
+            continue
+        if not in_hunk:
+            if line.startswith("@@"):
+                in_hunk = True
+            elif line.startswith("Binary files") or line.startswith("GIT binary patch"):
+                cur[4] = 1
+            continue
+        c = line[:1]
+        if c == "+":
+            ra += 1; add += 1; cur[1] += 1
+        elif c == "-":
+            if ra:
+                flush()
+            rd += 1; dele += 1; cur[2] += 1
+        elif c == "@":
+            flush()
+        else:
+            flush()
+    flush()
+    binary = sum(f[4] for f in files)
+    files.sort(key=lambda f: -(f[1] + f[2]))
+    return {"files": len(files), "add": add, "del": dele, "mod": mod, "binary": binary,
+            "top": [f[:4] for f in files[:top]]}
+
+
+def diff_stat(g: "Gitiles", project: str, spec: str, cap: int = DIFF_CAP_BYTES) -> dict:
+    """diffstat for 'A..B' or a single commit '<sha>^!' via Gitiles (cached when immutable)."""
+    parts = spec[:-2].split("..") if spec.endswith("^!") else spec.split("..")
+    cpath = None
+    if g.cache_dir and all(_immutable(x) for x in parts):
+        key = json.dumps([g.base, project, spec, cap, 2])
+        cpath = g.cache_dir / "diffstat" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        if cpath.exists():
+            return json.loads(cpath.read_text())
+    url = g.url(project, f"+/{urllib.parse.quote(spec, safe='/.')}/?format=TEXT")
+    raw = g.get(url, limit=cap * 4 // 3 + 8)
+    truncated = len(raw) > cap * 4 // 3
+    if truncated:
+        raw = raw[: (cap * 4 // 3) // 4 * 4]
+    text = base64.b64decode(raw).decode("utf-8", "replace")
+    if truncated:   # drop the partial last file so counts stay consistent
+        text = text[: text.rfind("\ndiff --git ")] if "\ndiff --git " in text else ""
+    st = parse_diffstat(text)
+    st["truncated"] = truncated
+    if cpath:
+        _atomic_write(cpath, json.dumps(st))
+    return st
+
+
+def add_diffstats(hosts: "Hosts", commits: dict, jobs: int = 8, progress=None,
+                  per_commit: bool = True) -> dict:
+    """Adds c['diffstat'] (old_rev..new_rev code difference) to every compared
+    project and g['stat'] = [files, add, del] to each actionable missing commit."""
+    items = [(p, c) for p, c in commits.get("projects", {}).items() if "error" not in c and c.get("host")]
+    totals = {"files": 0, "add": 0, "del": 0, "mod": 0, "projects": 0, "truncated": 0, "failed": 0,
+              "gap_add": 0, "gap_del": 0, "gap_files": 0}
+
+    def one(item):
+        path, c = item
+        g, name = hosts.for_url(c["host"].rstrip("/") + "/" + c["name"])
+        if g is None:
+            return path, "no host"
+        try:
+            if c.get("new_commits", 1) == 0 and c.get("old_only_commits", 1) == 0:
+                c["diffstat"] = {"files": 0, "add": 0, "del": 0, "mod": 0, "binary": 0, "top": [], "truncated": False}
+            else:
+                c["diffstat"] = diff_stat(g, name, f"{c['old_rev']}..{c['new_rev']}")
+            if per_commit:
+                for gc in c.get("gap_commits", []):
+                    if gc.get("noise") or "stat" in gc:
+                        continue
+                    st = diff_stat(g, name, gc["commit"] + "^!")
+                    gc["stat"] = [st["files"], st["add"], st["del"]]
+            return path, ""
+        except Exception as e:  # noqa: BLE001
+            c["diffstat_error"] = f"{type(e).__name__}: {e}"[:200]
+            return path, c["diffstat_error"]
+
+    done = 0
+    with cf.ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
+        for path, err in ex.map(one, items):
+            done += 1
+            if progress:
+                progress(done, len(items), path)
+    for p, c in items:
+        d = c.get("diffstat")
+        if not d:
+            totals["failed"] += 1
+            continue
+        totals["projects"] += 1
+        for k in ("files", "add", "del", "mod"):
+            totals[k] += d[k]
+        totals["truncated"] += bool(d.get("truncated"))
+        for gc in c.get("gap_commits", []):
+            if "stat" in gc and not gc.get("noise"):
+                totals["gap_files"] += gc["stat"][0]; totals["gap_add"] += gc["stat"][1]; totals["gap_del"] += gc["stat"][2]
+    commits["diffstat"] = totals
+    return totals
 
 
 def log_page(g: "Gitiles", project: str, rng: str, start: str = "", n: int = 500) -> dict:
@@ -637,6 +769,7 @@ def commit_job(g: Gitiles, name: str, old_rev: str, new_rev: str, cap: int,
         old_only, old_trunc = g.log(name, f"{new_rev}..{old_rev}", cap=cap)
         want = max(cap, match_cap) if old_only and cap else (0 if old_only else cap)
         pool, pool_trunc = g.log(name, f"{old_rev}..{new_rev}", cap=want)
+        res["history_squashed"] = any(SQUASH_RE.match(c["subject"]) for c in pool)
     except urllib.error.HTTPError as e:
         res["error"] = f"HTTP {e.code}" + (" (no access?)" if e.code in (401, 403) else "")
         return res
@@ -703,13 +836,73 @@ def commit_delta(hosts: Hosts, a: Manifest, b: Manifest, diff: dict, jobs: int =
             "projects": dict(sorted(results.items())), "skipped": skipped}
 
 
+def _split_patch(patch: bytes) -> list:
+    files, cur = [], None
+    for line in patch.split(b"\n"):
+        if line.startswith(b"diff --git "):
+            cur = {"head": [line], "hunks": [], "bin": False}
+            files.append(cur)
+        elif cur is None:
+            continue
+        elif line.startswith(b"@@"):
+            cur["hunks"].append([line])
+        elif cur["hunks"]:
+            cur["hunks"][-1].append(line)
+        else:
+            cur["head"].append(line)
+            if line.startswith((b"GIT binary patch", b"Binary files")):
+                cur["bin"] = True
+    return files
+
+
+def content_verdict(gd: str, new_rev: str, sha: str, index_file: str) -> str:
+    """Is the code of commit `sha` in `new_rev`? Each hunk is applied in reverse
+    (present) or forward (absent) to new_rev's tree, with relaxed context.
+    Returns present | mostly_present | partial | mostly_absent | absent |
+    rewritten (no hunk applies either way) | merge | unknown."""
+    import subprocess
+    env = dict(os.environ, GIT_INDEX_FILE=index_file)
+    run = lambda *a, inp=None: subprocess.run(["git", "-C", gd, *a], input=inp, capture_output=True, env=env)
+    par = run("rev-list", "--parents", "-n1", sha).stdout.decode().split()[1:]
+    if len(par) != 1:
+        return "merge" if par else "unknown"
+    patch = run("diff-tree", "-p", "--binary", "--no-commit-id", "-r", par[0], sha).stdout
+    pres = absn = unk = 0
+    for f in _split_patch(patch):
+        if f["bin"] or not f["hunks"]:
+            unk += 1
+            continue
+        for h in f["hunks"]:
+            t = b"\n".join(f["head"] + h) + b"\n"
+            if run("apply", "--cached", "--check", "--recount", "-C1", "-R", "-", inp=t).returncode == 0:
+                pres += 1
+            elif run("apply", "--cached", "--check", "--recount", "-C1", "-", inp=t).returncode == 0:
+                absn += 1
+            else:
+                unk += 1
+    tot = pres + absn + unk
+    if not tot:
+        return "unknown"
+    if pres == tot:
+        return "present"
+    if absn == tot:
+        return "absent"
+    if pres and not absn:
+        return "mostly_present"
+    if absn and not pres:
+        return "mostly_absent"
+    return "partial" if pres else "rewritten"
+
+
 def verify_local(commits: dict, new_tree: Path,
-                 progress: Optional[Callable[[str], None]] = None) -> dict:
+                 progress: Optional[Callable[[str], None]] = None, content: bool = False) -> dict:
     """Re-check gap commits against the FULL history of the new revision in a
     local repo checkout or mirror (no scan cap). Gaps whose Change-Id or
     normalized subject appear there are dropped. Returns stats."""
     import subprocess
+    import tempfile
     stats = {"checked": 0, "removed": 0, "projects": 0, "no_local_repo": 0}
+    cstats: Dict[str, int] = {}
     for path, c in commits.get("projects", {}).items():
         gaps = c.get("gap_commits") or []
         if not gaps:
@@ -717,6 +910,7 @@ def verify_local(commits: dict, new_tree: Path,
         gd = None
         for cand in (new_tree / ".repo" / "projects" / (path + ".git"),
                      new_tree / ".repo" / "project-objects" / (c["name"] + ".git"),
+                     new_tree / (path + ".git"),
                      new_tree / (c["name"] + ".git")):
             if cand.is_dir():
                 gd = cand
@@ -740,6 +934,22 @@ def verify_local(commits: dict, new_tree: Path,
         stats["checked"] += len(gaps)
         stats["removed"] += len(gaps) - len(keep)
         stats["projects"] += 1
+        c["history_squashed"] = any(SQUASH_RE.match(x.split("\x01", 1)[0].strip("\n"))
+                                    for x in r.stdout.split("\x02"))
+        if content:
+            idx = tempfile.mktemp(prefix="mg-idx-")
+            subprocess.run(["git", "-C", str(gd), "read-tree", c["new_rev"]], env=dict(os.environ, GIT_INDEX_FILE=idx),
+                           capture_output=True)
+            for gc in keep:
+                if gc.get("noise"):
+                    continue
+                v = content_verdict(str(gd), c["new_rev"], gc["commit"], idx)
+                gc["content"] = v
+                cstats[v] = cstats.get(v, 0) + 1
+            try:
+                os.unlink(idx)
+            except OSError:
+                pass
         c["gap_commits"] = keep
         c["verified_local"] = True
         c["gap_match_pool_truncated"] = False
@@ -749,6 +959,10 @@ def verify_local(commits: dict, new_tree: Path,
     if isinstance(prev, dict):   # re-verify: keep what earlier runs removed
         stats["removed"] += prev.get("removed", 0)
     stats["projects"] = sum(1 for c in commits.get("projects", {}).values() if c.get("verified_local"))
+    if content:
+        stats["content"] = cstats
+    elif isinstance(prev, dict) and prev.get("content"):
+        stats["content"] = prev["content"]
     commits["verified_local"] = stats
     return stats
 
@@ -812,6 +1026,13 @@ def summarize(diff: dict, commits: Optional[dict]) -> List[Tuple[str, str]]:
             ("Projects with errors", f"{len(projs) - len(ok):,}"),
             ("Skipped (ignore globs)", f"{len(commits['skipped']):,}"),
         ]
+        ds = commits.get("diffstat")
+        if ds:
+            rows.append(("Code difference old → new (compared projects)",
+                         f"{ds['files']:,} files, +{ds['add']:,} / −{ds['del']:,} lines "
+                         f"(~{ds['mod']:,} modified){' (some diffs capped)' if ds['truncated'] else ''}"))
+            rows.append(("Size of actionable missing changes",
+                         f"{ds['gap_files']:,} file changes, +{ds['gap_add']:,} / −{ds['gap_del']:,} lines"))
         if commits.get("verified_local"):
             v = commits["verified_local"]
             rows.append(("Verified against full local history",
@@ -848,13 +1069,19 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None,
                 row.update({"nc": c["new_commits"], "nt": int(bool(c["new_truncated"])),
                             "oo": c["old_only_commits"], "ga": _actionable(c),
                             "gn": len(c["gap_commits"]) - _actionable(c),
-                            "mt": int(bool(c.get("gap_match_pool_truncated")))})
+                            "mt": int(bool(c.get("gap_match_pool_truncated"))),
+                            "sq": int(bool(c.get("history_squashed")))})
+                ds = c.get("diffstat")
+                if ds:
+                    row["ds"] = [ds["files"], ds["add"], ds["del"], ds["mod"], int(bool(ds.get("truncated")))]
+                    row["df"] = ds.get("top", [])[:100 if samples else 25]
                 if samples and c.get("new_commit_sample"):
                     row["ns"] = [[x.get("commit", ""), x.get("subject", ""), x.get("author", ""), x.get("date", ""),
                                   x.get("change_id", "")] for x in c["new_commit_sample"][:20]]
                 if c["gap_commits"]:
                     gaps[p] = [[g["commit"], g["subject"], g["author"], _iso_day(g["time"]),
-                                g["change_id"], int(bool(g.get("noise"))), int(bool(g.get("branch_only")))]
+                                g["change_id"], int(bool(g.get("noise"))), int(bool(g.get("branch_only"))),
+                                g.get("stat") or 0, g.get("content", "")]
                                for g in c["gap_commits"]]
         projects.append(row)
     s = diff["summary"]
@@ -867,6 +1094,7 @@ def build_view(diff: dict, commits: Optional[dict], meta: Optional[dict] = None,
                       "commits": commits is not None,
                       "cap": (commits or {}).get("cap_per_direction", 0),
                       "verified": (commits or {}).get("verified_local"),
+                      "diffstat": (commits or {}).get("diffstat"),
                       "noise": {"authors": list(NOISE_AUTHORS), "subject": NOISE_SUBJECT_RE.pattern},
                       "generated": time.strftime("%Y-%m-%d %H:%M")}, **(meta or {})),
         "summary": s,
@@ -903,14 +1131,15 @@ def write_reports(out: Path, diff: dict, commits: Optional[dict]) -> None:
     with open(out / "projects.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["status", "name", "old_path", "new_path", "area", "groups",
-                    "new_commits", "old_only_commits", "gap_commits", "note"])
+                    "new_commits", "old_only_commits", "gap_commits", "files_changed",
+                    "lines_added", "lines_removed", "lines_modified_est", "note"])
         for x in diff["added"]:
-            w.writerow(["added", x["name"], "", x["path"], area_of(x["path"]), " ".join(x["groups"]), "", "", "", ""])
+            w.writerow(["added", x["name"], "", x["path"], area_of(x["path"]), " ".join(x["groups"]), "", "", "", "", "", "", "", ""])
         for x in diff["removed"]:
-            w.writerow(["removed", x["name"], x["path"], "", area_of(x["path"]), " ".join(x["groups"]), "", "", "", ""])
+            w.writerow(["removed", x["name"], x["path"], "", area_of(x["path"]), " ".join(x["groups"]), "", "", "", "", "", "", "", ""])
         for x in diff["replaced"]:
             w.writerow(["replaced", f'{x["old_name"]} -> {x["new_name"]}', x["path"], x["path"],
-                        area_of(x["path"]), "", "", "", "", ""])
+                        area_of(x["path"]), "", "", "", "", "", "", "", "", ""])
         moved = {m["new_path"]: m for m in diff["moved"]}
         for p in diff["common_paths"]:
             c = cp.get(p, {})
@@ -918,9 +1147,13 @@ def write_reports(out: Path, diff: dict, commits: Optional[dict]) -> None:
             note = c.get("error", "")
             if c.get("new_truncated") or c.get("old_only_truncated"):
                 note = (note + " truncated").strip()
+            ds = c.get("diffstat") or {}
+            if ds.get("truncated"):
+                note = (note + " diff capped").strip()
             w.writerow(["moved" if m else "common", c.get("name", ""), m["old_path"] if m else p, p,
                         area_of(p), "", c.get("new_commits", ""), c.get("old_only_commits", ""),
-                        len(c["gap_commits"]) if "gap_commits" in c else "", note])
+                        len(c["gap_commits"]) if "gap_commits" in c else "",
+                        ds.get("files", ""), ds.get("add", ""), ds.get("del", ""), ds.get("mod", ""), note])
 
     gaps = sorted(((p, c) for p, c in cp.items() if c.get("gap_commits")),
                   key=lambda kv: (-_actionable(kv[1]), -len(kv[1]["gap_commits"]), kv[0]))
@@ -928,11 +1161,12 @@ def write_reports(out: Path, diff: dict, commits: Optional[dict]) -> None:
         with open(out / "gaps.csv", "w", newline="") as f:
             w = csv.writer(f)
             w.writerow(["path", "project", "commit", "change_id", "author", "time",
-                        "automation", "subject"])
+                        "automation", "files", "lines_added", "lines_removed", "code_in_new", "subject"])
             for p, c in gaps:
                 for g in c["gap_commits"]:
                     w.writerow([p, c["name"], g["commit"], g["change_id"], g["author"],
-                                g["time"], "yes" if g.get("noise") else "", g["subject"]])
+                                g["time"], "yes" if g.get("noise") else "",
+                                *(g.get("stat") or ["", "", ""]), g.get("content", ""), g["subject"]])
 
     o, n = diff["old"], diff["new"]
     L = [f"# Manifest gap report: `{o['label']}` → `{n['label']}`\n",
@@ -1047,8 +1281,16 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help=f"skip paths for commit delta (default: {DEFAULT_IGNORE})")
     s.add_argument("--only", action="append", help="restrict commit delta to path globs")
 
+    s.add_argument("--diffstat", action="store_true",
+                   help="also count lines added/removed per project and per missing change (with --commits)")
+    ds_ = sub.add_parser("diffstat", help="add line counts (files, +/- lines) to an existing report")
+    ds_.add_argument("report_dir")
+    ds_.add_argument("--jobs", type=int, default=6)
+
     v = sub.add_parser("verify", help="re-check a report's gap commits against full local git history")
     v.add_argument("report_dir")
+    v.add_argument("--content", action="store_true",
+                   help="also test each missing change's code against the new tree (hunk by hunk)")
     v.add_argument("--new-tree", required=True,
                    help="repo checkout or mirror containing the NEW revision with full history")
 
@@ -1057,11 +1299,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     hosts = Hosts.from_file(Path(args.config), cache)
     common = dict(hosts=hosts, host=args.host, manifest_project=args.manifest_project,
                   manifest_file=args.manifest_file, remote_base=args.remote_base)
+    def ds_progress(i: int, total: int, path: str) -> None:
+        if i == total or i % 50 == 0:
+            print(f"  diffstat: {i}/{total} projects", file=sys.stderr, flush=True)
+
+    if args.cmd == "diffstat":
+        d = Path(args.report_dir)
+        diff = json.loads((d / "diff.json").read_text())
+        commits = json.loads((d / "commits.json").read_text())
+        t = add_diffstats(hosts, commits, args.jobs, ds_progress)
+        write_reports(d, diff, commits)
+        print(f"{t['projects']:,} projects: {t['files']:,} files, +{t['add']:,} / -{t['del']:,} lines; "
+              f"missing changes +{t['gap_add']:,} / -{t['gap_del']:,}; {t['truncated']} capped, {t['failed']} failed")
+        return 0
     if args.cmd == "verify":
         d = Path(args.report_dir)
         diff = json.loads((d / "diff.json").read_text())
         commits = json.loads((d / "commits.json").read_text())
-        st = verify_local(commits, Path(args.new_tree))
+        st = verify_local(commits, Path(args.new_tree), content=args.content)
         write_reports(d, diff, commits)
         print(f"verified {st['checked']} gap commits in {st['projects']} projects against "
               f"{args.new_tree}: {st['removed']} found in the new release and removed; "
@@ -1099,6 +1354,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                       file=sys.stderr, flush=True)
         commits = commit_delta(hosts, a, b, d, args.jobs, args.cap, args.match_cap,
                                args.ignore_glob, args.only, progress)
+        if args.diffstat:
+            add_diffstats(hosts, commits, args.jobs, ds_progress)
     out = Path(args.out or f"reports/{a.label}-to-{b.label}")
     write_reports(out, d, commits)
     s = d["summary"]

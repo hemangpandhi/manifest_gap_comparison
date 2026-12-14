@@ -60,8 +60,8 @@ button{font:inherit;color:inherit}
 .verdict b{color:var(--fg)}.verdict .g{color:var(--gap);font-weight:650}
 
 /* KPIs */
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
-@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0 6px}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
 .kpi .v{font-size:28px;font-weight:680;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15}
 .kpi .l{font-size:13px;color:var(--fg-2);margin-top:2px;font-weight:550}
@@ -165,6 +165,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--hover)}
 .commits .proj{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:block}
 .tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:4px;background:var(--auto-soft);color:var(--auto);margin-left:6px;vertical-align:1px;font-weight:600;letter-spacing:.02em}
 .tag.dnm{background:var(--warn-soft);color:var(--warn)}
+.tag.cv.ok{background:var(--add-soft);color:var(--add)}.tag.cv.bad{background:var(--rm-soft);color:var(--rm)}.tag.cv.mid{background:var(--warn-soft);color:var(--warn)}
+.warnline{color:var(--warn)}
 .area-track i.new,.item .mini i.new,.inbar i.new{background:var(--new-bar)}
 .item .cnt.new{color:var(--new)}
 .chip.newc{background:var(--new-soft);color:var(--new)}
@@ -173,6 +175,11 @@ button.chip.cur{outline:2px solid currentColor;outline-offset:-2px}
 .kpi.click{cursor:pointer;transition:border-color .15s}.kpi.click:hover{border-color:var(--sel-line)}
 .kpi.click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tablewrap{overflow-x:auto}
+.ln{font-family:var(--mono);font-size:.92em;white-space:nowrap}.ln .p,td.p{color:var(--add)}.ln .m,td.m{color:var(--rm)}
+.kpi .v .ln{font-family:inherit;font-size:1em}
+details.files{margin-top:10px;font-size:12.5px}details.files summary{cursor:pointer;color:var(--fg-2);font-weight:600}
+details.files .tablewrap{max-height:320px;overflow:auto;margin-top:6px;border:1px solid var(--line-2);border-radius:8px}
+details.files td{padding:4px 10px}details.files td.mono{word-break:break-all}
 .loadbar{padding:8px 18px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--line-2);display:flex;gap:10px;align-items:center}
 .spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -251,10 +258,21 @@ for (const p of P) {
   a.ga += p.ga || 0; a.gn += p.gn || 0; a.n++;
 }
 const areaList = Object.values(areas).sort((x, y) => y.ga - x.ga || y.gn - x.gn);
+const DS = M.diffstat || null;
+const CV = {present: ["CODE IN NEW", "ok", "Every change block of this commit is already in the new release's code (found by content, not by commit id)"],
+  mostly_present: ["CODE MOSTLY IN NEW", "ok", "Most change blocks are already in the new code; the rest no longer apply cleanly"],
+  partial: ["PARTLY IN NEW", "mid", "Some change blocks are in the new code, some are not"],
+  mostly_absent: ["MOSTLY NOT IN NEW", "bad", "Most change blocks are not in the new code"],
+  absent: ["CODE NOT IN NEW", "bad", "None of this commit's code is in the new release; it would apply cleanly"],
+  rewritten: ["CODE REWRITTEN", "mid", "The files were deleted, moved or rewritten in the new release, so this commit can't be matched by content; review by hand"]};
+const hasCV = Object.values(V.gaps).some(l => l.some(c => c[8]));
+const inNew = c => c[8] === "present" || c[8] === "mostly_present";
+const compact = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + "M" : n >= 1e4 ? Math.round(n / 1e3) + "k" : fmt(n);
+const lines = (a, d, cls = "") => `<span class="ln ${cls}"><span class="p">+${compact(a)}</span> <span class="m">−${compact(d)}</span></span>`;
 const gitiles = (p, rest) => p.h && p.n ? `${p.h}/${p.n}/+${rest}` : "";
 
 // ---------- state ----------
-const st = {tab: M.commits ? "gaps" : "manifest", mode: "gaps", hideAutoNew: true, sel: {gaps: null, new: "*"}, area: null, showAuto: false,
+const st = {tab: M.commits ? "gaps" : "manifest", mode: "gaps", hideAutoNew: true, hideInNew: false, sel: {gaps: null, new: "*"}, area: null, showAuto: false,
             q: "", cq: "", sort: {gaps: "count", new: "count"}, pfilter: "gaps", pq: "", psort: ["ga", -1], limit: 400};
 const TABS = ["gaps", "new", "projects", "manifest", "help"];
 function readHash() {
@@ -290,10 +308,19 @@ function verdict() {
     } else {
       parts.push(`Every change in ${o} is also present in ${n} <span class="muted">(by Change-Id or subject)</span>.`);
     }
+    if (hasCV) {
+      const all = Object.values(V.gaps).flat().filter(c => !c[5]);
+      const cnt = k => all.filter(c => k.includes(c[8])).length;
+      parts.push(`Checked by code content: <b class="pill-rm">${fmt(cnt(["absent", "mostly_absent"]))}</b> are really not in ${n}, <b class="pill-add">${fmt(cnt(["present", "mostly_present"]))}</b> are already there under a different commit, ${fmt(cnt(["partial"]))} are partly there and ${fmt(cnt(["rewritten"]))} touch code that was rewritten or moved.`);
+    }
+    const sqp = P.filter(p => p.sq && p.ga);
+    if (sqp.length) parts.push(`<span class="warnline">${plural(sqp.reduce((a, p) => a + p.ga, 0), "change")} ${sqp.length === 1 ? "is" : "are"} in ${plural(sqp.length, "project")} whose history was squashed in ${n}, where commit matching is unreliable.</span>`);
     const dnm = Object.values(V.gaps).reduce((a, l) => a + l.filter(c => c[6]).length, 0);
     if (dnm) parts.push(`${fmt(dnm)} of them are marked <span class="mono">DO NOT MERGE</span> / <span class="mono">RESTRICT AUTOMERGE</span> (branch-only by intent).`);
         if (totalGn) parts.push(`Another ${fmt(totalGn)} old-only commits are release automation (version bumps, merge bookkeeping) and are hidden by default.`);
-    parts.push(`${n} adds <b>${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</b> commits in ${plural(projNew, "project")}.`);
+    parts.push(`${n} adds <b>${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</b> commits in ${plural(projNew, "project")}` +
+      (DS ? `, changing <b>${fmt(DS.files)}</b> files (<b class="pill-add">+${fmt(DS.add)}</b> / <b class="pill-rm">−${fmt(DS.del)}</b> lines).` : "."));
+    if (DS && totalGa && DS.gap_add + DS.gap_del) parts.push(`Porting all missing changes touches about <b>${fmt(DS.gap_add + DS.gap_del)}</b> lines.`);
   }
   const ch = [];
   if (S.added) ch.push(`<b class="pill-add">${S.added} added</b>`);
@@ -314,7 +341,8 @@ function shell() {
   }
   k.push(`<div class="kpi click" data-tab="manifest" role="button" tabindex="0"><div class="v"><span class="p">+${fmt(S.added)}</span> <span class="m">−${fmt(S.removed)}</span></div><div class="l">Projects added / removed</div><div class="s">${fmt(M.old_count)} → ${fmt(M.new_count)} projects${S.moved || S.replaced ? `, ${S.moved} moved, ${S.replaced} replaced` : ""}</div></div>`);
   if (M.commits) k.push(`<div class="kpi click" data-tab="new" role="button" tabindex="0"><div class="v">${fmt(totalNew)}${P.some(p => p.nt) ? "+" : ""}</div><div class="l">New commits in target</div><div class="s">in ${plural(projNew, "project")}${errs.length ? ` · <a href="#projects" class="errlink" style="color:var(--rm)" title="${esc(errs.map(p => p.p + ": " + p.e).join("\n"))}">${errs.length} failed</a>` : ""}</div></div>`);
-  else k.push(`<div class="kpi"><div class="v">${fmt(S.attribute_changes)}</div><div class="l">Attribute changes</div><div class="s">groups, clone-depth, linkfile…</div></div>`);
+  if (M.commits && DS) k.push(`<div class="kpi click" data-tab="projects" data-sort="lines" role="button" tabindex="0"><div class="v">${lines(DS.add, DS.del)}</div><div class="l">Lines changed</div><div class="s">${fmt(DS.files)} files${DS.mod ? ` · ~${compact(DS.mod)} modified` : ""}${DS.truncated ? ` · ${DS.truncated} capped` : ""}</div></div>`);
+  else if (!M.commits) k.push(`<div class="kpi"><div class="v">${fmt(S.attribute_changes)}</div><div class="l">Attribute changes</div><div class="s">groups, clone-depth, linkfile…</div></div>`);
 
   const tabs = [];
   if (M.commits) tabs.push(["gaps", "Missing changes", totalGa], ["new", "New commits", fmt(totalNew) + (P.some(p => p.nt) ? "+" : "")], ["projects", "Projects", P.length]);
@@ -335,7 +363,8 @@ function shell() {
   <footer>${M.verified ? `Missing changes verified against the full local history of ${esc(M.new)} in ${fmt(M.verified.projects)} projects (${fmt(M.verified.removed)} false matches removed). ` : ""}Generated ${esc(M.generated)}${M.elapsed ? ` in ${Math.round(M.elapsed)}s` : ""} by <a href="https://github.com/hemangpandhi/manifest_gap_comparison">manifest_gap</a>.</footer>`;
   app.querySelectorAll(".tab").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; st.area = null; st.q = ""; st.cq = ""; render(); });
   app.querySelectorAll(".errlink").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); st.tab = "projects"; st.pfilter = "errors"; render(); });
-  app.querySelectorAll(".kpi.click").forEach(k => { const go = () => { st.tab = k.dataset.tab; st.area = null; render();
+  app.querySelectorAll(".kpi.click").forEach(k => { const go = () => { st.tab = k.dataset.tab; st.area = null;
+    if (k.dataset.sort === "lines") { st.pfilter = "all"; st.psort = ["dl", -1]; } render();
     $(".tabs").scrollIntoView({behavior: "smooth", block: "start"}); }; k.onclick = go; k.onkeydown = e => { if (e.key === "Enter") go(); }; });
 }
 
@@ -410,6 +439,7 @@ function renderExplorer(v, mode) {
         <input class="search" id="pq" placeholder="Filter projects…" value="${esc(st.q)}">
         <select id="psort"><option value="count">${mode === "gaps" ? "Most missing" : "Most new commits"}</option><option value="name">Name</option>${mode === "gaps" ? `<option value="new">Most new commits</option>` : `<option value="gaps">Most missing</option>`}</select>
         ${mode === "gaps" ? `<label class="chk"><input type="checkbox" id="showAuto" ${st.showAuto ? "checked" : ""}> Include release automation</label>` : ""}
+        ${mode === "gaps" && hasCV ? `<label class="chk" title="Hide missing changes whose code was found in the new release by content"><input type="checkbox" id="hideInNew" ${st.hideInNew ? "checked" : ""}> Hide if code already in new</label>` : ""}
         ${st.area ? `<span class="chip ${mode === "gaps" ? "gap" : "newc"}">area: ${esc(st.area)} <a href="#" id="clrArea" style="color:inherit" aria-label="Clear area filter">✕</a></span>` : ""}
       </div>
       <div class="items" id="items"></div>
@@ -423,6 +453,7 @@ function renderExplorer(v, mode) {
   $("#pq").oninput = e => { st.q = e.target.value; renderItems(); };
   $("#psort").onchange = e => { st.sort[mode] = e.target.value; renderItems(); };
   const sa = $("#showAuto"); if (sa) sa.onchange = e => { st.showAuto = e.target.checked; st.limit = 400; renderExplorer(v, mode); };
+  const hn = $("#hideInNew"); if (hn) hn.onchange = e => { st.hideInNew = e.target.checked; st.limit = 400; renderDetail(); };
   const ca = $("#clrArea"); if (ca) ca.onclick = e => { e.preventDefault(); st.area = null; renderExplorer(v, mode); };
   if (sel !== "*" && sel && !byPath[sel]) st.sel[mode] = "*";
   renderItems(); renderDetail();
@@ -479,8 +510,14 @@ function projectHead(p) {
       <button class="chip newc${st.mode === "new" ? " cur" : ""}" data-go="new" ${p.nc ? "" : "disabled"}><b>${fmt(p.nc)}${p.nt ? "+" : ""}</b> new commits</button>
       ${p.gn ? `<span class="chip auto"><b>${fmt(p.gn)}</b> release automation</span>` : ""}
       <span class="chip"><b>${fmt(p.oo)}</b> old-only</span>
+      ${p.ds ? `<span class="chip" title="Code difference ${esc(M.old)} → ${esc(M.new)} in this project${p.ds[3] ? `; ~${fmt(p.ds[3])} lines modified (estimate)` : ""}">${lines(p.ds[1], p.ds[2])}&nbsp;in <b>${fmt(p.ds[0])}</b>&nbsp;files${p.ds[4] ? "+" : ""}</span>` : ""}
       ${links.join("")}
     </div>
+    ${p.df && p.df.length ? `<details class="files"><summary>Largest changed files ${esc(M.old)} → ${esc(M.new)} <span class="muted">(top ${p.df.length} of ${fmt(p.ds[0])})</span></summary>
+      <div class="tablewrap"><table><thead><tr><th>File</th><th class="n">Added</th><th class="n">Removed</th><th class="n">~Modified</th></tr></thead><tbody>
+      ${p.df.map(f => `<tr><td class="mono">${gitiles(p, "") ? `<a target="_blank" rel="noopener" href="${esc(gitiles(p, `/${p.nr}/${f[0]}`))}">${esc(f[0])}</a>` : esc(f[0])}</td><td class="n p">+${fmt(f[1])}</td><td class="n m">−${fmt(f[2])}</td><td class="n muted">${fmt(f[3])}</td></tr>`).join("")}
+      </tbody></table></div></details>` : ""}
+    ${st.mode === "gaps" && p.sq ? `<div class="callout">⚠ ${esc(M.new)} contains a <b>squashed history</b> commit for this project, so the original commits (and their Change-Ids) don't exist there. Commit matching can't see them; ${hasCV ? "use the code tags below to see which changes are really in the new code." : "most of these may already be in the new code. Check by content before porting."}</div>` : ""}
     ${st.mode === "gaps" && p.mt ? `<div class="callout">⚠ This project has more new-side history than was scanned (${fmt(M.cap)}+ commits), so some of these changes may already exist in ${esc(M.new)} further back. Check before porting.</div>` : ""}
     ${canSwitch ? "" : ""}`;
 }
@@ -496,7 +533,7 @@ function renderDetail() { return st.mode === "gaps" ? renderGapDetail() : render
 
 function gapRows() {
   const rows = [], sel = st.sel.gaps;
-  const add = p => (V.gaps[p.p] || []).forEach(c => { if (st.showAuto || !c[5]) rows.push([p, c]); });
+  const add = p => (V.gaps[p.p] || []).forEach(c => { if ((st.showAuto || !c[5]) && !(st.hideInNew && inNew(c))) rows.push([p, c]); });
   if (sel === "*") visibleProjects().forEach(add);
   else if (byPath[sel]) add(byPath[sel]);
   const q = st.cq.toLowerCase();
@@ -512,8 +549,8 @@ function commitTable(rows, all, flags) {
     ${rows.map(([pp, c]) => {
       const url = gitiles(pp, "/" + c[0]);
       return `<tr class="${flags && c[5] ? "noise" : ""}"><td>${esc(c[3])}</td>
-      <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${flags && c[5] ? `<span class="tag">AUTOMATION</span>` : ""}${flags && c[6] ? `<span class="tag dnm" title="Marked DO NOT MERGE / RESTRICT AUTOMERGE: made for the old branch only, usually on purpose">BRANCH-ONLY</span>` : ""}
-        ${c[4] ? `<span class="cid">${esc(c[4])}</span>` : ""}</td>
+      <td>${all ? `<span class="proj">${esc(pp.p)}</span>` : ""}${url ? `<a class="subj" target="_blank" rel="noopener" href="${esc(url)}">${esc(c[1])}</a>` : `<span class="subj">${esc(c[1])}</span>`}${flags && c[5] ? `<span class="tag">AUTOMATION</span>` : ""}${flags && c[8] && CV[c[8]] ? `<span class="tag cv ${CV[c[8]][1]}" title="${esc(CV[c[8]][2])}">${CV[c[8]][0]}</span>` : ""}${flags && c[6] ? `<span class="tag dnm" title="Marked DO NOT MERGE / RESTRICT AUTOMERGE: made for the old branch only, usually on purpose">BRANCH-ONLY</span>` : ""}
+        ${c[4] || c[7] ? `<span class="cid">${c[7] ? `<span class="ln" title="${fmt(c[7][0])} files, +${fmt(c[7][1])} / −${fmt(c[7][2])} lines">${lines(c[7][1], c[7][2])} · ${plural(c[7][0], "file")}</span>${c[4] ? " · " : ""}` : ""}${esc(c[4] || "")}</span>` : ""}</td>
       <td class="who" title="${esc(c[2])}">${esc((c[2] || "").replace(/@.*/, ""))}</td>
       <td class="sha">${url ? `<a target="_blank" rel="noopener" href="${esc(url)}">${esc(c[0].slice(0, 10))}</a>` : esc(c[0].slice(0, 10))}</td></tr>`;
     }).join("")}</tbody></table></div>`;
@@ -543,13 +580,18 @@ function bindTools(rows, name, flags, rerender) {
   };
 }
 
+function portSize(rows) {
+  let a = 0, d = 0, n = 0;
+  for (const [, c] of rows) if (c[7] && !c[5]) { a += c[7][1]; d += c[7][2]; n++; }
+  return n ? ` Porting size: ${lines(a, d)} lines in ${plural(n, "change")}.` : "";
+}
 function renderGapDetail() {
   const d = $("#detail"), sel = st.sel.gaps, all = sel === "*", p = all ? null : byPath[sel];
   if (!all && !p) { d.innerHTML = `<div class="empty"><b>Select a project</b>Pick a project on the left to see its missing changes.</div>`; return; }
   const rows = gapRows();
   const head = all
     ? `<h2 style="font-family:inherit">All missing changes${st.area ? ` in <span class="mono">${esc(st.area)}</span>` : ""}</h2>
-       <div class="sub">Newest first, across ${plural(visibleProjects().length, "project")}.</div>`
+       <div class="sub">Newest first, across ${plural(visibleProjects().length, "project")}.${portSize(rows)}</div>`
     : projectHead(p);
   const shown = rows.slice(0, st.limit);
   d.innerHTML = `<div class="d-head">${head}</div>${toolsBar("Search subject, author, SHA, Change-Id…")}
@@ -627,7 +669,8 @@ function renderProjects(v) {
     <div class="scroll"><table id="ptab"><thead><tr>
       <th class="sort" data-k="p">Project</th><th class="sort" data-k="a">Area</th>
       <th class="sort n" data-k="nc">New commits</th><th class="sort n" data-k="oo">Old-only</th>
-      <th class="sort n" data-k="ga">Missing</th><th class="sort n" data-k="gn">Automation</th><th>Note</th></tr></thead><tbody></tbody></table></div></div>`;
+      <th class="sort n" data-k="ga">Missing</th><th class="sort n" data-k="gn">Automation</th>
+      ${DS ? `<th class="sort n" data-k="df">Files</th><th class="sort n" data-k="dl">Lines +/−</th>` : ""}<th>Note</th></tr></thead><tbody></tbody></table></div></div>`;
   v.querySelectorAll(".fchip").forEach(b => b.onclick = () => { st.pfilter = b.dataset.f; renderProjects(v); });
   $("#pq2").oninput = e => { st.pq = e.target.value; fillProjects(F); };
   v.querySelectorAll("th.sort").forEach(th => th.onclick = () => {
@@ -638,7 +681,8 @@ function renderProjects(v) {
 function fillProjects(F) {
   const q = st.pq.toLowerCase(), [k, dir] = st.psort;
   const list = P.filter(F[st.pfilter][1]).filter(p => !q || (p.p + " " + p.a).toLowerCase().includes(q));
-  list.sort((a, b) => { const x = a[k] ?? -1, y = b[k] ?? -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || a.p.localeCompare(b.p); });
+  const kv = (p, k) => k === "df" ? (p.ds ? p.ds[0] : -1) : k === "dl" ? (p.ds ? p.ds[1] + p.ds[2] : -1) : p[k];
+  list.sort((a, b) => { const x = kv(a, k) ?? -1, y = kv(b, k) ?? -1; return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir || a.p.localeCompare(b.p); });
   const maxNc = Math.max(...list.map(p => p.nc || 0), 1);
   document.querySelectorAll("#ptab th.sort").forEach(th => { th.classList.toggle("asc", th.dataset.k === k && dir > 0); th.classList.toggle("desc", th.dataset.k === k && dir < 0); });
   $("#ptab tbody").innerHTML = list.slice(0, 1500).map(p => `<tr class="${p.ga || p.gn || p.nc ? "click" : ""}" data-p="${esc(p.p)}">
@@ -647,8 +691,9 @@ function fillProjects(F) {
     <td class="n">${p.oo == null ? "–" : fmt(p.oo)}</td>
     <td class="n" style="color:${p.ga ? "var(--gap)" : "inherit"};font-weight:${p.ga ? 650 : 400}">${p.ga == null ? "–" : fmt(p.ga)}</td>
     <td class="n muted">${p.gn == null ? "–" : fmt(p.gn)}</td>
+    ${DS ? `<td class="n">${p.ds ? fmt(p.ds[0]) + (p.ds[4] ? "+" : "") : "–"}</td><td class="n">${p.ds ? lines(p.ds[1], p.ds[2]) : "–"}</td>` : ""}
     <td class="muted" style="font-size:12.5px">${p.e ? `<span style="color:var(--rm)">${esc(errText(p.e))}</span>` : p.mv ? `moved from <span class="mono">${esc(p.mv)}</span>` : p.mt ? "partial match" : ""}</td></tr>`).join("")
-    || `<tr><td colspan="7" class="empty">No projects match.</td></tr>`;
+    || `<tr><td colspan="9" class="empty">No projects match.</td></tr>`;
   document.querySelectorAll("#ptab tr.click").forEach(tr => tr.onclick = () => {
     const p = byPath[tr.dataset.p];
     st.tab = p.ga || p.gn ? "gaps" : "new"; st.sel[st.tab] = p.p; st.area = null; st.q = ""; st.cq = "";
@@ -700,6 +745,8 @@ function renderHelp(v) {
       <dt>What "missing" means</dt><dd>No commit in the new release has the same Change-Id or the same normalized subject. Code that was rewritten, squashed or fixed differently upstream still counts as missing, so treat this as a review list, not proof that the code is absent. Obsolete changes, such as an older security-patch-level bump, also appear here.</dd>
       <dt>Release automation</dt><dd>Old-only commits made by Google's release tooling: version bumps, <span class="mono">[coastguard skipped]</span> and <span class="mono">Merge …</span> bookkeeping. They are hidden by default and rarely need porting.</dd>
       <dt>Old-only commits</dt><dd>Every commit in <span class="mono">new..old</span>, before Change-Id matching. Most are cherry-picks that also landed in the new release under a different SHA.</dd>
+      <dt>Code tags</dt><dd>When the report was verified against local git history, each missing change is also checked <b>by code</b>: every change block is applied to the new release's files, in reverse (already there) and forward (not there). <b>CODE IN NEW</b> means the change exists under a different commit (squashed, re-uploaded, or reimplemented identically). <b>CODE NOT IN NEW</b> means it's really missing. <b>CODE REWRITTEN</b> means the files moved or changed too much to tell.</dd>
+      <dt>Lines changed</dt><dd>Code difference between the two releases per project (<span class="mono">git diff old new</span>): files changed, lines added and removed. Git has no "modified" line; <b>~modified</b> estimates it by pairing removed and added lines inside each change block. For missing changes, each row shows that commit's own <b>+/−</b> lines, so you can see how big a port is. Very large diffs are capped at 48 MB and marked <b>+</b>. Counts follow googlesource's diff, whose rename detection can differ slightly from local <span class="mono">git diff</span>.</dd>
       <dt>New commits</dt><dd>Commits in <span class="mono">old..new</span>: everything the target adds that the baseline doesn't have, including changes brought in by merges. A <b>+</b> means the count stopped at the ${fmt(M.cap)}-commit cap. The <b>New commits</b> tab lists them per project${DATA.api ? ", loaded 500 at a time" : " (this offline file has the 20 most recent per project; the web report has all of them)"}.</dd>
       <dt>Partial match ⚠</dt><dd>The project's new history is longer than the scan window, so some "missing" changes may exist further back. Verify them in Gitiles or OpenGrok before porting.</dd>
       <dt>Added / removed / moved / replaced</dt><dd>Project-level differences between the two manifests: path only on one side, the same name at a new path, or a new name at the same path.</dd>

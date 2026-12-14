@@ -169,3 +169,18 @@ class HostTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DiffstatTest(unittest.TestCase):
+    def test_parse(self):
+        import manifest_gap as mg
+        patch = "\n".join([
+            "diff --git a/x.c b/x.c", "index 1..2 100644", "--- a/x.c", "+++ b/x.c",
+            "@@ -1,4 +1,5 @@", " keep", "-old1", "-old2", "+new1", "+new2", "+new3", " keep",
+            "--- not a header, a removed line starting with --",
+            "diff --git a/img.png b/img.png", "Binary files a/img.png and b/img.png differ",
+            "diff --git a/new.txt b/new.txt", "new file mode 100644", "--- /dev/null", "+++ b/new.txt",
+            "@@ -0,0 +1,2 @@", "+a", "+b", ""])
+        st = mg.parse_diffstat(patch)
+        self.assertEqual((st["files"], st["add"], st["del"], st["mod"], st["binary"]), (3, 5, 3, 2, 1))
+        self.assertEqual(st["top"][0][0], "x.c")

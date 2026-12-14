@@ -226,6 +226,14 @@ def run_job(jid: str) -> None:
                     write_job(jid, progress={"phase": "Comparing commits", "done": i, "total": total})
             commits = mg.commit_delta(HOSTS, a, b, diff, THREADS, req["cap"], max(req["cap"], 60000),
                                       req["ignore"], req["only"] or None, progress)
+        if commits:
+            def ds_progress(i: int, total: int, path: str) -> None:
+                if i == total or i % 10 == 0:
+                    write_job(jid, progress={"phase": "Counting changed lines", "done": i, "total": total})
+            try:
+                mg.add_diffstats(HOSTS, commits, THREADS, ds_progress)
+            except Exception as e:  # noqa: BLE001  line counts are optional
+                commits["diffstat_error"] = str(e)[:200]
         write_job(jid, progress={"phase": "Writing report", "done": 0, "total": 0})
         mg.write_reports(d, diff, commits)
         write_job(jid, status="done", finished=time.time(), elapsed=round(time.time() - t0, 1), headline=None,
@@ -590,11 +598,11 @@ def job_page(jid: str) -> bytes:
 <h1 style="font-family:var(--mono);font-size:20px;word-break:break-all">{E(job.get('old_label'))} <span class="muted">→</span> {E(job.get('new_label'))}</h1>
 <div class="progress ind" id="bar"><i id="fill"></i></div>
 <div class="row" style="justify-content:space-between"><b id="phase">Starting…</b><span id="cnt" class="muted"></span></div>
-<div class="steps" id="steps"><span data-s="Fetching manifests">1 · Fetch manifests</span><span data-s="Comparing commits">2 · Compare commits</span><span data-s="Writing report">3 · Build report</span></div>
+<div class="steps" id="steps"><span data-s="Fetching manifests">1 · Fetch manifests</span><span data-s="Comparing commits">2 · Compare commits</span><span data-s="Counting changed lines">3 · Count lines</span><span data-s="Writing report">4 · Build report</span></div>
 <p class="muted" style="font-size:13px;margin:16px 0 0">This page updates by itself. You can close it and come back to this link later; the comparison keeps running on the server.</p>
 </div>
 <script>
-const order=['Fetching manifests','Comparing commits','Writing report'];let first=null;
+const order=['Fetching manifests','Comparing commits','Counting changed lines','Writing report'];let first=null;
 async function tick(){{
  const j=await (await fetch('/api/jobs/{jid}')).json();
  if(j.status==='done'||j.status==='failed'){{location.reload();return}}
